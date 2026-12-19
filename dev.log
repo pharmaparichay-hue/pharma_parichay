@@ -1,0 +1,15 @@
+▲ Next.js 16.4.6 (Turbopack)
+- Local:         http://localhost:3001
+- Network:       http://192.168.1.37:3001
+- Environments: .env.local
+✓ Ready in 1246ms
+✓ Running next.config.mjs took 59ms
+- Experiments (use with caution):
+  · serverActions
+
+ GET / 200 in 26.4s (next.js: 2.9s, proxy.ts: 131ms, application-code: 23.3s)
+ GET / 200 in 3.8s (next.js: 37ms, proxy.ts: 24ms, application-code: 3.7s)
+ GET / 200 in 4.4s (next.js: 16ms, proxy.ts: 46ms, application-code: 4.3s)
+  Turbopack has seen frequent file updates and is waiting for the filesystem to settle (0.5s elapsed so far; last modified: "\\\\?\\D:\\medical\\pharma-parichay\\pharma-parichay\\.next\\standalone\\.next\\server\\app\\dashboard\\setup\\[step]\\page_client-reference-manifest.js").
+  Turbopack has seen frequent file updates and is waiting for the filesystem to settle (1.5s elapsed so far; last modified: "\\\\?\\D:\\medical\\pharma-parichay\\pharma-parichay\\.next\\standalone\\node_modules\\react\\jsx-dev-runtime.js").
+[?25h

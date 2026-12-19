@@ -1,0 +1,87 @@
+import Link from "next/link";
+import { BRAND } from "@/lib/brand";
+import { t, type Lang } from "@/lib/i18n";
+import { Logo } from "./logo";
+
+export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
+  const columns = [
+    {
+      title: t("For the public", lang),
+      links: [
+        { href: "/stores", label: t("Find a medical store", lang) },
+        { href: "/search", label: t("Compare medicine prices", lang) },
+        { href: "/about", label: t("How it works", lang) },
+      ],
+    },
+    {
+      title: t("For store owners", lang),
+      links: [
+        { href: "/login", label: t("Register your store", lang) },
+        { href: "/help/store-setup", label: t("Store setup guide", lang) },
+        { href: "/for-store-owners", label: t("What you get", lang) },
+        { href: "/plans", label: t("Plans & pricing", lang) },
+        { href: "/dashboard", label: t("Owner dashboard", lang) },
+      ],
+    },
+    {
+      title: t("Company", lang),
+      links: [
+        { href: "/about", label: t("About us", lang) },
+        { href: "/blog", label: lang === "hi" ? "ब्लॉग" : "Blog" },
+        { href: "/terms", label: t("Terms & Conditions", lang) },
+        { href: "/privacy", label: t("Privacy Policy", lang) },
+      ],
+    },
+  ];
+
+  return (
+    <footer className="no-print mt-auto border-t border-[#15346b] bg-[#071836] bg-linear-to-b from-[#091c47] to-[#06132d] text-white">
+      <div className="container-pp grid gap-10 py-14 md:grid-cols-[1.45fr_repeat(3,1fr)]">
+        <div>
+          <Logo light showDomain />
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/75">
+            {BRAND.tagline}. {t("Software for medical stores. We do not sell medicines and we are not a government portal.", lang)}
+          </p>
+          <a
+            href={`mailto:${BRAND.supportEmail}`}
+            className="mt-5 inline-flex items-center gap-2 rounded-xl border border-white/12 bg-white/6 px-3.5 py-2 text-xs text-white/85 transition hover:border-white/25 hover:bg-white/12 hover:text-white"
+          >
+            <span className="text-white/65">{t("Write to us:", lang)}</span>
+            <span className="font-semibold text-white">{BRAND.supportEmail}</span>
+          </a>
+        </div>
+        {columns.map((c) => (
+          <div key={c.title}>
+            <h3 className="text-xs font-bold tracking-wider text-white/55 uppercase">{c.title}</h3>
+            <ul className="mt-4 space-y-2.5">
+              {c.links.map((l) => (
+                <li key={l.href + l.label}>
+                  <Link href={l.href} className="text-sm font-medium text-white/80 transition hover:text-white">{l.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="border-t border-white/10 bg-black/15">
+        <div className="container-pp flex flex-col gap-2 py-5 text-xs text-white/60 sm:flex-row sm:justify-between">
+          <span>© {new Date().getFullYear()} {BRAND.name}. {t("All rights reserved.", lang)}</span>
+          <span>{t("No", lang)} {BRAND.name} {t("employee will ever ask for your OTP or for cash.", lang)}</span>
+        </div>
+        <div className="border-t border-white/10 py-3 text-center text-xs text-white/65">
+          <div className="container-pp">
+            Pharma Parichay is a cloud system owned by{" "}
+            <a
+              href="https://sociallyconnect.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-white underline underline-offset-2 hover:text-white/90"
+            >
+              https://sociallyconnect.in/
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

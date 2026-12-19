@@ -1,0 +1,206 @@
+import "server-only";
+import { readSheet } from "read-excel-file/node";
+
+export type ParsedStockRow = {
+  medicine: string;
+  generic_name: string | null;
+  manufacturer: string | null;
+  batch: string | null;
+  expiry: string | null;
+  mrp: number | null;
+  ptr?: number | null;
+  price: number | null;
+  quantity: number | null;
+};
+
+import type { ColumnMap, Field } from "./stock-fields";
+export { STOCK_FIELDS, type ColumnMap, type Field } from "./stock-fields";
+
+// Header names used by common billing software exports, matched loosely.
+const ALIASES: Record<Field, string[]> = {
+  medicine: ["medicine", "item", "itemname", "product", "productname", "name", "drug", "drugname", "brand", "brandname", "description"],
+  generic_name: ["generic", "genericname", "salt", "composition", "molecule"],
+  manufacturer: ["manufacturer", "company", "mfr", "mfg", "make", "companyname"],
+  batch: ["batch", "batchno", "batchnumber", "lot"],
+  expiry: ["expiry", "exp", "expirydate", "expdate", "expiry date"],
+  mrp: ["mrp", "maxretailprice"],
+  ptr: ["ptr", "purchaserate", "costprice", "netrate", "wholesalerate", "pricetoretailer"],
+  price: ["price", "rate", "sellingprice", "saleprice", "salerate", "sp", "ptc", "pricetoconsumer"],
+  quantity: ["qty", "quantity", "stock", "closingstock", "balance", "closing", "currentstock"],
+};
+
+function normalise(header: string): string {
+  return header.toLowerCase().replace(/[^a-z]/g, "");
+}
+
+export function matchColumns(headers: string[]): Partial<Record<Field, number>> {
+  const map: Partial<Record<Field, number>> = {};
+  const norm = headers.map(normalise);
+  (Object.keys(ALIASES) as Field[]).forEach((field) => {
+    const aliases = ALIASES[field].map(normalise);
+    let idx = norm.findIndex((h) => aliases.includes(h));
+    if (idx === -1) idx = norm.findIndex((h) => h && aliases.some((a) => a.length > 2 && h.includes(a)));
+    if (idx !== -1 && !Object.values(map).includes(idx)) map[field] = idx;
+  });
+  return map;
+}
+
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  const delimiter = text.split("\n", 1)[0].includes("\t") ? "\t" : text.split("\n", 1)[0].includes(";") && !text.split("\n", 1)[0].includes(",") ? ";" : ",";
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === delimiter) { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell); rows.push(row); row = []; cell = "";
+    } else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter((r) => r.some((c) => c.trim() !== ""));
+}
+
+function toNumber(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  const n = Number(String(value).replace(/[₹,\s]/g, ""));
+  return Number.isFinite(n) ? n : null;
+}
+
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+function toExpiry(value: unknown): string | null {
+  if (value === null || value === undefined || value === "") return null;
+  if (value instanceof Date) return value.toISOString().slice(0, 7);
+  // Excel date serial number (days since 1899-12-30)
+  if (typeof value === "number" && value > 20000 && value < 80000) {
+    return new Date(Math.round((value - 25569) * 86400000)).toISOString().slice(0, 7);
+  }
+  const s = String(value).trim();
+  // Mar-27, MAR 2027, March/2027, 31-Mar-2027
+  const mm = s.match(/^(?:\d{1,2}[\s/-])?([A-Za-z]{3,9})[\s/'-]*(\d{2}|\d{4})$/);
+  if (mm) {
+    const mon = MONTHS.indexOf(mm[1].slice(0, 3).toLowerCase());
+    if (mon !== -1) return `${mm[2].length === 2 ? "20" + mm[2] : mm[2]}-${String(mon + 1).padStart(2, "0")}`;
+  }
+  // 03/27, 03-2027, 2027-03, 31/03/2027
+  let m = s.match(/^(\d{1,2})[/.-](\d{2}|\d{4})$/);
+  if (m) return `${m[2].length === 2 ? "20" + m[2] : m[2]}-${m[1].padStart(2, "0")}`;
+  m = s.match(/^(\d{4})[/-](\d{1,2})/);
+  if (m) return `${m[1]}-${m[2].padStart(2, "0")}`;
+  m = s.match(/^\d{1,2}[/-](\d{1,2})[/-](\d{4})$/);
+  if (m) return `${m[2]}-${m[1].padStart(2, "0")}`;
+  return s.slice(0, 20);
+}
+
+function text(value: unknown): string | null {
+  if (value === null || value === undefined) return null;
+  const s = String(value).trim();
+  return s ? s.slice(0, 200) : null;
+}
+
+export type ParseReport = { empty: number; totals: number; expired: number; negative: number; noPrice: number; priceAboveMrp: number; badExpiry: number };
+
+export type ParseResult =
+  | { ok: true; rows: ParsedStockRow[]; matched: Field[]; report: ParseReport; headers: string[]; usedMap: ColumnMap }
+  | { ok: false; error: string; headers?: string[] };
+
+const TOTAL_RE = /^(grand\s*)?(sub\s*)?total\b|^total\s*(items|amount|value|qty)/i;
+
+/** Finds columns from a saved or chosen mapping (header text), else by known header names. */
+function resolveMap(headers: string[], chosen?: ColumnMap): Partial<Record<Field, number>> | null {
+  if (!chosen || !chosen.medicine) return null;
+  const norm = headers.map((h) => h.trim().toLowerCase());
+  const map: Partial<Record<Field, number>> = {};
+  for (const [field, header] of Object.entries(chosen) as Array<[Field, string]>) {
+    if (!header) continue;
+    const idx = norm.indexOf(header.trim().toLowerCase());
+    if (idx === -1) return null;
+    map[field] = idx;
+  }
+  return map;
+}
+
+export async function parseStockFile(file: File, chosen?: ColumnMap): Promise<ParseResult> {
+  const name = file.name.toLowerCase();
+  let grid: unknown[][];
+  try {
+    if (name.endsWith(".xlsx")) {
+      grid = (await readSheet(Buffer.from(await file.arrayBuffer()))) as unknown[][];
+    } else if (name.endsWith(".csv") || name.endsWith(".txt") || name.endsWith(".tsv")) {
+      grid = parseCsv((await file.text()).replace(/^﻿/, ""));
+    } else {
+      return { ok: false, error: "Please upload an Excel (.xlsx) or CSV file." };
+    }
+  } catch {
+    return { ok: false, error: "We could not read this file. Save it again as .xlsx or .csv and retry." };
+  }
+
+  const top = grid.slice(0, 10).map((r) => r.map((c) => String(c ?? "").trim()));
+  // With a chosen mapping, the header row is the first top row that has those headers.
+  let headerIdx = -1;
+  let map: Partial<Record<Field, number>> | null = null;
+  if (chosen) {
+    headerIdx = top.findIndex((h) => resolveMap(h, chosen) !== null);
+    if (headerIdx !== -1) map = resolveMap(top[headerIdx], chosen);
+  }
+  if (!map) {
+    // Otherwise it is the first row in the top 10 that names a medicine column.
+    headerIdx = top.findIndex((h) => matchColumns(h).medicine !== undefined);
+    if (headerIdx !== -1) map = matchColumns(top[headerIdx]);
+  }
+  if (!map || headerIdx === -1) {
+    const guess = top.find((h) => h.filter(Boolean).length >= 2) ?? [];
+    return {
+      ok: false,
+      error: "We could not tell which column has the medicine name. Pick the columns below and upload again.",
+      headers: guess.filter(Boolean),
+    };
+  }
+  const headers = top[headerIdx];
+  const get = (r: unknown[], f: Field) => (map![f] === undefined ? null : r[map![f]!]);
+  const thisMonth = new Date().toISOString().slice(0, 7);
+
+  const rows: ParsedStockRow[] = [];
+  const report: ParseReport = { empty: 0, totals: 0, expired: 0, negative: 0, noPrice: 0, priceAboveMrp: 0, badExpiry: 0 };
+  for (const r of grid.slice(headerIdx + 1)) {
+    const medicine = text(get(r, "medicine"));
+    if (!medicine) { report.empty++; continue; }
+    if (TOTAL_RE.test(medicine)) { report.totals++; continue; }
+    const expiry = toExpiry(get(r, "expiry"));
+    if (expiry && /^\d{4}-\d{2}$/.test(expiry)) {
+      if (expiry < thisMonth) { report.expired++; continue; }
+    } else if (expiry) report.badExpiry++;
+    let quantity = toNumber(get(r, "quantity"));
+    if (quantity !== null && quantity < 0) { quantity = 0; report.negative++; }
+    const mrp = toNumber(get(r, "mrp"));
+    const ptr = toNumber(get(r, "ptr"));
+    let price = toNumber(get(r, "price")) ?? mrp;
+    if (price !== null && mrp !== null && price > mrp) { price = mrp; report.priceAboveMrp++; }
+    if (mrp === null && price === null) report.noPrice++;
+    rows.push({
+      medicine,
+      generic_name: text(get(r, "generic_name")),
+      manufacturer: text(get(r, "manufacturer")),
+      batch: text(get(r, "batch")),
+      expiry,
+      mrp,
+      ptr,
+      price,
+      quantity,
+    });
+  }
+  if (rows.length === 0) return { ok: false, error: "No medicines were found under the header row (expired batches and total rows are left out).", headers: headers.filter(Boolean) };
+  if (rows.length > 20000) return { ok: false, error: "The file has more than 20,000 rows. Please upload one store's stock at a time." };
+  const usedMap: ColumnMap = {};
+  for (const [f, i] of Object.entries(map) as Array<[Field, number]>) usedMap[f] = headers[i];
+  return { ok: true, rows, matched: Object.keys(map) as Field[], report, headers: headers.filter(Boolean), usedMap };
+}
