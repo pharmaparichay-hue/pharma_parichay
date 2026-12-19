@@ -20,7 +20,7 @@ const BASIC_FEATURES = [
   "Listing in public store & medicine search",
   "Print-ready counter QR poster",
   "Complaints & feedback inbox",
-  "1 yr. Call support (Only Tech)",
+  "1 year technical support (WhatsApp only)",
   "Onboarding training & support",
 ];
 
@@ -28,6 +28,20 @@ export default async function PlansPage() {
   const lang = await getLang();
   const yearlyWithGst = Math.round(BRAND.priceYearly * (1 + BRAND.gstRate));
   const halfYearlyWithGst = Math.round(BRAND.priceHalfYearly * (1 + BRAND.gstRate));
+  const subdomainPoint =
+    lang === "hi"
+      ? `मुफ़्त स्टोर सबडोमेन (yourstore.${BRAND.domain})`
+      : `Free store subdomain (yourstore.${BRAND.domain})`;
+  const yearlyDomainPoints =
+    lang === "hi"
+      ? [
+          "अपना खुद का कस्टम डोमेन जोड़ें (GoDaddy, Namecheap, Hostinger आदि से आपका खरीदा हुआ डोमेन)",
+          "आपके कस्टम डोमेन को वेबसाइट से कनेक्ट और वेरीफ़ाई करने में हमारी टीम की पूरी मदद",
+        ]
+      : [
+          "Connect your own custom domain (purchased separately from Namecheap, GoDaddy, Hostinger, etc.)",
+          "Full setup support from our team to connect & verify your domain",
+        ];
   return (
     <>
       <section className="bg-mint">
@@ -50,6 +64,7 @@ export default async function PlansPage() {
             </p>
             <p className="text-sm text-muted-foreground">₹{halfYearlyWithGst.toLocaleString("en-IN")} including GST · 6 months validity</p>
             <ul className="mt-6 space-y-3 text-sm">
+              <li className="flex gap-2.5"><Check className="size-4 shrink-0 text-brand" /> {subdomainPoint}</li>
               {BASIC_FEATURES.map((x) => <li key={`6m-${x}`} className="flex gap-2.5"><Check className="size-4 shrink-0 text-brand" /> {t(x, lang)}</li>)}
             </ul>
             <Link href="/login" className="btn btn-lg btn-outline mt-8 w-full">{lang === "hi" ? "शुरू करें" : "Get started"} <ArrowRight /></Link>
@@ -67,6 +82,11 @@ export default async function PlansPage() {
             </p>
             <p className="text-sm text-muted-foreground">₹{yearlyWithGst.toLocaleString("en-IN")} {lang === "hi" ? "प्रति वर्ष (GST सहित)" : "a year including GST"}</p>
             <ul className="mt-6 space-y-3 text-sm">
+              {yearlyDomainPoints.map((pt) => (
+                <li key={`1y-dom-${pt}`} className="flex gap-2.5 font-medium text-ink">
+                  <Check className="size-4 shrink-0 text-brand" /> {pt}
+                </li>
+              ))}
               {BASIC_FEATURES.map((x) => <li key={`1y-${x}`} className="flex gap-2.5"><Check className="size-4 shrink-0 text-brand" /> {t(x, lang)}</li>)}
             </ul>
             <Link href="/login" className="btn btn-lg btn-primary mt-8 w-full">{lang === "hi" ? "शुरू करें" : "Get started"} <ArrowRight /></Link>

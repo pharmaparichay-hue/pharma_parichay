@@ -36,6 +36,17 @@ export async function sendOtpAction(_: FormState, form: FormData): Promise<FormS
   const limit = await checkOtpRateLimit(email);
   if (!limit.ok) return { error: limit.error };
   const code = await createOtp(email);
+
+  // Keep OTP local in development without calling Resend so test store/agent accounts work offline.
+  if (process.env.NODE_ENV !== "production") {
+    return {
+      step: "code",
+      email,
+      ok: `Local mode: OTP for ${email} generated locally (Resend skipped).`,
+      devCode: code,
+    };
+  }
+
   const delivery = await sendOtpEmail(email, code);
 
   if (delivery.ok) {
@@ -43,17 +54,6 @@ export async function sendOtpAction(_: FormState, form: FormData): Promise<FormS
       step: "code",
       email,
       ok: `We sent a 6-digit OTP to ${email}. Check your inbox (and spam folder).`,
-    };
-  }
-
-  if (process.env.NODE_ENV !== "production") {
-    return {
-      step: "code",
-      email,
-      warn: delivery.domainRestricted
-        ? `${delivery.error} Verify a domain on resend.com/domains and set RESEND_FROM_EMAIL to send to any email.`
-        : `Email not sent (${delivery.error}).`,
-      devCode: code,
     };
   }
 

@@ -17,7 +17,7 @@ const FEATURES = [
   "Licence, pharmacist, timings and map link",
   "Weekly stock upload & Quick Mobile Edit Grid",
   "Print-ready A4 & A5 counter QR poster",
-  "1 yr. Call support (Only Tech)",
+  "1 year technical support (WhatsApp only)",
   "Onboarding training & support",
 ];
 

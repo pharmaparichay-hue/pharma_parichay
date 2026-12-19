@@ -80,6 +80,10 @@ export default async function PrivacyPage() {
             . Please also read our{" "}
             <Link href="/terms" className="font-semibold text-brand underline">
               Terms &amp; Conditions
+            </Link>{" "}
+            and{" "}
+            <Link href="/refund-policy" className="font-semibold text-brand underline">
+              Refund &amp; Cancellation Policy
             </Link>
             .
           </p>

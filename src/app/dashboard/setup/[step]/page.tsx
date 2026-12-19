@@ -235,7 +235,7 @@ export default async function SetupStepPage({ params, searchParams }: { params: 
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         {hasRef
                           ? `Partner code ${referral?.agent_code} applied — instant referral discount included!`
-                          : "Choose 6 Months or 1 Year plan. Includes 1 yr tech call support & onboarding."}
+                          : "Choose 6 Months or 1 Year plan. Includes 1 year technical support (WhatsApp only) & onboarding."}
                       </p>
                     </div>
                     <span className={`chip ${rzpReady ? "chip-green" : "chip-amber"}`}>

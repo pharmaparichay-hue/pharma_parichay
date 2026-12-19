@@ -62,7 +62,13 @@ export default async function TermsPage() {
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
             <li>Store publication requires an active paid subscription (6 Months or 1 Year plan, plus applicable 18% GST).</li>
             <li>All online payments are processed securely via Razorpay. No {BRAND.name} representative will ever ask for your OTP or cash payment outside official online checkout.</li>
-            <li>Once a store subscription is activated and published, fees are non-refundable except in cases of duplicate payment or verified technical failure attributable to our platform.</li>
+            <li>
+              Eligible paid subscription plans carry a <strong>7-day refund window</strong> from the date of payment, as detailed in our{" "}
+              <Link href="/refund-policy" className="font-semibold text-brand underline">
+                Refund &amp; Cancellation Policy
+              </Link>
+              . After 7 days, subscription fees are non-refundable except for duplicate payments or verified platform billing errors.
+            </li>
           </ul>
         </section>
 

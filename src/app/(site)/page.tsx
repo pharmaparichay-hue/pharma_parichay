@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import {
   ArrowRight, Building2, Check, CheckCircle2, ClipboardCheck, Clock, Globe, MapPin,
-  Package, Play, QrCode, Search, ShieldCheck, Smartphone, Store, UserRound, Zap,
+  Package, Play, QrCode, Search, ShieldCheck, Store, UserRound, Zap,
 } from "lucide-react";
 import { BRAND, SITE_URL } from "@/lib/brand";
 import { getLang } from "@/app/get-lang";
@@ -31,7 +31,6 @@ export default async function HomePage() {
   ]);
   const hi = lang === "hi";
   const livePreview = featured.stores.slice(0, 3);
-  const yearlyIncGst = Math.round(BRAND.priceYearly * (1 + BRAND.gstRate));
   const disclosures = hi
     ? [
         "दुकान का नाम, ड्रग लाइसेंस नंबर और लाइसेंस धारक",
@@ -213,17 +212,24 @@ export default async function HomePage() {
               </div>
               <MedicineSearchBar lang={lang} />
             </div>
-            <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#e5eef9] pt-4 text-xs">
-              <span className="font-bold text-[#465a78]">{hi ? "लोकप्रिय खोजें:" : "Popular searches:"}</span>
-              {QUICK_MEDICINES.map((med) => (
-                <Link
-                  key={med}
-                  href={`/search?q=${encodeURIComponent(med)}`}
-                  className="rounded-full border border-[#d6e4f7] bg-[#f4f8ff] px-3.5 py-1.5 font-semibold text-[#0d3b7a] transition hover:border-[#1772d4]/40 hover:bg-[#e6f1fe]"
-                >
-                  {med}
-                </Link>
-              ))}
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#e5eef9] pt-4 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-bold text-[#465a78]">{hi ? "लोकप्रिय खोजें:" : "Popular searches:"}</span>
+                {QUICK_MEDICINES.map((med) => (
+                  <Link
+                    key={med}
+                    href={`/search?q=${encodeURIComponent(med)}`}
+                    className="rounded-full border border-[#d6e4f7] bg-[#f4f8ff] px-3.5 py-1.5 font-semibold text-[#0d3b7a] transition hover:border-[#1772d4]/40 hover:bg-[#e6f1fe]"
+                  >
+                    {med}
+                  </Link>
+                ))}
+              </div>
+              <p className="text-[11px] font-medium text-[#5b708f]">
+                {hi
+                  ? "UP FSDA पारदर्शिता गाइडलाइंस हेतु स्वतंत्र सॉफ्टवेयर · UP FSDA से कोई आधिकारिक संबंध नहीं।"
+                  : "Supports UP FSDA medical disclosure guidelines · Not affiliated with UP FSDA."}
+              </p>
             </div>
           </div>
         </div>
@@ -753,28 +759,50 @@ export default async function HomePage() {
               <div className="flex flex-1 flex-col items-center justify-center p-6 pt-9 sm:p-8 sm:pt-10">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#bbf7d0] bg-[#e6f7ec] px-3.5 py-1 text-xs font-bold tracking-wider text-[#15803d] uppercase">
                   <span className="size-1.5 animate-pulse rounded-full bg-[#1e9e49]" />
-                  {hi ? "तुरंत सेटअप और कॉल सपोर्ट" : "Instant setup & call support"}
+                  {hi ? "तुरंत सेटअप और WhatsApp सपोर्ट" : "Instant setup & WhatsApp support"}
                 </span>
 
-                <p className="mt-4 text-5xl font-extrabold tracking-tight text-[#091c47] tabular-nums">
-                  ₹0
-                </p>
+                <div className="mt-4 flex items-baseline justify-center gap-2">
+                  <span className="text-4xl font-extrabold tracking-tight text-[#091c47] tabular-nums">
+                    ₹0
+                  </span>
+                  <span className="text-xs font-bold text-[#4b607e]">
+                    {hi ? `${BRAND.trialDays} दिन मुफ़्त ट्रायल` : `for ${BRAND.trialDays} days trial`}
+                  </span>
+                </div>
 
                 <div className="my-4 flex w-full items-center gap-3">
                   <div className="h-px flex-1 bg-[#e3ecf7]" />
                   <span className="text-[11px] font-bold tracking-wider text-[#5b708f] uppercase">
-                    {hi ? "उसके बाद, वार्षिक प्लान" : "Then, annual plan"}
+                    {hi ? "उसके बाद, अपना प्लान चुनें" : "Then, choose a plan"}
                   </span>
                   <div className="h-px flex-1 bg-[#e3ecf7]" />
                 </div>
 
-                <div className="w-full rounded-2xl border border-[#dceaff] bg-[#f4f8ff] px-5 py-4">
-                  <p className="text-4xl font-extrabold tracking-tight text-[#0d3c91] tabular-nums">
-                    ₹{yearlyIncGst}
-                  </p>
-                  <p className="mt-1.5 text-xs font-semibold text-[#4b607e]">
-                    {hi ? `₹${BRAND.priceYearly} + 18% GST · वार्षिक बिलिंग` : `₹${BRAND.priceYearly} + 18% GST · billed yearly`}
-                  </p>
+                <div className="grid w-full grid-cols-2 gap-3">
+                  <div className="rounded-2xl border border-[#e3ecf7] bg-[#f8fbff] px-3 py-3.5">
+                    <p className="text-[11px] font-bold tracking-wider text-[#4b607e] uppercase">
+                      {hi ? "6 महीने प्लान" : "6 Months"}
+                    </p>
+                    <p className="mt-1 text-3xl font-extrabold tracking-tight text-[#091c47] tabular-nums">
+                      ₹{BRAND.priceHalfYearly.toLocaleString("en-IN")}
+                    </p>
+                    <p className="mt-1 text-[11px] font-semibold text-[#5b708f]">
+                      + 18% GST
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl border border-[#b9d4f5] bg-[#eef5ff] px-3 py-3.5 ring-1 ring-[#1772d4]/20">
+                    <p className="text-[11px] font-bold tracking-wider text-[#0d3c91] uppercase">
+                      {hi ? "1 साल प्लान" : "1 Year"}
+                    </p>
+                    <p className="mt-1 text-3xl font-extrabold tracking-tight text-[#0d3c91] tabular-nums">
+                      ₹{BRAND.priceYearly.toLocaleString("en-IN")}
+                    </p>
+                    <p className="mt-1 text-[11px] font-semibold text-[#35558a]">
+                      + 18% GST
+                    </p>
+                  </div>
                 </div>
               </div>
 
@@ -808,22 +836,36 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="container-pp">
-        <div className="flex flex-col items-start gap-3.5 rounded-2xl border border-[#dce8f7] bg-[#f7faff] px-5 py-4 shadow-[0_8px_24px_-20px_rgba(13,59,122,0.12)] sm:flex-row sm:items-center">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#0d3c91] ring-1 ring-[#dce8f7]">
-            <Smartphone className="size-5" />
-          </span>
-          <p className="text-sm leading-relaxed text-[#465a78]">
-            {hi ? (
-              <>
-                <strong className="font-bold text-[#091c47]">{BRAND.nameHi} मेडिकल स्टोर्स के लिए सॉफ्टवेयर है।</strong> हम ऑनलाइन दवाइयाँ नहीं बेचते हैं और न ही हम कोई सरकारी विभाग हैं।
-              </>
-            ) : (
-              <>
-                <strong className="font-bold text-[#091c47]">{BRAND.name} is software for medical stores.</strong> We do not sell medicines online and we are not a government department.
-              </>
-            )}
-          </p>
+      <section className="container-pp py-8">
+        <div className="rounded-3xl border border-[#d5e5fa] bg-linear-to-r from-[#f5f9ff] via-white to-[#f3fbf6] p-6 shadow-[0_14px_34px_-24px_rgba(13,59,122,0.18)] sm:p-7">
+          <div className="flex flex-col items-start gap-4 sm:flex-row">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#eef5ff] text-[#0d3c91] ring-1 ring-[#d6e4f7]">
+              <ShieldCheck className="size-5.5" />
+            </span>
+            <div className="space-y-1.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d6e4f7] bg-white px-3 py-0.5 text-[10.5px] font-extrabold tracking-wider text-[#0d3c91] uppercase">
+                <span className="size-1.5 rounded-full bg-[#16a34a]" />
+                {hi ? "अस्वीकरण (Disclaimer)" : "Important Disclaimer"}
+              </span>
+              <p className="text-sm leading-relaxed text-[#384d6b] sm:text-[15px]">
+                {hi ? (
+                  <>
+                    <strong className="font-bold text-[#091c47]">
+                      {BRAND.nameHi} मेडिकल स्टोर्स को UP FSDA की मेडिकल गाइडलाइंस के अनुसार पारदर्शिता की आवश्यकताएँ पूरी करने में मदद करता है, लेकिन इसका UP FSDA से कोई आधिकारिक संबंध नहीं है।
+                    </strong>{" "}
+                    यह एक स्वतंत्र सॉफ्टवेयर प्लेटफ़ॉर्म (SaaS) है — हम न तो कोई सरकारी या UP FSDA पोर्टल हैं और न ही ऑनलाइन दवाइयाँ बेचते हैं। सभी लाइसेंस, फार्मासिस्ट और कीमतों की जानकारी संबंधित मेडिकल स्टोर द्वारा स्वयं अपलोड की जाती है।
+                  </>
+                ) : (
+                  <>
+                    <strong className="font-bold text-[#091c47]">
+                      {BRAND.name} helps medical stores fulfill UP FSDA medical disclosure guidelines, and has no direct affiliation or connection with UP FSDA.
+                    </strong>{" "}
+                    We are an independent software-as-a-service (SaaS) platform — not a government or UP FSDA portal — and we do not sell or deliver medicines online. Store licences, pharmacist records, and weekly stock prices are self-declared by individual pharmacies.
+                  </>
+                )}
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 

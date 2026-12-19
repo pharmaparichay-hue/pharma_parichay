@@ -15,6 +15,7 @@ import { QuickStockGrid } from "@/components/pp/quick-stock-grid";
 import { StockUpload } from "@/components/pp/stock-upload";
 import { Circle, PencilLine } from "lucide-react";
 import { CopyLink } from "@/components/pp/copy-link";
+import { WhatsAppSupportLink } from "@/components/pp/whatsapp-support";
 import { getLang } from "@/app/get-lang";
 import { t } from "@/lib/i18n";
 
@@ -110,6 +111,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               <CreditCard /> Billing &amp; Plans
             </Link>
             <CopyLink url={url} lang={lang} className="btn btn-outline justify-center px-3 text-xs sm:px-5 sm:text-sm" />
+            <WhatsAppSupportLink lang={lang} className="col-span-2 sm:col-span-1" />
           </div>
         </div>
       )}

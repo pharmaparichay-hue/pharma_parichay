@@ -806,6 +806,7 @@ export const TRANSLATIONS: Record<string, { en: string; hi: string }> = {
   "Copied": { en: "Copied", hi: "कॉपी हो गया" },
   "Copy link": { en: "Copy link", hi: "लिंक कॉपी करें" },
   "Click any button below to update": { en: "Click any button below to update", hi: "बदलने के लिए नीचे किसी भी बटन पर क्लिक करें" },
+  "1 year technical support (WhatsApp only)": { en: "1 year technical support (WhatsApp only)", hi: "1 साल टेक्निकल सपोर्ट (केवल WhatsApp)" },
 };
 
 export function t(key: string, lang: Lang): string {

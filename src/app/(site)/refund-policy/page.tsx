@@ -1,0 +1,160 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { BRAND } from "@/lib/brand";
+import { getLang } from "@/app/get-lang";
+import { SociallyOwnedNotice } from "@/components/pp/socially-owned";
+
+export const metadata: Metadata = {
+  title: "Refund & Cancellation Policy",
+  description: `7-day subscription refund and cancellation policy for ${BRAND.name}, a cloud system owned by SociallyConnect.`,
+};
+
+export default async function RefundPolicyPage() {
+  const lang = await getLang();
+  const hi = lang === "hi";
+
+  return (
+    <div className="container-pp max-w-3xl py-14">
+      <p className="text-xs font-bold tracking-widest text-brand uppercase">
+        {hi ? "कानूनी नीति" : "Legal"}
+      </p>
+      <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+        {hi ? "रिफंड और रद्दीकरण नीति" : "Refund & Cancellation Policy"}
+      </h1>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {hi
+          ? `प्रभावी तिथि: दिसंबर 2026 · ${BRAND.nameHi}`
+          : `Effective Date: December 2026 · ${BRAND.name}`}
+      </p>
+
+      <div className="mt-4 rounded-2xl border border-brand/20 bg-brand-soft/40 p-4">
+        <SociallyOwnedNotice className="text-sm text-ink" />
+      </div>
+
+      <div className="mt-8 space-y-6 text-sm leading-relaxed text-ink/85">
+        <section>
+          <h2 className="text-lg font-bold text-ink">
+            {hi ? "1. दायरा और प्लेटफ़ॉर्म की भूमिका" : "1. Scope & Platform Role"}
+          </h2>
+          <p className="mt-2">
+            {hi ? (
+              <>
+                {BRAND.nameHi} ({BRAND.domain}) लाइसेंस प्राप्त मेडिकल स्टोर्स को ऑनलाइन स्टोरफ्रंट, लाइसेंस/फार्मासिस्ट डिस्क्लोज़र और साप्ताहिक दवा स्टॉक प्रकाशन के लिए सॉफ्टवेयर सब्सक्रिप्शन (SaaS) प्रदान करता है। हम ऑनलाइन दवाइयाँ नहीं बेचते या डिलीवर नहीं करते — किसी मेडिकल स्टोर से खरीदी गई दवा की वापसी या रिफंड उस संबंधित स्टोर की अपनी नीति और ड्रग नियमों के अधीन होता है।
+              </>
+            ) : (
+              <>
+                {BRAND.name} ({BRAND.domain}) provides cloud SaaS storefront, compliance disclosure, and weekly medicine stock software subscriptions for licensed pharmacies. We do not sell, dispense, or deliver medicines directly — any return or refund of medicines purchased at a pharmacy is governed solely by that store&apos;s own policy and applicable drug regulations.
+              </>
+            )}
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-bold text-ink">
+            {hi ? "2. 7 दिनों की रिफंड पॉलिसी (सब्सक्रिप्शन प्लान)" : "2. 7-Day Subscription Refund Window"}
+          </h2>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5">
+            {hi ? (
+              <>
+                <li><strong>7 दिनों के अंदर पूरा रिफंड:</strong> यदि किसी मेडिकल स्टोर ने 6 महीने या 1 साल का पेड सब्सक्रिप्शन प्लान लिया है, तो वह भुगतान की तारीख़ से <strong>7 कैलेंडर दिनों के भीतर</strong> पूरा रिफंड ले सकता है।</li>
+                <li><strong>सत्यापित अनुरोध:</strong> रिफंड का अनुरोध स्टोर के पंजीकृत ई-मेल से भुगतान के 7 दिनों के अंदर भेजा जाना चाहिए।</li>
+                <li><strong>डुप्लिकेट या असफल ट्रांज़ैक्शन:</strong> यदि तकनीकी कारण से दो बार भुगतान कट गया हो और सेवा सक्रिय न हुई हो, तो अतिरिक्त राशि 100% वापस की जाएगी।</li>
+              </>
+            ) : (
+              <>
+                <li><strong>Full Refund Within 7 Days:</strong> Store owners who subscribe to a paid 6 Months or 1 Year {BRAND.name} plan may request a <strong>100% refund within 7 calendar days</strong> from the date of payment.</li>
+                <li><strong>Eligibility Criteria:</strong> The request must be raised within 7 days of purchase from the store&apos;s registered owner email address, with no violation of our Terms &amp; Conditions.</li>
+                <li><strong>Duplicate / Failed Transactions:</strong> Any verified duplicate charge or failed Razorpay payment debited from your account is always refunded in full.</li>
+              </>
+            )}
+          </ul>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-bold text-ink">
+            {hi ? "3. अपवाद और गैर-वापसी योग्य मामले" : "3. Exceptions & Non-Refundable Cases"}
+          </h2>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5">
+            {hi ? (
+              <>
+                <li>भुगतान की तारीख़ से <strong>7 दिनों के बाद</strong> किए गए रिफंड अनुरोधों पर कोई आंशिक (pro-rata) या पूर्ण रिफंड लागू नहीं होगा।</li>
+                <li>यदि किसी स्टोर ने फर्जी/अमान्य ड्रग लाइसेंस, गलत फार्मासिस्ट दस्तावेज़ या दुरुपयोग किया है, तो खाता निलंबित किया जा सकता है और रिफंड देय नहीं होगा।</li>
+                <li>90-दिन के मुफ़्त ट्रायल (₹0 शुल्क) पर कोई भुगतान नहीं लिया जाता, इसलिए ट्रायल पर रिफंड लागू नहीं होता।</li>
+                <li>थर्ड-पार्टी डोमेन रजिस्ट्रार (जैसे Cloudflare, Hostinger या GoDaddy) को सीधे किया गया कस्टम डोमेन भुगतान इस पॉलिसी में शामिल नहीं है।</li>
+              </>
+            ) : (
+              <>
+                <li>Refund requests submitted <strong>after 7 calendar days</strong> from the payment date are not eligible for a full or pro-rata refund.</li>
+                <li>Accounts suspended or terminated for submitting forged or expired drug licences, misleading details, or policy abuse are not eligible for refunds.</li>
+                <li>The 90-day free trial involves ₹0 payment and requires no refund; cancellations can be done anytime before upgrading.</li>
+                <li>Custom domain purchase fees paid directly to third-party registrars (such as Cloudflare, Hostinger, or GoDaddy) are outside {BRAND.name}&apos;s billing and non-refundable through us.</li>
+              </>
+            )}
+          </ul>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-bold text-ink">
+            {hi ? "4. रिफंड का अनुरोध कैसे करें" : "4. How to Request a Refund"}
+          </h2>
+          <p className="mt-2">
+            {hi ? (
+              <>
+                भुगतान के 7 दिनों के भीतर अपने पंजीकृत ई-मेल से{" "}
+                <a href={`mailto:${BRAND.supportEmail}`} className="font-semibold text-brand underline">
+                  {BRAND.supportEmail}
+                </a>{" "}
+                पर ई-मेल भेजें और निम्न जानकारी शामिल करें:
+              </>
+            ) : (
+              <>
+                Email{" "}
+                <a href={`mailto:${BRAND.supportEmail}`} className="font-semibold text-brand underline">
+                  {BRAND.supportEmail}
+                </a>{" "}
+                from your registered store owner email within 7 days of payment with the following details:
+              </>
+            )}
+          </p>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5">
+            <li>{hi ? "मेडिकल स्टोर का नाम और सबडोमेन/लिंक" : "Registered store name and store link / slug"}</li>
+            <li>{hi ? "Razorpay Payment ID या Order ID और भुगतान की तारीख़" : "Razorpay Payment ID or Order ID and date of transaction"}</li>
+            <li>{hi ? "रद्दीकरण या रिफंड का संक्षिप्त कारण" : "Brief reason for requesting the cancellation or refund"}</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-bold text-ink">
+            {hi ? "5. रिफंड प्रक्रिया और समय-सीमा" : "5. Refund Processing & Account Status"}
+          </h2>
+          <p className="mt-2">
+            {hi
+              ? "अनुरोध सत्यापित होने के 24–48 घंटों के भीतर रिफंड इनिशिएट कर दिया जाता है। Razorpay और आपके बैंक की प्रक्रिया के अनुसार राशि 5 से 7 कार्य दिवसों (business days) में आपके मूल भुगतान माध्यम (UPI, डेबिट/क्रेडिट कार्ड या नेटबैंकिंग) में वापस आ जाएगी। रिफंड के बाद संबंधित पेड प्लान और एजेंट रेफ़रल कमीशन स्वतः रद्द हो जाएगा।"
+              : "Once verified, approved refunds are initiated within 24–48 hours and credited back to your original payment method (UPI, debit/credit card, or netbanking via Razorpay) within 5–7 business days depending on your bank. Upon refund approval, the active paid subscription plan and any associated agent referral commission for that order are cancelled."}
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-bold text-ink">
+            {hi ? "6. संपर्क और संबंधित नीतियाँ" : "6. Contact & Related Policies"}
+          </h2>
+          <p className="mt-2">
+            {hi ? "किसी भी प्रश्न के लिए लिखें: " : "For billing or refund queries, contact "}
+            <a href={`mailto:${BRAND.supportEmail}`} className="font-semibold text-brand underline">
+              {BRAND.supportEmail}
+            </a>
+            {hi ? "। हमारी " : ". Please also read our "}
+            <Link href="/terms" className="font-semibold text-brand underline">
+              {hi ? "नियम और शर्तें" : "Terms & Conditions"}
+            </Link>
+            {hi ? " और " : " and "}
+            <Link href="/privacy" className="font-semibold text-brand underline">
+              {hi ? "गोपनीयता नीति" : "Privacy Policy"}
+            </Link>
+            {hi ? " भी देखें।" : "."}
+          </p>
+        </section>
+      </div>
+    </div>
+  );
+}

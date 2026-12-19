@@ -30,6 +30,7 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
         { href: "/blog", label: lang === "hi" ? "ब्लॉग" : "Blog" },
         { href: "/terms", label: t("Terms & Conditions", lang) },
         { href: "/privacy", label: t("Privacy Policy", lang) },
+        { href: "/refund-policy", label: lang === "hi" ? "रिफंड नीति" : "Refund Policy" },
       ],
     },
   ];
