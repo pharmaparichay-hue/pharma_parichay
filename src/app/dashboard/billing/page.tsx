@@ -61,17 +61,17 @@ export default async function DashboardBillingPage() {
       {hasReferral && (
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-xs font-semibold text-green-900">
           <BadgeCheck className="size-4 text-green-700" />
-          Referral code <strong>{referral?.agent_code}</strong> applied — you get ₹{halfQuote.discountAmount} off on 6 Months or ₹{yearQuote.discountAmount} off on 1 Year plan!
+          Referral code <strong>{referral?.agent_code}</strong> applied — you get ₹{halfQuote.discountAmount} off on Subdomain Plan (1 Year) or ₹{yearQuote.discountAmount} off on Custom Domain Plan (1 Year)!
         </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* 6 Months Plan */}
+        {/* 1 Year Subdomain Plan */}
         <section className="card-pp relative flex flex-col justify-between p-6 sm:p-8">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-bold text-brand">6 MONTHS PLAN</p>
-              <span className="chip chip-grey">180 Days</span>
+              <p className="text-sm font-bold text-brand">1 YEAR · SUBDOMAIN PLAN</p>
+              <span className="chip chip-grey">365 Days · 7-Day Trial</span>
             </div>
             <p className="mt-4 flex flex-wrap items-baseline gap-2.5">
               <span className="text-lg font-bold text-muted-foreground line-through">
@@ -97,17 +97,17 @@ export default async function DashboardBillingPage() {
             <PayPlanButton
               planType="half_yearly"
               variant="outline"
-              label={`Pay ₹${halfQuote.totalAmount.toLocaleString("en-IN")} (6 Months)`}
+              label={`Pay ₹${halfQuote.totalAmount.toLocaleString("en-IN")} (1 Yr Subdomain)`}
             />
           </div>
         </section>
 
-        {/* 1 Year Plan */}
+        {/* 1 Year Custom Domain Plan */}
         <section className="card-pp relative flex flex-col justify-between p-6 ring-2 ring-brand sm:p-8">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-bold text-brand">1 YEAR PLAN</p>
-              <span className="chip chip-saffron">Best Value · 365 Days</span>
+              <p className="text-sm font-bold text-brand">1 YEAR · CUSTOM DOMAIN PLAN</p>
+              <span className="chip chip-saffron">365 Days · No 7-Day Trial</span>
             </div>
             <p className="mt-4 flex flex-wrap items-baseline gap-2.5">
               <span className="text-lg font-bold text-muted-foreground line-through">
@@ -133,7 +133,7 @@ export default async function DashboardBillingPage() {
             <PayPlanButton
               planType="yearly"
               variant="primary"
-              label={`Pay ₹${yearQuote.totalAmount.toLocaleString("en-IN")} (1 Year)`}
+              label={`Pay ₹${yearQuote.totalAmount.toLocaleString("en-IN")} (1 Yr Custom Domain)`}
             />
           </div>
         </section>
@@ -168,7 +168,7 @@ export default async function DashboardBillingPage() {
                   <tr key={p.id} className="hover:bg-mint/50">
                     <td className="px-5 py-3 text-xs text-muted-foreground">{formatDate(p.paid_at ?? p.created_at)}</td>
                     <td className="px-3 py-3 font-semibold">
-                      {p.plan_type === "yearly" ? "1 Year Plan" : "6 Months Plan"}
+                      {p.plan_type === "yearly" ? "1 Year (Custom Domain)" : "1 Year (Subdomain)"}
                     </td>
                     <td className="px-3 py-3 font-mono text-xs text-muted-foreground">
                       {p.razorpay_payment_id ?? p.razorpay_order_id}

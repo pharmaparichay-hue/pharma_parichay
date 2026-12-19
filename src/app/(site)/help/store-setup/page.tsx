@@ -110,7 +110,7 @@ const CHECKLIST_GROUPS = [
       "This week's closing stock exported from billing software",
       "Accepted formats: Excel (.xlsx) or CSV (up to 8 MB)",
       "Columns: Medicine name, batch, expiry, MRP, sale rate & stock",
-      "3 months free trial included — no card needed to start",
+      "7-day free trial included on Subdomain — no card needed to start",
     ],
   },
 ];
@@ -222,7 +222,6 @@ const FAQ: [string, string][] = [
 
 export default async function StoreSetupGuide() {
   const lang = (await getLang()) as Lang;
-  const priceWithGst = Math.round(BRAND.priceYearly * (1 + BRAND.gstRate));
 
   return (
     <div className="bg-mint">
@@ -552,16 +551,16 @@ export default async function StoreSetupGuide() {
               part={t("PART 7", lang)}
               Icon={BadgeCheck}
               title={t("Plans & pricing", lang)}
-              subtitle={t("Every new medical store starts with a 3-month free trial — no credit card required.", lang)}
+              subtitle={t("Every new medical store starts with a 7-day free trial on subdomain — no credit card required.", lang)}
             />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               <div className="card-pp p-5 sm:p-6">
                 <div className="flex gap-3">
                   <StepBadge num={1} />
                   <div>
-                    <h3 className="font-bold text-ink">{t("3 months free trial", lang)}</h3>
+                    <h3 className="font-bold text-ink">{t("7 days free trial (Subdomain)", lang)}</h3>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      {t("Register, verify your licences, publish your store website, print your QR poster and upload weekly stock completely free for 90 days.", lang)}
+                      {t("Register, verify your licences, publish your store website on subdomain, print your QR poster and upload weekly stock completely free for 7 days. Custom domain plans start directly at ₹999/year with no 7-day trial.", lang)}
                     </p>
                   </div>
                 </div>
@@ -571,10 +570,10 @@ export default async function StoreSetupGuide() {
                   <StepBadge num={2} />
                   <div>
                     <h3 className="font-bold text-ink">
-                      ₹{BRAND.priceYearly}/{t("year", lang)} + 18% GST (₹{priceWithGst})
+                      ₹{BRAND.priceHalfYearly} – ₹{BRAND.priceYearly}/{t("year", lang)} + 18% GST
                     </h3>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      {t("Simple annual Basic plan with optional add-ons like custom domain connection or extra staff logins.", lang)}{" "}
+                      {t("1-year Subdomain plan (₹499 + GST) or 1-year Custom Domain plan (₹999 + GST, no 7-day trial).", lang)}{" "}
                       <Link href="/plans" className="font-semibold text-brand hover:underline">
                         {t("View full plans", lang)} →
                       </Link>
@@ -653,14 +652,14 @@ export default async function StoreSetupGuide() {
               <div>
                 <h2 className="text-xl font-bold text-ink">{t("Ready to put your store online?", lang)}</h2>
                 <p className="text-sm text-muted-foreground">
-                  {t("Start free for 3 months — takes about 15 minutes.", lang)}
+                  {t("Start free for 7 days on Subdomain — takes about 10 minutes.", lang)}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Link href="/login" className="btn btn-lg btn-primary">
                   {t("Register my store", lang)} <ArrowRight />
                 </Link>
-                <Link href="/s/sanjeevani-medical-hall" className="btn btn-lg btn-outline">
+                <Link href="/s/sanjeevani-care-pharmacy" className="btn btn-lg btn-outline">
                   <Printer /> {t("See a sample", lang)}
                 </Link>
               </div>

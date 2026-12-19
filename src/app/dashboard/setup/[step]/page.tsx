@@ -235,7 +235,7 @@ export default async function SetupStepPage({ params, searchParams }: { params: 
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         {hasRef
                           ? `Partner code ${referral?.agent_code} applied — instant referral discount included!`
-                          : "Choose 6 Months or 1 Year plan. Includes 1 year technical support (WhatsApp only) & onboarding."}
+                          : "Choose 1 Year Subdomain (7-day free trial) or 1 Year Custom Domain (no trial). Includes WhatsApp tech support & onboarding."}
                       </p>
                     </div>
                     <span className={`chip ${rzpReady ? "chip-green" : "chip-amber"}`}>
@@ -245,10 +245,10 @@ export default async function SetupStepPage({ params, searchParams }: { params: 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="card-pp flex flex-col justify-between bg-white p-4">
                       <div>
-                        <p className="text-xs font-bold text-brand uppercase">6 Months Plan</p>
+                        <p className="text-xs font-bold text-brand uppercase">1 Year · Subdomain Plan</p>
                         <p className="mt-1 text-2xl font-extrabold text-ink">
                           ₹{halfQ.totalAmount.toLocaleString("en-IN")}
-                          <span className="ml-1 text-xs font-normal text-muted-foreground">(incl. GST)</span>
+                          <span className="ml-1 text-xs font-normal text-muted-foreground">(incl. GST · 7-day trial)</span>
                         </p>
                         {hasRef && <p className="text-xs font-semibold text-emerald-700">₹{halfQ.discountAmount} referral discount applied</p>}
                       </div>
@@ -258,10 +258,10 @@ export default async function SetupStepPage({ params, searchParams }: { params: 
                     </div>
                     <div className="card-pp flex flex-col justify-between bg-white p-4 ring-2 ring-brand">
                       <div>
-                        <p className="text-xs font-bold text-brand uppercase">1 Year Plan · Best Value</p>
+                        <p className="text-xs font-bold text-brand uppercase">1 Year · Custom Domain Plan</p>
                         <p className="mt-1 text-2xl font-extrabold text-ink">
                           ₹{yearQ.totalAmount.toLocaleString("en-IN")}
-                          <span className="ml-1 text-xs font-normal text-muted-foreground">(incl. GST)</span>
+                          <span className="ml-1 text-xs font-normal text-muted-foreground">(incl. GST · No 7-day trial)</span>
                         </p>
                         {hasRef && <p className="text-xs font-semibold text-emerald-700">₹{yearQ.discountAmount} referral discount applied</p>}
                       </div>

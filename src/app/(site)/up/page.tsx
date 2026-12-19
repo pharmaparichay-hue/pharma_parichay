@@ -53,8 +53,8 @@ export default async function UpHubPage() {
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base text-ink/75 sm:text-lg">
             {hi
-              ? `सिर्फ ₹${BRAND.priceHalfYearly} (6 महीने) / ₹${BRAND.priceYearly} (1 साल) में Form 20/21 लाइसेंस, फार्मासिस्ट विवरण, साप्ताहिक स्टॉक और काउंटर QR कोड 10 मिनट में लाइव करें।`
-              : `Launch your licensed medical store website in 10 minutes for just ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")} (6 months) / ₹${BRAND.priceYearly.toLocaleString("en-IN")} (1 year) — built for every city, tehsil, town, and village in UP.`}
+              ? `सिर्फ ₹${BRAND.priceHalfYearly} (1 साल · सबडोमेन) / ₹${BRAND.priceYearly} (1 साल · कस्टम डोमेन) में Form 20/21 लाइसेंस, फार्मासिस्ट विवरण, साप्ताहिक स्टॉक और काउंटर QR कोड 10 मिनट में लाइव करें।`
+              : `Launch your licensed medical store website in 10 minutes for just ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")}/year (Subdomain) or ₹${BRAND.priceYearly.toLocaleString("en-IN")}/year (Custom Domain) — built for every city, tehsil, town, and village in UP.`}
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link href="/login" className="btn btn-lg btn-primary">

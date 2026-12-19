@@ -169,9 +169,9 @@ export function AdminAgentCard({
                       Plan:{" "}
                       <strong>
                         {r.plan_type === "yearly"
-                          ? `1 Year (₹${BRAND.priceYearly})`
+                          ? `1 Yr Custom Domain (₹${BRAND.priceYearly})`
                           : r.plan_type === "half_yearly"
-                            ? `6 Months (₹${BRAND.priceHalfYearly})`
+                            ? `1 Yr Subdomain (₹${BRAND.priceHalfYearly})`
                             : "Not selected"}
                       </strong>
                     </span>
@@ -192,14 +192,14 @@ export function AdminAgentCard({
                           <input type="hidden" name="id" value={r.id} />
                           <input type="hidden" name="plan_type" value="half_yearly" />
                           <button className="btn btn-outline px-2.5 py-1 text-xs">
-                            6m (₹{BRAND.agentCommissionHalfYearly})
+                            Subdomain (₹{BRAND.agentCommissionHalfYearly})
                           </button>
                         </form>
                         <form action={adminMarkReferralPlanAction}>
                           <input type="hidden" name="id" value={r.id} />
                           <input type="hidden" name="plan_type" value="yearly" />
                           <button className="btn btn-outline px-2.5 py-1 text-xs">
-                            1y (₹{BRAND.agentCommissionYearly})
+                            Domain (₹{BRAND.agentCommissionYearly})
                           </button>
                         </form>
                       </>

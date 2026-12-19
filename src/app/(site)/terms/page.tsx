@@ -60,7 +60,7 @@ export default async function TermsPage() {
         <section>
           <h2 className="text-lg font-bold text-ink">4. Subscription Plans, Payments &amp; Refunds</h2>
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
-            <li>Store publication requires an active paid subscription (6 Months or 1 Year plan, plus applicable 18% GST).</li>
+            <li>Store publication requires an active 1-Year paid subscription — Subdomain Plan (₹{BRAND.priceHalfYearly}) or Custom Domain Plan (₹{BRAND.priceYearly}, no 7-day free trial), plus applicable 18% GST.</li>
             <li>All online payments are processed securely via Razorpay. No {BRAND.name} representative will ever ask for your OTP or cash payment outside official online checkout.</li>
             <li>
               Eligible paid subscription plans carry a <strong>7-day refund window</strong> from the date of payment, as detailed in our{" "}

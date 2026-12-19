@@ -110,7 +110,7 @@ export async function seedDatabase(db: Db, force = false) {
       sunday_close: "14:00",
       open_24h: s.h24,
       is_sample: 0,
-      trial_ends_at: inDays(90),
+      trial_ends_at: inDays(7),
       created_at: iso(new Date(Date.now() - (i + 3) * 24 * 60 * 60 * 1000)),
       status: "live",
       owner_name: HOLDERS[i % HOLDERS.length],

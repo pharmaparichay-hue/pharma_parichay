@@ -53,7 +53,7 @@ export const DEFAULT_SEO_PAGES: Record<string, PageSeoConfig> = {
   "/plans": {
     title: "Plans & Pricing for Medical Stores · Pharma Parichay",
     description:
-      "Affordable 6-month (₹2,995) and 1-year (₹3,495) plans for medical stores with 90-day free trial, custom website, QR code, and onboarding support.",
+      "Affordable 1-year medical store website plans: ₹499/year Subdomain Plan (with 7-day free trial) and ₹999/year Custom Domain Plan (no 7-day trial), SSL, QR code, and WhatsApp technical support.",
     keywords: "medical store website pricing, pharmacy software price India, Pharma Parichay plans",
   },
   "/for-store-owners": {

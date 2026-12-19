@@ -660,8 +660,8 @@ export default async function HomePage() {
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[#465a78] sm:text-lg">
               {hi
-                ? `${BRAND.trialDays} दिनों तक मुफ़्त शुरू करें — किसी कार्ड की ज़रूरत नहीं। ट्रायल के बाद केवल ₹${BRAND.priceYearly} + GST प्रति वर्ष में सब कुछ जारी रखें।`
-                : `Start free for ${BRAND.trialDays} days — no card required. After the trial, keep everything running for just ₹${BRAND.priceYearly} + GST per year.`}
+                ? `सबडोमेन पर ${BRAND.trialDays} दिनों का मुफ़्त ट्रायल — कोई कार्ड नहीं। बाद में केवल ₹${BRAND.priceHalfYearly} + GST/साल (सबडोमेन) या ₹${BRAND.priceYearly} + GST/साल (कस्टम डोमेन · बिना ट्रायल)।`
+                : `Start free for ${BRAND.trialDays} days on Subdomain — no card required. Or launch directly with your Custom Domain at ₹${BRAND.priceYearly} + GST/year (no 7-day trial).`}
             </p>
             <div aria-hidden="true" className="mt-4 flex items-center justify-center gap-3">
               <span className="h-px w-16 bg-linear-to-r from-transparent to-[#c4d8f2]" />
@@ -767,40 +767,40 @@ export default async function HomePage() {
                     ₹0
                   </span>
                   <span className="text-xs font-bold text-[#4b607e]">
-                    {hi ? `${BRAND.trialDays} दिन मुफ़्त ट्रायल` : `for ${BRAND.trialDays} days trial`}
+                    {hi ? `${BRAND.trialDays} दिन मुफ़्त ट्रायल (सबडोमेन)` : `for ${BRAND.trialDays} days trial (Subdomain)`}
                   </span>
                 </div>
 
                 <div className="my-4 flex w-full items-center gap-3">
                   <div className="h-px flex-1 bg-[#e3ecf7]" />
                   <span className="text-[11px] font-bold tracking-wider text-[#5b708f] uppercase">
-                    {hi ? "उसके बाद, अपना प्लान चुनें" : "Then, choose a plan"}
+                    {hi ? "1 साल के प्लान चुनें" : "Choose a 1-year plan"}
                   </span>
                   <div className="h-px flex-1 bg-[#e3ecf7]" />
                 </div>
 
                 <div className="grid w-full grid-cols-2 gap-3">
                   <div className="rounded-2xl border border-[#e3ecf7] bg-[#f8fbff] px-3 py-3.5">
-                    <p className="text-[11px] font-bold tracking-wider text-[#4b607e] uppercase">
-                      {hi ? "6 महीने प्लान" : "6 Months"}
+                    <p className="text-[10.5px] font-bold tracking-wider text-[#4b607e] uppercase">
+                      {hi ? "1 साल · सबडोमेन" : "1 Year · Subdomain"}
                     </p>
                     <p className="mt-1 text-3xl font-extrabold tracking-tight text-[#091c47] tabular-nums">
                       ₹{BRAND.priceHalfYearly.toLocaleString("en-IN")}
                     </p>
                     <p className="mt-1 text-[11px] font-semibold text-[#5b708f]">
-                      + 18% GST
+                      + 18% GST · {hi ? `${BRAND.trialDays} दिन ट्रायल` : `${BRAND.trialDays}-day trial`}
                     </p>
                   </div>
 
                   <div className="rounded-2xl border border-[#b9d4f5] bg-[#eef5ff] px-3 py-3.5 ring-1 ring-[#1772d4]/20">
-                    <p className="text-[11px] font-bold tracking-wider text-[#0d3c91] uppercase">
-                      {hi ? "1 साल प्लान" : "1 Year"}
+                    <p className="text-[10.5px] font-bold tracking-wider text-[#0d3c91] uppercase">
+                      {hi ? "1 साल · कस्टम डोमेन" : "1 Year · Custom Domain"}
                     </p>
                     <p className="mt-1 text-3xl font-extrabold tracking-tight text-[#0d3c91] tabular-nums">
                       ₹{BRAND.priceYearly.toLocaleString("en-IN")}
                     </p>
                     <p className="mt-1 text-[11px] font-semibold text-[#35558a]">
-                      + 18% GST
+                      + 18% GST · {hi ? "बिना 7-दिन ट्रायल" : "No 7-day trial"}
                     </p>
                   </div>
                 </div>
@@ -808,7 +808,11 @@ export default async function HomePage() {
 
               <div className="flex items-center justify-center gap-1.5 rounded-b-3xl border-t border-[#d2f4de] bg-[#ecfbf1] px-4 py-2.5 text-xs font-bold text-[#15803d]">
                 <CheckCircle2 className="size-3.5 shrink-0" />
-                <span>{hi ? `${BRAND.trialDays} दिन मुफ़्त · कोई कार्ड नहीं` : `${BRAND.trialDays} days free · no card needed`}</span>
+                <span>
+                  {hi
+                    ? `सबडोमेन पर ${BRAND.trialDays} दिन मुफ़्त · कस्टम डोमेन पर ट्रायल नहीं`
+                    : `${BRAND.trialDays} days free on Subdomain · No trial on Custom Domain`}
+                </span>
               </div>
             </div>
           </div>

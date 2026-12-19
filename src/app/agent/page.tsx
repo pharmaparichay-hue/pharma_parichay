@@ -72,12 +72,12 @@ export default async function AgentPage() {
               </p>
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 <div className="rounded-2xl border border-border bg-mint/60 p-5">
-                  <p className="text-xs font-bold text-brand uppercase">6 Months Plan (₹{BRAND.priceHalfYearly.toLocaleString("en-IN")})</p>
+                  <p className="text-xs font-bold text-brand uppercase">1 Year · Subdomain Plan (₹{BRAND.priceHalfYearly.toLocaleString("en-IN")})</p>
                   <p className="mt-1 text-3xl font-extrabold text-ink">₹{BRAND.agentCommissionHalfYearly}</p>
                   <p className="mt-1 text-xs text-muted-foreground">Agent commission per verified store</p>
                 </div>
                 <div className="rounded-2xl border border-brand/30 bg-brand-soft/45 p-5">
-                  <p className="text-xs font-bold text-brand-deep uppercase">1 Year Plan (₹{BRAND.priceYearly.toLocaleString("en-IN")})</p>
+                  <p className="text-xs font-bold text-brand-deep uppercase">1 Year · Custom Domain Plan (₹{BRAND.priceYearly.toLocaleString("en-IN")})</p>
                   <p className="mt-1 text-3xl font-extrabold text-brand-deep">₹{BRAND.agentCommissionYearly}</p>
                   <p className="mt-1 text-xs text-muted-foreground">Agent commission per verified store</p>
                 </div>
@@ -158,14 +158,14 @@ export default async function AgentPage() {
             <section className="grid gap-4 sm:grid-cols-2">
               <div className="card-pp flex items-center justify-between gap-4 p-5">
                 <div>
-                  <p className="text-xs font-bold text-muted-foreground uppercase">6 Months Plan (₹{BRAND.priceHalfYearly.toLocaleString("en-IN")})</p>
+                  <p className="text-xs font-bold text-muted-foreground uppercase">1 Year · Subdomain (₹{BRAND.priceHalfYearly.toLocaleString("en-IN")})</p>
                   <p className="mt-1 text-lg font-extrabold text-ink">₹{BRAND.agentCommissionHalfYearly} Agent Commission</p>
                 </div>
                 <span className="chip chip-grey">Per store</span>
               </div>
               <div className="card-pp flex items-center justify-between gap-4 border-brand/30 bg-brand-soft/30 p-5">
                 <div>
-                  <p className="text-xs font-bold text-brand uppercase">1 Year Plan (₹{BRAND.priceYearly.toLocaleString("en-IN")})</p>
+                  <p className="text-xs font-bold text-brand uppercase">1 Year · Custom Domain (₹{BRAND.priceYearly.toLocaleString("en-IN")})</p>
                   <p className="mt-1 text-lg font-extrabold text-brand-deep">₹{BRAND.agentCommissionYearly} Agent Commission</p>
                 </div>
                 <span className="chip chip-green">Best commission</span>
@@ -211,7 +211,7 @@ export default async function AgentPage() {
                               <p className="text-xs text-muted-foreground">{r.district || "—"}</p>
                             </td>
                             <td className="px-3 py-3.5 text-xs font-semibold">
-                              {r.plan_type === "yearly" ? "1 Year Plan" : r.plan_type === "half_yearly" ? "6 Months Plan" : "Trial / Pending"}
+                              {r.plan_type === "yearly" ? "1 Yr Custom Domain" : r.plan_type === "half_yearly" ? "1 Yr Subdomain" : "Trial / Pending"}
                             </td>
                             <td className="px-3 py-3.5">
                               <span className={`chip ${meta.cls}`}>

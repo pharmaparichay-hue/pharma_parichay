@@ -61,8 +61,8 @@ export function calculatePlanQuote(planType: PlanType, hasReferral: boolean): Pr
 
   return {
     planType,
-    label: isYearly ? "1 Year Plan" : "6 Months Plan",
-    durationDays: isYearly ? 365 : 180,
+    label: isYearly ? "1 Year Plan (Custom Domain)" : "1 Year Plan (Subdomain)",
+    durationDays: 365,
     baseAmount,
     mrpAmount,
     discountAmount,
@@ -147,7 +147,7 @@ export async function completePaymentAndActivatePlan(input: {
   const nowIso = new Date().toISOString();
   const storeId = Number(payment.store_id);
   const planType = (payment.plan_type as PlanType) ?? "yearly";
-  const durationDays = planType === "yearly" ? 365 : 180;
+  const durationDays = 365;
 
   await col(db, "payments").updateOne(
     { _id: payment._id },

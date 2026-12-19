@@ -56,13 +56,13 @@ export default async function RefundPolicyPage() {
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
             {hi ? (
               <>
-                <li><strong>7 दिनों के अंदर पूरा रिफंड:</strong> यदि किसी मेडिकल स्टोर ने 6 महीने या 1 साल का पेड सब्सक्रिप्शन प्लान लिया है, तो वह भुगतान की तारीख़ से <strong>7 कैलेंडर दिनों के भीतर</strong> पूरा रिफंड ले सकता है।</li>
+                <li><strong>7 दिनों के अंदर पूरा रिफंड:</strong> यदि किसी मेडिकल स्टोर ने 1-साल का सबडोमेन (₹{BRAND.priceHalfYearly}) या कस्टम डोमेन (₹{BRAND.priceYearly}) पेड सब्सक्रिप्शन प्लान लिया है, तो वह भुगतान की तारीख़ से <strong>7 कैलेंडर दिनों के भीतर</strong> पूरा रिफंड ले सकता है।</li>
                 <li><strong>सत्यापित अनुरोध:</strong> रिफंड का अनुरोध स्टोर के पंजीकृत ई-मेल से भुगतान के 7 दिनों के अंदर भेजा जाना चाहिए।</li>
                 <li><strong>डुप्लिकेट या असफल ट्रांज़ैक्शन:</strong> यदि तकनीकी कारण से दो बार भुगतान कट गया हो और सेवा सक्रिय न हुई हो, तो अतिरिक्त राशि 100% वापस की जाएगी।</li>
               </>
             ) : (
               <>
-                <li><strong>Full Refund Within 7 Days:</strong> Store owners who subscribe to a paid 6 Months or 1 Year {BRAND.name} plan may request a <strong>100% refund within 7 calendar days</strong> from the date of payment.</li>
+                <li><strong>Full Refund Within 7 Days:</strong> Store owners who subscribe to a paid 1-Year Subdomain (₹{BRAND.priceHalfYearly}) or Custom Domain (₹{BRAND.priceYearly}) {BRAND.name} plan may request a <strong>100% refund within 7 calendar days</strong> from the date of payment.</li>
                 <li><strong>Eligibility Criteria:</strong> The request must be raised within 7 days of purchase from the store&apos;s registered owner email address, with no violation of our Terms &amp; Conditions.</li>
                 <li><strong>Duplicate / Failed Transactions:</strong> Any verified duplicate charge or failed Razorpay payment debited from your account is always refunded in full.</li>
               </>
@@ -79,14 +79,14 @@ export default async function RefundPolicyPage() {
               <>
                 <li>भुगतान की तारीख़ से <strong>7 दिनों के बाद</strong> किए गए रिफंड अनुरोधों पर कोई आंशिक (pro-rata) या पूर्ण रिफंड लागू नहीं होगा।</li>
                 <li>यदि किसी स्टोर ने फर्जी/अमान्य ड्रग लाइसेंस, गलत फार्मासिस्ट दस्तावेज़ या दुरुपयोग किया है, तो खाता निलंबित किया जा सकता है और रिफंड देय नहीं होगा।</li>
-                <li>90-दिन के मुफ़्त ट्रायल (₹0 शुल्क) पर कोई भुगतान नहीं लिया जाता, इसलिए ट्रायल पर रिफंड लागू नहीं होता।</li>
+                <li>सबडोमेन प्लान पर मिलने वाले 7-दिन के मुफ़्त ट्रायल (₹0 शुल्क) पर कोई भुगतान नहीं लिया जाता, इसलिए ट्रायल पर रिफंड लागू नहीं होता; कस्टम डोमेन प्लान बिना 7-दिन ट्रायल के सीधे पेड एक्टिवेशन से शुरू होता है।</li>
                 <li>थर्ड-पार्टी डोमेन रजिस्ट्रार (जैसे Cloudflare, Hostinger या GoDaddy) को सीधे किया गया कस्टम डोमेन भुगतान इस पॉलिसी में शामिल नहीं है।</li>
               </>
             ) : (
               <>
                 <li>Refund requests submitted <strong>after 7 calendar days</strong> from the payment date are not eligible for a full or pro-rata refund.</li>
                 <li>Accounts suspended or terminated for submitting forged or expired drug licences, misleading details, or policy abuse are not eligible for refunds.</li>
-                <li>The 90-day free trial involves ₹0 payment and requires no refund; cancellations can be done anytime before upgrading.</li>
+                <li>The 7-day free trial (available on the Subdomain plan only; Custom Domain plan starts directly with paid activation) involves ₹0 payment and requires no refund.</li>
                 <li>Custom domain purchase fees paid directly to third-party registrars (such as Cloudflare, Hostinger, or GoDaddy) are outside {BRAND.name}&apos;s billing and non-refundable through us.</li>
               </>
             )}
