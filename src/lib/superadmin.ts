@@ -104,6 +104,8 @@ export type SuperUser = {
   id: number;
   email: string;
   role: string;
+  isAgent: boolean;
+  agentCode?: string;
   created_at: string;
   activeSessions: number;
   stores: number;
@@ -116,10 +118,15 @@ export async function superUsers(q?: string): Promise<SuperUser[]> {
   const usersCol = col(db, "users");
   const sessionsCol = col(db, "sessions");
   const storesCol = col(db, "stores");
+  const agentsCol = col(db, "agents");
 
   const where: any = {};
   if (q) where.email = { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
-  const users = await usersCol.find(where).sort({ created_at: -1 }).limit(500).toArray();
+  const [users, agents] = await Promise.all([
+    usersCol.find(where).sort({ created_at: -1 }).limit(500).toArray(),
+    agentsCol.find({}).project({ user_id: 1, code: 1 }).toArray(),
+  ]);
+  const agentMap = new Map<number, string>(agents.map((a: any) => [Number(a.user_id), String(a.code ?? "")]));
 
   return Promise.all(users.map(async (u: any) => {
     const [activeSessions, stores] = await Promise.all([
@@ -127,10 +134,13 @@ export async function superUsers(q?: string): Promise<SuperUser[]> {
       storesCol.find({ owner_id: u._id }).toArray(),
     ]);
     const storeNames = stores.map((s: any) => s.name).filter(Boolean);
+    const agentCode = agentMap.get(Number(u._id));
     return {
       id: u._id,
       email: u.email,
       role: u.role ?? "owner",
+      isAgent: Boolean(agentCode),
+      agentCode,
       created_at: u.created_at ?? "",
       activeSessions,
       stores: stores.length,

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
-  BadgeCheck, ChevronLeft, ChevronRight, Lock, Search, ShieldCheck, Store, Trash2, UserCog,
+  BadgeCheck, ChevronLeft, ChevronRight, Handshake, Lock, Search, ShieldCheck, Store, Trash2, UserCog,
 } from "lucide-react";
 import { getUser, isAdminEmail } from "@/lib/auth";
 import { formatDate } from "@/lib/brand";
@@ -21,6 +21,7 @@ const FILTERS = [
   { key: "all", label: "All users" },
   { key: "admins", label: "Super admins" },
   { key: "owners", label: "Store owners" },
+  { key: "agents", label: "Agents" },
 ];
 
 export default async function AdminUsersPage({
@@ -35,7 +36,8 @@ export default async function AdminUsersPage({
 
   let allUsers = await superUsers(q);
   if (filter === "admins") allUsers = allUsers.filter((u) => isAdminEmail(u.email));
-  if (filter === "owners") allUsers = allUsers.filter((u) => !isAdminEmail(u.email));
+  if (filter === "agents") allUsers = allUsers.filter((u) => !isAdminEmail(u.email) && u.isAgent);
+  if (filter === "owners") allUsers = allUsers.filter((u) => !isAdminEmail(u.email) && !u.isAgent);
 
   const totalPages = Math.max(1, Math.ceil(allUsers.length / PAGE_SIZE));
   const page = Math.min(totalPages, Math.max(1, Number(sp.page) || 1));
@@ -94,7 +96,9 @@ export default async function AdminUsersPage({
                     </div>
                     {admin
                       ? <span className="chip chip-green"><ShieldCheck /> Super admin</span>
-                      : <span className="chip chip-grey"><UserCog /> Owner</span>}
+                      : u.isAgent
+                        ? <span className="chip chip-saffron"><Handshake /> Agent</span>
+                        : <span className="chip chip-grey"><UserCog /> Owner</span>}
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                     <span>Stores: <strong className="text-ink">{u.liveStores ? `${u.liveStores} live · ` : ""}{u.stores}</strong></span>
@@ -154,7 +158,9 @@ export default async function AdminUsersPage({
                       <td className="px-3 py-3">
                         {admin
                           ? <span className="chip chip-green"><ShieldCheck /> Super admin</span>
-                          : <span className="chip chip-grey"><UserCog /> Owner</span>}
+                          : u.isAgent
+                            ? <span className="chip chip-saffron"><Handshake /> Agent</span>
+                            : <span className="chip chip-grey"><UserCog /> Owner</span>}
                       </td>
                       <td className="px-3 py-3 text-right font-semibold whitespace-nowrap">{u.liveStores ? `${u.liveStores} live · ` : ""}{u.stores}</td>
                       <td className="px-3 py-3 text-right font-semibold whitespace-nowrap">{u.activeSessions}</td>

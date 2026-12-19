@@ -29,6 +29,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
     return {
       metadataBase: new URL(base),
+      icons: {
+        icon: "/icon.png",
+        shortcut: "/icon.png",
+        apple: "/icon.png",
+      },
       title: {
         default: seo.defaultTitle,
         template: seo.globalTitleTemplate || `%s · ${BRAND.name}`,
