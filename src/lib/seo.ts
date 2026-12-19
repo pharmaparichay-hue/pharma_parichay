@@ -304,7 +304,7 @@ export async function runSeoAudit(): Promise<SeoAuditReport> {
       target: "/admin/seo",
     });
   }
-  if (!settings.bingVerification) {
+  if (!settings.bingVerification && !settings.googleVerification) {
     issues.push({
       severity: "low",
       area: "Verification",
