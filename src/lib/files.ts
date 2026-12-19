@@ -11,8 +11,8 @@ export function galleryFiles(json: string | null | undefined): string[] {
 }
 
 export function fileUrl(file: string | null | undefined): string | null {
-  // file is now a full Cloudinary URL or legacy local path
+  // file is a Cloudinary URL, static public path (/images/...), or legacy local filename
   if (!file) return null;
-  if (file.startsWith("http")) return file;
+  if (file.startsWith("http") || file.startsWith("/")) return file;
   return `/files/${file}`;
 }

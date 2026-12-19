@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { BookOpen, FileText, Gift, Home, Menu, Pill, SquarePen, Store, X } from "lucide-react";
+import { BookOpen, FileText, Gift, Menu, Pill, SquarePen, Store, X } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
 
@@ -11,9 +11,6 @@ export function SiteNav({ lang }: { lang: Lang }) {
   return (
     <>
       <nav className="hidden items-center gap-5 text-sm font-semibold whitespace-nowrap text-ink/85 lg:gap-6 md:flex">
-        <Link href="/stores" className="inline-flex items-center gap-1.5 transition hover:text-brand">
-          <Home className="size-4 text-ink/70" /> {t("Find a store", lang)}
-        </Link>
         <Link href="/search" className="inline-flex items-center gap-1.5 transition hover:text-brand">
           <Pill className="size-4 text-ink/70" /> {t("Medicine prices", lang)}
         </Link>
@@ -43,7 +40,6 @@ export function SiteNav({ lang }: { lang: Lang }) {
       {open && (
         <div className="absolute inset-x-0 top-full border-b border-border bg-white p-4 md:hidden">
           <nav className="flex flex-col gap-3 text-sm font-medium">
-            <Link href="/stores" className="hover:text-ink">{t("Find a store", lang)}</Link>
             <Link href="/search" className="hover:text-ink">{t("Medicine prices", lang)}</Link>
             <Link href="/for-store-owners" className="hover:text-ink">{t("For store owners", lang)}</Link>
             <Link href="/plans" className="hover:text-ink">{t("Plans", lang)}</Link>

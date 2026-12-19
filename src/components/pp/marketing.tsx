@@ -151,87 +151,123 @@ export function PhoneMockup() {
 }
 
 export const STEPS = [
-  { Icon: MailCheck, time: "1 min", tag: "Zero passwords", title: "Log in with OTP", text: "Just your e-mail. Enter the 6-digit code and start right away." },
-  { Icon: Store, time: "5 min", tag: "Guided 7-step form", title: "Fill store details", text: "Name, address, drug licence and pharmacist in simple clean screens." },
-  { Icon: FileSpreadsheet, time: "2 min", tag: "Auto column match", title: "Upload your stock", text: "Drop Excel or CSV from your billing software — columns match automatically." },
-  { Icon: Rocket, time: "Instant", tag: "QR + Live search", title: "Your website is live", text: "Share your link, print the counter QR poster, and appear in public search." },
+  {
+    Icon: MailCheck,
+    img: "/images/step-01.jpg",
+    pill: "Secure & Easy",
+    tone: "blue" as const,
+    time: "1 min",
+    tag: "Zero passwords",
+    title: "Log in with OTP",
+    text: "Just your e-mail. Enter the 6-digit code and start right away.",
+  },
+  {
+    Icon: Store,
+    img: "/images/step-02.jpg",
+    pill: "Quick Setup",
+    tone: "green" as const,
+    time: "5 min",
+    tag: "Guided 7-step form",
+    title: "Fill store details",
+    text: "Name, address, drug licence and pharmacist in simple clean screens.",
+  },
+  {
+    Icon: FileSpreadsheet,
+    img: "/images/step-03.jpg",
+    pill: "Auto Sync",
+    tone: "blue" as const,
+    time: "2 min",
+    tag: "Auto column match",
+    title: "Upload your stock",
+    text: "Drop Excel or CSV from your billing software — columns match automatically.",
+  },
+  {
+    Icon: Rocket,
+    img: "/images/step-04.jpg",
+    pill: "Go Live",
+    tone: "green" as const,
+    time: "Instant",
+    tag: "QR + Live search",
+    title: "Your website is live",
+    text: "Share your link, print the counter QR poster, and appear in public search.",
+  },
 ];
 
 export function StepsStrip({ lang = "en" }: { lang?: Lang } = {}) {
   const steps = lang === "hi"
     ? [
-        { Icon: MailCheck, time: "1 मिनट", tag: "बिना पासवर्ड", title: "OTP से लॉग इन करें", text: "बस अपना ई-मेल डालें। 6-अंकों का कोड दर्ज करें और तुरंत शुरू करें।" },
-        { Icon: Store, time: "5 मिनट", tag: "आसान 6-स्टेप फ़ॉर्म", title: "दुकान की जानकारी भरें", text: "नाम, पता, ड्रग लाइसेंस और फार्मासिस्ट की जानकारी आसान स्क्रीन में भरें।" },
-        { Icon: FileSpreadsheet, time: "2 मिनट", tag: "ऑटो कॉलम मैच", title: "स्टॉक अपलोड करें", text: "अपने बिलिंग सॉफ्टवेयर से Excel या CSV अपलोड करें — कॉलम अपने आप मैच होंगे।" },
-        { Icon: Rocket, time: "तुरंत", tag: "QR + लाइव सर्च", title: "आपकी वेबसाइट लाइव है", text: "लिंक शेयर करें, काउंटर QR पोस्टर प्रिंट करें, और पब्लिक सर्च में दिखें।" },
+        { ...STEPS[0], pill: "सुरक्षित और आसान", title: "OTP से लॉग इन करें", text: "बस अपना ई-मेल डालें। 6-अंकों का कोड दर्ज करें और तुरंत शुरू करें।" },
+        { ...STEPS[1], pill: "तेज़ सेटअप", title: "दुकान की जानकारी भरें", text: "नाम, पता, ड्रग लाइसेंस और फार्मासिस्ट की जानकारी आसान स्क्रीन में भरें।" },
+        { ...STEPS[2], pill: "ऑटो सिंक", title: "स्टॉक अपलोड करें", text: "अपने बिलिंग सॉफ्टवेयर से Excel या CSV अपलोड करें — कॉलम अपने आप मैच होंगे।" },
+        { ...STEPS[3], pill: "लाइव हों", title: "आपकी वेबसाइट लाइव है", text: "लिंक शेयर करें, काउंटर QR पोस्टर प्रिंट करें, और पब्लिक सर्च में दिखें।" },
       ]
     : STEPS;
+
   return (
-    <div className="relative">
-      <div className="pointer-events-none absolute top-14 right-16 left-16 hidden h-0.5 rounded-full bg-linear-to-r from-[#0d3c91]/20 via-[#1772d4]/35 to-[#1e9e49]/45 lg:block" />
-      <ol className="relative grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="relative pt-5">
+      <ol className="relative grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map((s, i) => {
           const isLast = i === steps.length - 1;
+          const isGreenBottom = s.tone === "green";
           return (
             <li
               key={s.title}
-              className={`group relative flex flex-col overflow-hidden rounded-3xl border p-6 transition duration-200 hover:-translate-y-1 ${
-                isLast
-                  ? "border-[#bfe7cc] bg-linear-to-b from-white to-[#f2fbf5] shadow-[0_14px_36px_-18px_rgba(30,158,73,0.35)] hover:shadow-[0_20px_44px_-18px_rgba(30,158,73,0.45)]"
-                  : "border-[#dce8f7] bg-white shadow-[0_12px_34px_-20px_rgba(13,59,122,0.22)] hover:border-[#1772d4]/45 hover:shadow-[0_20px_44px_-18px_rgba(13,59,122,0.3)]"
-              }`}
+              className="group relative flex flex-col rounded-3xl border border-white/95 bg-white/95 text-center shadow-[0_20px_50px_-24px_rgba(13,59,122,0.22)] backdrop-blur-md transition duration-200 hover:-translate-y-1 hover:shadow-[0_28px_60px_-24px_rgba(13,59,122,0.3)]"
             >
-              <div
-                className={`absolute inset-x-0 top-0 h-1 ${
+              {/* Floating circular number badge at top-center */}
+              <span
+                className={`absolute -top-5 left-1/2 z-10 flex size-10 -translate-x-1/2 items-center justify-center rounded-full text-sm font-extrabold text-white ring-4 ring-white ${
                   isLast
-                    ? "bg-[#1e9e49]"
-                    : "bg-linear-to-r from-[#0d3c91] to-[#1772d4] opacity-80 transition group-hover:opacity-100"
+                    ? "bg-[#16a34a] bg-linear-to-b from-[#22c55e] to-[#15803d] shadow-[0_8px_18px_-4px_rgba(22,163,74,0.45)]"
+                    : "bg-[#0d3c91] bg-linear-to-b from-[#1d75db] to-[#0b3888] shadow-[0_8px_18px_-4px_rgba(13,60,145,0.45)]"
                 }`}
-              />
+              >
+                0{i + 1}
+              </span>
 
-              <div className="flex items-start justify-between gap-2">
-                <span
-                  className={`flex size-12 items-center justify-center rounded-2xl shadow-xs ring-1 ${
-                    isLast
-                      ? "bg-[#e6f7ec] text-[#1e9e49] ring-[#1e9e49]/20"
-                      : "bg-linear-to-br from-[#eef5ff] to-[#e2eeff] text-[#0d3c91] ring-[#0d3c91]/10"
-                  }`}
-                >
-                  <s.Icon className="size-5" />
-                </span>
-                <span
-                  aria-hidden="true"
-                  className={`font-mono text-2xl font-black tracking-tighter select-none ${
-                    isLast ? "text-[#ccebd6]" : "text-[#e5eefb]"
-                  }`}
-                >
-                  0{i + 1}
-                </span>
+              {/* Main card body */}
+              <div className="flex flex-1 flex-col items-center px-5 pt-8 pb-5">
+                <div className="flex h-28 w-full items-center justify-center rounded-2xl bg-white">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={s.img}
+                    alt={s.title}
+                    loading="lazy"
+                    className="h-24 w-auto object-contain mix-blend-multiply transition duration-200 group-hover:scale-105"
+                  />
+                </div>
+
+                <h3 className="mt-3 text-[17px] font-extrabold tracking-tight text-[#091c47]">
+                  {s.title}
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#4b607e] sm:text-[13px]">
+                  {s.text}
+                </p>
               </div>
 
-              <div className="mt-5 flex items-center gap-2">
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                    isLast
-                      ? "bg-[#1e9e49] text-white"
-                      : "bg-[#e6f7ec] text-[#1e8842]"
+              {/* Bottom tinted pill strip */}
+              <div
+                className={`flex items-center justify-center gap-1.5 rounded-b-3xl border-t px-4 py-2.5 text-xs font-bold ${
+                  isGreenBottom
+                    ? "border-[#dcf3e4] bg-linear-to-b from-[#f6fcf8] to-[#e7f8ed] text-[#15803d]"
+                    : "border-[#e6effb] bg-linear-to-b from-[#f7faff] to-[#ebf3ff] text-[#0d3c91]"
+                }`}
+              >
+                <CheckCircle2
+                  className={`size-3.5 ${
+                    isGreenBottom ? "fill-[#16a34a] text-white" : "fill-[#1772d4] text-white"
                   }`}
-                >
-                  {isLast && <span className="size-1.5 animate-pulse rounded-full bg-white" />}
-                  {s.time}
-                </span>
-                <span className="text-[11px] font-semibold text-[#5b708f]">{s.tag}</span>
+                />
+                <span>{s.pill}</span>
               </div>
 
-              <h3 className="mt-3 text-lg font-extrabold tracking-tight text-[#091c47]">{s.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#4b607e]">{s.text}</p>
-
+              {/* Circular arrow connector between cards */}
               {i < steps.length - 1 && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-12 -right-3 z-10 hidden size-6 items-center justify-center rounded-full border border-[#dce8f7] bg-white text-[#1772d4] shadow-xs lg:flex"
+                  className="absolute top-1/2 -right-5.5 z-20 hidden size-8 -translate-y-1/2 items-center justify-center rounded-full border border-[#d6e4f7] bg-white text-[#0d3c91] shadow-[0_8px_20px_-6px_rgba(13,59,122,0.22)] lg:flex"
                 >
-                  <ArrowRight className="size-3.5" />
+                  <ArrowRight className="size-4" />
                 </span>
               )}
             </li>

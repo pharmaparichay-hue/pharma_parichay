@@ -1,15 +1,16 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
-  ArrowRight, BadgeCheck, Building2, Check, CheckCircle2, ClipboardCheck, Clock, Globe, MapPin,
-  MessageSquareWarning, QrCode, Search, ShieldCheck, Smartphone, Store,
+  ArrowRight, Building2, Check, CheckCircle2, ClipboardCheck, Clock, Globe, MapPin,
+  Package, Play, QrCode, Search, ShieldCheck, Smartphone, Store, UserRound, Zap,
 } from "lucide-react";
 import { BRAND, SITE_URL } from "@/lib/brand";
 import { getLang } from "@/app/get-lang";
 import { listStores, platformStats } from "@/lib/stores";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { JsonLd } from "@/components/pp/json-ld";
-import { CtaBand, DISCLOSURES, SectionHeading, StepsStrip, TrustRow } from "@/components/pp/marketing";
+import { CtaBand, DISCLOSURES, StepsStrip, TrustRow } from "@/components/pp/marketing";
 import { HeroReelPhone } from "@/components/pp/hero-reel-phone";
 import { MedicineSearchBar } from "@/components/pp/medicine-search-bar";
 import { StoreCard } from "@/components/pp/store-card";
@@ -240,90 +241,200 @@ export default async function HomePage() {
 
       {/* Live Featured Stores */}
       {livePreview.length > 0 && (
-        <section className="container-pp py-20">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionHeading
-              eyebrow={hi ? "लाइव स्टोरफ्रंट" : "Live storefronts"}
-              title={hi ? "असली मेडिकल स्टोर वेबसाइटें देखें" : "See real medical store websites"}
-              text={hi ? "हर दुकान को सत्यापित प्रोफ़ाइल, खोजने योग्य दवा कीमतें और डाउनलोड करने योग्य काउंटर QR मिलता है।" : "Every store gets a verified profile, searchable medicine prices, and a downloadable counter QR."}
+        <section className="relative overflow-hidden bg-[#eef5ff] bg-linear-to-b from-[#f3f8ff] via-[#f7faff] to-[#ebf3ff] py-16 lg:py-20">
+          {/* Soft atmospheric waves & medical accents matching reference */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1440 420"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 size-full"
+          >
+            <path
+              d="M0,0 C180,35 220,160 80,260 C25,300 0,340 0,380 L0,0 Z"
+              fill="#dfecfe"
+              opacity="0.7"
             />
-            <Link href="/stores" className="btn border border-[#d6e4f7] bg-white text-[#0b2351] shadow-xs hover:border-brand hover:bg-[#f4f8ff] shrink-0">
-              {hi ? `सभी ${stats.stores} दुकानें देखें` : `Browse all ${stats.stores} stores`} <ArrowRight />
-            </Link>
-          </div>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {livePreview.map((s) => (
-              <StoreCard key={s.id} store={s} lang={lang} />
-            ))}
+            <path
+              d="M0,380 C340,340 680,415 1060,370 C1240,348 1360,310 1440,290 L1440,420 L0,420 Z"
+              fill="#e2eeff"
+              opacity="0.85"
+            />
+          </svg>
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-12 right-0 size-56 rounded-full bg-[#e3eefe]/75 blur-[1px]"
+          />
+
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 160 100"
+            className="pointer-events-none absolute top-36 left-2 hidden w-36 opacity-80 blur-[1.2px] xl:block"
+          >
+            <g transform="translate(22 18) rotate(-25)">
+              <rect x="0" y="0" width="96" height="36" rx="18" fill="#ffffff" stroke="#c3dbfa" strokeWidth="2" />
+              <path d="M18 0h30v36H18a18 18 0 0 1 0-36z" fill="#3a92f3" />
+              <ellipse cx="28" cy="10" rx="12" ry="3.5" fill="#ffffff" opacity="0.45" />
+            </g>
+            <circle cx="20" cy="64" r="14" fill="#ffffff" stroke="#dceaff" strokeWidth="2" />
+          </svg>
+
+          <div className="container-pp relative">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="max-w-2xl">
+                <p className="eyebrow">
+                  <span className="inline-block size-1.5 rounded-full bg-[#1e9e49]" />
+                  {hi ? "लाइव स्टोरफ्रंट" : "Live storefronts"}
+                </p>
+                <h2 className="mt-2.5 text-3xl font-extrabold tracking-[-0.025em] text-[#091c47] sm:text-4xl">
+                  {hi ? (
+                    <>असली <span className="text-[#0d3c91]">मेडिकल स्टोर वेबसाइटें</span> देखें</>
+                  ) : (
+                    <>See real <span className="text-[#0d3c91]">medical store websites</span></>
+                  )}
+                </h2>
+                <p className="mt-2.5 text-base leading-relaxed text-[#465a78] sm:text-lg">
+                  {hi
+                    ? "हर दुकान को सत्यापित प्रोफ़ाइल, खोजने योग्य दवा कीमतें और डाउनलोड करने योग्य काउंटर QR मिलता है।"
+                    : "Every store gets a verified profile, searchable medicine prices, and a downloadable counter QR."}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-10 grid gap-6 pt-2 md:grid-cols-3">
+              {livePreview.map((s, i) => (
+                <StoreCard key={s.id} store={s} lang={lang} featured={i === 1} fallbackIndex={i} />
+              ))}
+            </div>
           </div>
         </section>
       )}
 
       {/* Steps */}
-      <section className="relative overflow-hidden border-y border-[#e2ecf8] bg-linear-to-b from-[#f3f8ff] via-[#f8fbff] to-white py-20">
-        <div className="pointer-events-none absolute -top-24 left-1/2 size-[520px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(23,114,212,0.08),transparent)]" />
+      <section className="relative overflow-hidden border-y border-[#e2ecf8] bg-[#f4f9ff] py-16 lg:py-22">
+        {/* Full-bleed pharmacy + laptop atmospheric background */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/steps-bg.jpg"
+          alt=""
+          loading="lazy"
+          className="pointer-events-none absolute inset-0 size-full object-cover object-center select-none"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(closest-side,rgba(255,255,255,0.78),rgba(244,249,255,0.22))]"
+        />
+
         <div className="container-pp relative">
           <div className="mx-auto max-w-2xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#d6e4f7] bg-white px-3.5 py-1 text-xs font-bold tracking-[0.12em] text-[#0d3c91] uppercase shadow-xs">
-              <span className="size-1.5 rounded-full bg-[#1e9e49]" />
-              {hi ? "4 आसान स्टेप" : "4 simple steps"}
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#bbf7d0] bg-[#dcfce7] px-4 py-1 text-xs font-bold text-[#15803d] shadow-xs">
+              <Zap className="size-3.5 fill-[#16a34a] text-[#16a34a]" />
+              {hi ? "4 आसान स्टेप" : "4 Simple Steps"}
             </span>
-            <h2 className="mt-4 text-3xl font-extrabold tracking-[-0.025em] text-[#091c47] sm:text-4xl">
+            <h2 className="mt-4 text-3xl leading-[1.12] font-extrabold tracking-[-0.025em] text-[#091c47] sm:text-4xl lg:text-[2.65rem]">
               {hi ? (
                 <>
                   लॉगिन से लाइव वेबसाइट तक,{" "}
-                  <span className="text-[#1772d4]">लगभग 10 </span>
-                  <span className="text-[#1e9e49]">मिनट में</span>
+                  <br />
+                  <span className="relative inline-block text-[#16a34a]">
+                    लगभग 10 मिनट में
+                    <svg aria-hidden="true" viewBox="0 0 220 14" className="pointer-events-none absolute -bottom-1.5 left-0 h-3 w-full">
+                      <path d="M4,10 C65,3 145,2 216,8 C145,6 70,8 10,12 Z" fill="#22c55e" />
+                    </svg>
+                  </span>
                 </>
               ) : (
                 <>
-                  From login to live website,{" "}
-                  <span className="text-[#1772d4]">in about 10 </span>
-                  <span className="text-[#1e9e49]">minutes</span>
+                  From login to live website, in about 10
+                  <br />
+                  <span className="relative inline-block text-[#16a34a]">
+                    minutes
+                    <svg aria-hidden="true" viewBox="0 0 220 14" className="pointer-events-none absolute -bottom-1.5 left-0 h-3 w-full">
+                      <path d="M4,10 C65,3 145,2 216,8 C145,6 70,8 10,12 Z" fill="#22c55e" />
+                    </svg>
+                  </span>
                 </>
               )}
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-[#465a78] sm:text-lg">
+            <p className="mt-4 text-base leading-relaxed font-medium text-[#3b4f6e] sm:text-lg">
               {hi
                 ? "व्यस्त दुकान मालिकों के लिए बनाया गया। अगर आप WhatsApp चला सकते हैं, तो अपनी दुकान भी पब्लिश कर सकते हैं।"
                 : "Built for busy store owners. If you can use WhatsApp, you can publish your store."}
             </p>
+            <div className="mx-auto mt-4 flex max-w-xs items-center justify-center gap-3">
+              <span className="h-px flex-1 bg-linear-to-r from-transparent to-[#c5daf6]" />
+              <span className="flex size-5 items-center justify-center rounded-full bg-[#e6f7ec] text-[#16a34a]">
+                <ShieldCheck className="size-3.5 fill-[#16a34a] text-white" />
+              </span>
+              <span className="h-px flex-1 bg-linear-to-l from-transparent to-[#c5daf6]" />
+            </div>
           </div>
-          <div className="mt-12"><StepsStrip lang={lang} /></div>
-          <div className="mt-12 text-center">
-            <Link href="/login" className="btn btn-lg bg-[#0d3c91] bg-linear-to-r from-[#0d3c91] to-[#1772d4] text-white shadow-[0_14px_32px_-12px_rgba(13,60,145,0.65)] hover:brightness-105">
-              {hi ? "अभी शुरू करें, यह मुफ़्त है" : "Start now, it's free"} <ArrowRight />
+
+          <div className="mt-10"><StepsStrip lang={lang} /></div>
+
+          <div className="mt-10 flex items-center justify-center gap-6">
+            <span className="hidden h-px max-w-44 flex-1 bg-linear-to-r from-transparent to-[#bfd6f6] sm:block" />
+            <Link
+              href="/login"
+              className="btn rounded-full bg-[#0d3c91] bg-linear-to-r from-[#0d3c91] to-[#1772d4] px-7 py-3.5 text-base font-bold text-white shadow-[0_16px_36px_-12px_rgba(13,60,145,0.65)] hover:brightness-105"
+            >
+              <span>{hi ? "अभी शुरू करें, यह मुफ़्त है" : "Start now, it's free"}</span>
+              <span className="flex size-6 items-center justify-center rounded-full bg-white text-[#0d3c91]">
+                <ArrowRight className="size-3.5 stroke-[2.5]" />
+              </span>
             </Link>
+            <span className="hidden h-px max-w-44 flex-1 bg-linear-to-l from-transparent to-[#bfd6f6] sm:block" />
           </div>
         </div>
       </section>
 
       {/* Disclosure checklist */}
-      <section className="relative overflow-hidden py-20 lg:py-24">
+      <section className="relative overflow-hidden bg-[#f4f8ff] py-20 lg:py-24">
+        {/* Full-bleed pharmacy shelves, shield & capsules backdrop matching reference */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/disclosure-bg.jpg"
+          alt=""
+          loading="lazy"
+          className="pointer-events-none absolute inset-0 size-full object-cover object-center select-none"
+        />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 right-0 h-96 w-96 -translate-y-1/2 rounded-full bg-[#e8f1ff]/70 blur-3xl"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(closest-side,rgba(255,255,255,0.68),transparent)]"
         />
+
         <div className="container-pp relative grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:items-center">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#d6e4f7] bg-[#f4f8ff] px-3.5 py-1 text-[11px] font-bold tracking-wider text-[#0d3c91] uppercase">
-              <span className="size-1.5 rounded-full bg-[#1e9e49]" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#d6e4f7] bg-[#eef5ff] px-3.5 py-1.5 text-[11px] font-bold tracking-wider text-[#0d3c91] uppercase shadow-2xs">
+              <span className="size-2 rounded-full bg-[#16a34a]" />
               {hi ? "आपकी वेबसाइट क्या दिखाती है" : "What your website shows"}
             </span>
-            <h2 className="mt-4 text-3xl leading-[1.14] font-extrabold tracking-[-0.025em] text-balance text-[#091c47] sm:text-4xl">
+            <h2 className="mt-4 text-3xl leading-[1.12] font-extrabold tracking-[-0.025em] text-[#091c47] sm:text-4xl lg:text-[2.65rem]">
               {hi ? (
                 <>
                   मरीज़ और इंस्पेक्टर जो भी देखते हैं,{" "}
-                  <span className="text-[#1772d4]">साफ़ और व्यवस्थित</span>
+                  <span className="relative inline-block text-[#16a34a]">
+                    साफ़ और व्यवस्थित
+                    <svg aria-hidden="true" viewBox="0 0 220 12" className="pointer-events-none absolute -bottom-1.5 right-0 h-2.5 w-full">
+                      <path d="M4,9 C65,3 145,2 216,7 C145,6 70,7 10,11 Z" fill="#22c55e" />
+                    </svg>
+                  </span>
                 </>
               ) : (
                 <>
-                  Everything patients &amp; inspectors look for,{" "}
-                  <span className="text-[#1772d4]">clearly structured</span>
+                  Everything patients
+                  <br className="hidden sm:inline" /> &amp; inspectors look for,
+                  <br />
+                  <span className="relative inline-block text-[#16a34a]">
+                    clearly structured
+                    <svg aria-hidden="true" viewBox="0 0 220 12" className="pointer-events-none absolute -bottom-1.5 right-0 h-2.5 w-[56%]">
+                      <path d="M4,9 C65,3 145,2 216,7 C145,6 70,7 10,11 Z" fill="#22c55e" />
+                    </svg>
+                  </span>
                 </>
               )}
             </h2>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-[#465a78] sm:text-[17px]">
+            <p className="mt-5 max-w-xl text-base leading-relaxed font-medium text-[#3b4f6e] sm:text-[17px]">
               {hi
                 ? "अपना लाइसेंस और फार्मासिस्ट विवरण एक बार दर्ज करें। हर साप्ताहिक स्टॉक अपलोड अपनी सटीक तारीख़ के साथ सेव होता है।"
                 : "Enter your licence and pharmacist details once. Every weekly stock upload is saved with its exact date so you always have a clean public record."}
@@ -331,49 +442,62 @@ export default async function HomePage() {
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href="/for-store-owners"
-                className="btn btn-lg bg-[#0d3c91] bg-linear-to-r from-[#0d3c91] to-[#1772d4] text-white shadow-[0_12px_28px_-12px_rgba(13,60,145,0.6)] hover:brightness-105"
+                className="btn rounded-full bg-[#0d3c91] bg-linear-to-r from-[#0d3c91] to-[#1772d4] px-6 py-3 text-sm font-bold text-white shadow-[0_14px_30px_-12px_rgba(13,60,145,0.6)] hover:brightness-105 sm:text-base"
               >
                 {hi ? "सब कुछ देखें जो आपको मिलता है" : "See everything you get"} <ArrowRight />
               </Link>
               <Link
                 href="/help/store-setup"
-                className="btn btn-lg border border-[#dce8f7] bg-white text-[#091c47] shadow-xs hover:border-[#1772d4] hover:text-[#0d3c91]"
+                className="btn rounded-full border border-[#cbdcf4] bg-white/95 px-6 py-3 text-sm font-bold text-[#091c47] shadow-xs hover:border-[#1772d4] hover:text-[#0d3c91] sm:text-base"
               >
+                <Play className="size-3.5 fill-[#1772d4] text-[#1772d4]" />
                 {hi ? "सेटअप गाइड पढ़ें" : "Read setup guide"}
               </Link>
+            </div>
+            <div aria-hidden="true" className="mt-8 ml-16 hidden w-fit grid-cols-3 gap-2 opacity-70 sm:grid">
+              {[0, 1, 2, 3, 4, 5].map((dot) => (
+                <span key={dot} className="size-1.5 rounded-full bg-[#b9d4f8]" />
+              ))}
             </div>
           </div>
 
           <div className="relative">
-            <div className="overflow-hidden rounded-3xl border border-[#dce8f7] bg-white shadow-[0_24px_60px_-28px_rgba(13,59,122,0.2)]">
-              <div className="h-1 w-full bg-[#0d3c91] bg-linear-to-r from-[#0d3c91] via-[#1772d4] to-[#1e9e49]" />
-              <div className="flex items-center justify-between border-b border-[#eaf1fa] bg-[#f8fbff] px-6 py-4">
-                <span className="flex items-center gap-2.5 text-sm font-extrabold text-[#091c47]">
-                  <span className="flex size-8 items-center justify-center rounded-xl bg-[#e6f7ec] text-[#1e9e49]">
-                    <ShieldCheck className="size-4" />
+            <div className="rounded-3xl border border-white/95 bg-white/90 p-2.5 shadow-[0_26px_65px_-22px_rgba(13,59,122,0.28)] backdrop-blur-md">
+              <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#0d3c91] bg-linear-to-r from-[#092b73] via-[#0f48ab] to-[#1868d8] px-5 py-3.5 text-white shadow-sm">
+                <span className="flex items-center gap-2.5 text-sm font-bold sm:text-base">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#22c55e] text-white shadow-xs">
+                    <Check className="size-4 stroke-[3]" />
                   </span>
                   {hi ? "स्टोर पारदर्शिता चेकलिस्ट" : "Store Transparency Checklist"}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ccebd6] bg-[#e6f7ec] px-3 py-1 text-xs font-bold text-[#1e8842]">
-                  <span className="size-1.5 rounded-full bg-[#1e9e49]" />
-                  {hi ? "6/6 शामिल" : "6/6 Included"}
+                <span className="inline-flex shrink-0 items-center rounded-full bg-[#16a34a] bg-linear-to-r from-[#22c55e] to-[#16a34a] px-3 py-1 text-xs font-bold text-white shadow-xs">
+                  {hi ? "6 / 6 शामिल" : "6 / 6 Included"}
                 </span>
               </div>
-              <ul className="divide-y divide-[#edf3fb]">
-                {disclosures.map((d, i) => (
-                  <li
-                    key={d}
-                    className="group flex items-center justify-between gap-4 px-6 py-4 transition hover:bg-[#f7faff]"
-                  >
-                    <div className="flex items-start gap-3.5">
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-xl bg-[#eef4ff] text-xs font-extrabold text-[#0d3c91] ring-1 ring-[#dce8f7] transition group-hover:bg-[#0d3c91] group-hover:text-white group-hover:ring-[#0d3c91]">
-                        {i + 1}
+
+              <ul className="mt-2.5 space-y-2">
+                {disclosures.map((d, i) => {
+                  const RowIcon = [Store, MapPin, UserRound, Package, Clock, QrCode][i] ?? ShieldCheck;
+                  return (
+                    <li
+                      key={d}
+                      className="group flex items-center justify-between gap-3 rounded-2xl border border-[#e6effa] bg-white px-4 py-3 shadow-[0_4px_14px_-10px_rgba(13,59,122,0.12)] transition hover:border-[#bfd6f6] hover:bg-[#fafdff]"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#eaf1ff] text-xs font-extrabold text-[#0d3c91]">
+                          {i + 1}
+                        </span>
+                        <RowIcon className="size-4.5 shrink-0 text-[#1772d4]" />
+                        <span className="text-xs leading-snug font-semibold text-[#091c47] sm:text-[13.5px]">
+                          {d}
+                        </span>
+                      </div>
+                      <span className="flex size-5.5 shrink-0 items-center justify-center rounded-full bg-[#16a34a] text-white shadow-2xs">
+                        <Check className="size-3 stroke-[3]" />
                       </span>
-                      <span className="pt-0.5 text-sm font-semibold text-[#091c47] sm:text-[15px]">{d}</span>
-                    </div>
-                    <CheckCircle2 className="size-4 shrink-0 text-[#1e9e49]/75 transition group-hover:text-[#1e9e49]" />
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>
@@ -381,72 +505,196 @@ export default async function HomePage() {
       </section>
 
       {/* For the public */}
-      <section className="relative overflow-hidden border-y border-[#e2ecf8] bg-[#f7faff] bg-linear-to-b from-[#f5f9ff] via-[#f8fbff] to-white py-20 lg:py-24">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-1/2 h-64 w-[38rem] -translate-x-1/2 rounded-full bg-[#e3efff]/70 blur-3xl"
-        />
+      <section className="relative overflow-hidden border-y border-[#dbe9fb] bg-[#eff6ff] py-20 lg:py-24">
+        <PatientsSectionBackdrop />
+
         <div className="container-pp relative">
           <div className="mx-auto max-w-2xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#d6e4f7] bg-white px-3.5 py-1 text-[11px] font-bold tracking-wider text-[#0d3c91] uppercase shadow-2xs">
-              <span className="size-1.5 rounded-full bg-[#1e9e49]" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#bbf7d0] bg-[#dcfce7] px-4 py-1.5 text-[11px] font-bold tracking-wider text-[#15803d] uppercase shadow-2xs">
+              <Zap className="size-3.5 fill-[#16a34a] text-[#16a34a]" />
               {hi ? "मरीज़ों व परिवारों के लिए" : "For patients & families"}
             </span>
-            <h2 className="mt-4 text-3xl font-extrabold tracking-[-0.025em] text-balance text-[#091c47] sm:text-4xl">
+            <h2 className="mt-4 text-3xl font-extrabold tracking-[-0.025em] text-balance text-[#091c47] sm:text-[2.5rem] sm:leading-[1.12]">
               {hi ? (
-                <>खरीदने से पहले <span className="text-[#1772d4]">जाँचें</span></>
+                <>
+                  खरीदने से पहले{" "}
+                  <span className="relative inline-block text-[#16a34a]">
+                    जाँचें
+                    <svg aria-hidden="true" viewBox="0 0 180 14" className="absolute -bottom-1.5 left-0 h-3 w-full">
+                      <path d="M4,9 Q90,1 176,8" fill="none" stroke="#22c55e" strokeWidth="3.5" strokeLinecap="round" />
+                    </svg>
+                  </span>
+                </>
               ) : (
-                <>Check before you <span className="text-[#1772d4]">buy</span></>
+                <>
+                  Check before you{" "}
+                  <span className="relative inline-block text-[#16a34a]">
+                    buy
+                    <svg aria-hidden="true" viewBox="0 0 120 14" className="absolute -bottom-1.5 left-0 h-3 w-full">
+                      <path d="M4,9 Q60,1 116,8" fill="none" stroke="#22c55e" strokeWidth="3.5" strokeLinecap="round" />
+                    </svg>
+                  </span>
+                </>
               )}
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-[#465a78] sm:text-lg">
+            <p className="mt-3.5 text-base leading-relaxed text-[#465a78] sm:text-lg">
               {hi ? "कोई लॉगिन नहीं, कोई ऐप नहीं, कोई शुल्क नहीं।" : "No login, no app, no charge."}
             </p>
+            <div aria-hidden="true" className="mt-4 flex items-center justify-center gap-3">
+              <span className="h-px w-16 bg-linear-to-r from-transparent to-[#c4d8f2]" />
+              <span className="flex size-7 items-center justify-center rounded-full border border-[#bbf7d0] bg-white shadow-xs">
+                <ShieldCheck className="size-4 fill-[#16a34a] text-white" />
+              </span>
+              <span className="h-px w-16 bg-linear-to-l from-transparent to-[#c4d8f2]" />
+            </div>
           </div>
 
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            <Feature Icon={Search} title={hi ? "लाइसेंस प्राप्त स्टोर खोजें" : "Find a licensed store"} text={hi ? "ज़िले, पिन कोड, प्रकार या 24 घंटे खुले स्टोर्स से फ़िल्टर करें।" : "Filter by district, PIN code, type, or stores open 24 hours."} href="/stores" />
-            <Feature Icon={BadgeCheck} title={hi ? "लाइसेंस देखें" : "See the licence"} text={hi ? "ड्रग लाइसेंस नंबर, वैधता और ड्यूटी पर मौजूद फार्मासिस्ट देखें।" : "Drug licence number, validity and the pharmacist on duty."} href="/stores" />
-            <Feature Icon={QrCode} title={hi ? "काउंटर पर स्कैन करें" : "Scan at the counter"} text={hi ? "QR कोड स्कैन करते ही इस सप्ताह की कीमतों वाला स्टोर पेज खुलता है।" : "The QR code opens the store's page with this week's prices."} />
-            <Feature Icon={MessageSquareWarning} title={hi ? "शिकायत दर्ज करें" : "Raise a complaint"} text={hi ? "सीधे स्टोर के पेज से अपनी प्रतिक्रिया या शिकायत भेजें।" : "Send feedback to the store directly from its page."} />
+          <div className="relative mt-11 grid gap-6 pt-5 sm:grid-cols-2 lg:grid-cols-4">
+            <Feature
+              num="01"
+              graphic={<SearchPin3D />}
+              title={hi ? "लाइसेंस प्राप्त स्टोर खोजें" : "Find a licensed store"}
+              text={hi ? "ज़िले, पिन कोड, प्रकार या 24 घंटे खुले स्टोर्स से फ़िल्टर करें।" : "Filter by district, PIN code, type, or stores open 24 hours."}
+              pill={hi ? "स्टोर देखें" : "Browse Stores"}
+              tone="blue"
+              href="/stores"
+            />
+            <Feature
+              num="02"
+              graphic={
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src="/images/patient-02.jpg"
+                  alt=""
+                  className="h-24 w-auto object-contain mix-blend-multiply"
+                />
+              }
+              title={hi ? "लाइसेंस देखें" : "See the licence"}
+              text={hi ? "ड्रग लाइसेंस नंबर, वैधता और ड्यूटी पर मौजूद फार्मासिस्ट देखें।" : "Drug licence number, validity and the pharmacist on duty."}
+              pill={hi ? "ऑनलाइन जाँचें" : "Verify Online"}
+              tone="green"
+              href="/stores"
+            />
+            <Feature
+              num="03"
+              graphic={
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src="/images/patient-03.jpg"
+                  alt=""
+                  className="h-24 w-auto object-contain mix-blend-multiply"
+                />
+              }
+              title={hi ? "काउंटर पर स्कैन करें" : "Scan at the counter"}
+              text={hi ? "QR कोड स्कैन करते ही इस सप्ताह की कीमतों वाला स्टोर पेज खुलता है।" : "The QR code opens the store's page with this week's prices."}
+              pill={hi ? "साप्ताहिक कीमतें" : "Weekly Prices"}
+              tone="blue"
+            />
+            <Feature
+              num="04"
+              graphic={
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src="/images/patient-04.jpg"
+                  alt=""
+                  className="h-24 w-auto object-contain mix-blend-multiply"
+                />
+              }
+              title={hi ? "शिकायत दर्ज करें" : "Raise a complaint"}
+              text={hi ? "सीधे स्टोर के पेज से अपनी प्रतिक्रिया या शिकायत भेजें।" : "Send feedback to the store directly from its page."}
+              pill={hi ? "सीधे स्टोर तक" : "Direct to Store"}
+              tone="green"
+              isLast
+            />
           </div>
 
-          <div className="mt-7 grid gap-5 md:grid-cols-3">
-            <Audience Icon={Store} title={hi ? "रिटेल मेडिकल स्टोर" : "Retail medical stores"} text={hi ? "बिना किसी को रखे तैयार वेबसाइट, अपना सबडोमेन और काउंटर QR।" : "A ready website, own subdomain and counter QR, without hiring anyone."} />
-            <Audience Icon={Building2} title={hi ? "हॉस्पिटल फ़ार्मेसी" : "Hospital pharmacies"} text={hi ? "निर्माता, ब्रांड, जेनेरिक नाम और कीमतें एक साफ़ तालिका में।" : "Manufacturer, brand, generic name and pricing in one clean table."} />
-            <Audience Icon={ClipboardCheck} title={hi ? "चेन व होलसेलर" : "Chains & wholesalers"} text={hi ? "हर आउटलेट अपने पेज पर, Excel/CSV से आसानी से अपडेट।" : "Every outlet on its own page, updated effortlessly from Excel/CSV."} />
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            <Audience Icon={Store} tone="green" title={hi ? "रिटेल मेडिकल स्टोर" : "Retail medical stores"} text={hi ? "बिना किसी को रखे तैयार वेबसाइट, अपना सबडोमेन और काउंटर QR।" : "A ready website, own subdomain and counter QR, without hiring anyone."} />
+            <Audience Icon={Building2} tone="blue" title={hi ? "हॉस्पिटल फ़ार्मेसी" : "Hospital pharmacies"} text={hi ? "निर्माता, ब्रांड, जेनेरिक नाम और कीमतें एक साफ़ तालिका में।" : "Manufacturer, brand, generic name and pricing in one clean table."} />
+            <Audience Icon={ClipboardCheck} tone="green" title={hi ? "चेन व होलसेलर" : "Chains & wholesalers"} text={hi ? "हर आउटलेट अपने पेज पर, Excel/CSV से आसानी से अपडेट।" : "Every outlet on its own page, updated effortlessly from Excel/CSV."} />
           </div>
         </div>
       </section>
 
       {/* Luxury Pricing Teaser */}
-      <section className="relative overflow-hidden py-20 lg:py-24">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-1/2 h-80 w-[44rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#e8f2ff]/65 blur-3xl"
-        />
+      <section className="relative overflow-hidden border-b border-[#dbe9fb] bg-[#f1f7ff] py-20 lg:py-24">
+        <PricingSectionBackdrop />
+
         <div className="container-pp relative">
-          <div className="overflow-hidden rounded-3xl border border-[#dce8f7] bg-white shadow-[0_24px_64px_-30px_rgba(13,59,122,0.2)]">
-            <div className="h-1 w-full bg-[#0d3c91] bg-linear-to-r from-[#0d3c91] via-[#1772d4] to-[#1e9e49]" />
-            <div className="grid lg:grid-cols-[1.25fr_1fr]">
-              <div className="p-8 sm:p-11">
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#d6e4f7] bg-[#f4f8ff] px-3.5 py-1 text-[11px] font-bold tracking-wider text-[#0d3c91] uppercase">
-                  <span className="size-1.5 rounded-full bg-[#1e9e49]" />
-                  {hi ? "सरल, ईमानदार कीमतें" : "Simple, honest pricing"}
-                </span>
-                <h2 className="mt-4 text-3xl leading-[1.14] font-extrabold tracking-[-0.025em] text-balance text-[#091c47] sm:text-4xl">
-                  {hi ? (
-                    <>पूरी स्टोर वेबसाइट लगभग <span className="text-[#1772d4]">₹{Math.round(BRAND.priceYearly / 12)} प्रति माह</span> में</>
-                  ) : (
-                    <>About <span className="text-[#1772d4]">₹{Math.round(BRAND.priceYearly / 12)} a month</span> for a complete store website</>
-                  )}
-                </h2>
-                <p className="mt-3.5 max-w-lg text-base leading-relaxed text-[#465a78]">
-                  {hi
-                    ? `${BRAND.trialDays} दिनों तक मुफ़्त शुरू करें — किसी कार्ड की ज़रूरत नहीं। ट्रायल के बाद केवल ₹${BRAND.priceYearly} + GST प्रति वर्ष में सब कुछ जारी रखें।`
-                    : `Start free for ${BRAND.trialDays} days — no card required. After the trial, keep everything running for just ₹${BRAND.priceYearly} + GST per year.`}
-                </p>
-                <ul className="mt-6 grid gap-2.5 text-sm font-semibold text-[#091c47] sm:grid-cols-2">
+          {/* Header matching 4 Simple Steps hierarchy */}
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#bbf7d0] bg-[#dcfce7] px-4 py-1.5 text-[11px] font-bold tracking-wider text-[#15803d] uppercase shadow-2xs">
+              <Zap className="size-3.5 fill-[#16a34a] text-[#16a34a]" />
+              {hi ? "सरल, ईमानदार कीमतें" : "Simple, honest pricing"}
+            </span>
+            <h2 className="mt-4 text-3xl leading-[1.14] font-extrabold tracking-[-0.025em] text-balance text-[#091c47] sm:text-[2.5rem]">
+              {hi ? (
+                <>
+                  पूरी स्टोर वेबसाइट लगभग{" "}
+                  <span className="relative inline-block text-[#16a34a]">
+                    ₹{Math.round(BRAND.priceYearly / 12)} प्रति माह
+                    <svg aria-hidden="true" viewBox="0 0 220 14" className="absolute -bottom-1.5 left-0 h-3 w-full">
+                      <path d="M4,9 Q110,1 216,8" fill="none" stroke="#22c55e" strokeWidth="3.5" strokeLinecap="round" />
+                    </svg>
+                  </span>{" "}
+                  में
+                </>
+              ) : (
+                <>
+                  About{" "}
+                  <span className="relative inline-block text-[#16a34a]">
+                    ₹{Math.round(BRAND.priceYearly / 12)} a month
+                    <svg aria-hidden="true" viewBox="0 0 220 14" className="absolute -bottom-1.5 left-0 h-3 w-full">
+                      <path d="M4,9 Q110,1 216,8" fill="none" stroke="#22c55e" strokeWidth="3.5" strokeLinecap="round" />
+                    </svg>
+                  </span>{" "}
+                  for a complete store website
+                </>
+              )}
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-[#465a78] sm:text-lg">
+              {hi
+                ? `${BRAND.trialDays} दिनों तक मुफ़्त शुरू करें — किसी कार्ड की ज़रूरत नहीं। ट्रायल के बाद केवल ₹${BRAND.priceYearly} + GST प्रति वर्ष में सब कुछ जारी रखें।`
+                : `Start free for ${BRAND.trialDays} days — no card required. After the trial, keep everything running for just ₹${BRAND.priceYearly} + GST per year.`}
+            </p>
+            <div aria-hidden="true" className="mt-4 flex items-center justify-center gap-3">
+              <span className="h-px w-16 bg-linear-to-r from-transparent to-[#c4d8f2]" />
+              <span className="flex size-7 items-center justify-center rounded-full border border-[#bbf7d0] bg-white shadow-xs">
+                <ShieldCheck className="size-4 fill-[#16a34a] text-white" />
+              </span>
+              <span className="h-px w-16 bg-linear-to-l from-transparent to-[#c4d8f2]" />
+            </div>
+          </div>
+
+          {/* Floating 3D Cards matching 4 Simple Steps */}
+          <div className="mt-12 grid gap-7 pt-5 lg:grid-cols-[1.28fr_auto_1fr] lg:items-stretch lg:gap-4">
+            {/* Left Card 01: Complete Store Package */}
+            <div className="relative flex flex-col rounded-3xl border border-white/95 bg-white/95 shadow-[0_24px_60px_-24px_rgba(13,59,122,0.22)] backdrop-blur-md">
+              <span className="absolute -top-5 left-1/2 z-10 flex size-10 -translate-x-1/2 items-center justify-center rounded-full bg-[#0d3c91] bg-linear-to-b from-[#1d75db] to-[#0b3888] text-sm font-extrabold text-white ring-4 ring-white shadow-[0_8px_18px_-4px_rgba(13,60,145,0.45)]">
+                01
+              </span>
+
+              <div className="flex flex-1 flex-col justify-between p-6 pt-9 sm:p-8 sm:pt-10">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex size-9 items-center justify-center rounded-xl bg-[#0d3c91] bg-linear-to-br from-[#1d75db] to-[#0b3888] text-white shadow-sm">
+                      <Store className="size-4.5" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-extrabold text-[#091c47]">
+                        {hi ? "कम्प्लीट स्टोर वेबसाइट पैक" : "Complete Store Website Pack"}
+                      </p>
+                      <p className="text-xs font-medium text-[#5b708f]">
+                        {hi ? "सब कुछ एक पारदर्शी प्लान में" : "Everything included in one plan"}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="rounded-full border border-[#bbf7d0] bg-[#dcfce7] px-3 py-1 text-[11px] font-bold text-[#15803d]">
+                    {hi ? "4 मुख्य सुविधाएँ" : "4 Core Features"}
+                  </span>
+                </div>
+
+                <ul className="mt-6 grid gap-3 text-sm font-semibold text-[#091c47] sm:grid-cols-2">
                   {(hi
                     ? [
                         "मुफ़्त स्टोर सबडोमेन",
@@ -460,67 +708,102 @@ export default async function HomePage() {
                         "Print-ready A4 & A5 QR posters",
                         "Custom domain support (optional)",
                       ]
-                  ).map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-center gap-2.5 rounded-xl border border-[#eaf1fa] bg-[#f9fbff] px-3.5 py-2.5"
-                    >
-                      <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#e6f7ec] text-[#1e9e49]">
-                        <CheckCircle2 className="size-3.5" />
-                      </span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
+                  ).map((item, idx) => {
+                    const green = idx % 2 === 1;
+                    return (
+                      <li
+                        key={item}
+                        className="flex items-center gap-3 rounded-2xl border border-[#e3eeff] bg-[#f6faff] px-4 py-3.5 shadow-[0_6px_18px_-14px_rgba(13,59,122,0.2)] transition hover:-translate-y-0.5 hover:border-[#bfd8fb]"
+                      >
+                        <span
+                          className={`flex size-7 shrink-0 items-center justify-center rounded-xl text-white shadow-xs ${
+                            green
+                              ? "bg-[#16a34a] bg-linear-to-br from-[#22c55e] to-[#15803d]"
+                              : "bg-[#0d3c91] bg-linear-to-br from-[#1d75db] to-[#0b3888]"
+                          }`}
+                        >
+                          <CheckCircle2 className="size-4" />
+                        </span>
+                        <span className="leading-snug">{item}</span>
+                      </li>
+                    );
+                  })}
                 </ul>
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <Link
-                    href="/login"
-                    className="btn btn-lg bg-[#0d3c91] bg-linear-to-r from-[#0d3c91] to-[#1772d4] text-white shadow-[0_12px_28px_-12px_rgba(13,60,145,0.6)] hover:brightness-105"
-                  >
-                    {hi ? "आज ही शुरू करें" : "Get started today"}
-                  </Link>
-                  <Link
-                    href="/plans"
-                    className="btn btn-lg border border-[#dce8f7] bg-white text-[#091c47] shadow-xs hover:border-[#1772d4] hover:text-[#0d3c91]"
-                  >
-                    {hi ? "पूरे प्लान देखें" : "See full plans"} <ArrowRight />
-                  </Link>
-                </div>
               </div>
 
-              <div className="relative flex flex-col justify-center overflow-hidden border-t border-[#e5eef9] bg-[#f4f8ff] bg-linear-to-br from-[#f6faff] via-[#eef5ff] to-[#ebf8f0] p-8 sm:p-10 lg:border-t-0 lg:border-l">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-[#dbeafe]/75 blur-2xl"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-16 -left-12 size-44 rounded-full bg-[#dcfce7]/75 blur-2xl"
-                />
-                <div className="relative rounded-2xl border border-[#dce8f7] bg-white p-7 text-center shadow-[0_18px_44px_-24px_rgba(13,59,122,0.18)]">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ccebd6] bg-[#e6f7ec] px-3.5 py-1 text-xs font-bold tracking-wider text-[#1e8842] uppercase">
-                    <span className="size-1.5 animate-pulse rounded-full bg-[#1e9e49]" />
-                    {hi ? "तुरंत सेटअप और कॉल सपोर्ट" : "Instant setup & call support"}
+              <div className="flex items-center justify-center gap-1.5 rounded-b-3xl border-t border-[#dceaff] bg-[#eef5ff] px-4 py-2.5 text-xs font-bold text-[#0d47a1]">
+                <CheckCircle2 className="size-3.5 shrink-0" />
+                <span>{hi ? "लॉगिन से लाइव वेबसाइट तक ~10 मिनट में" : "All features unlocked from day one"}</span>
+              </div>
+            </div>
+
+            {/* Connector Arrow on Desktop */}
+            <div className="hidden items-center justify-center lg:flex" aria-hidden="true">
+              <span className="flex size-10 items-center justify-center rounded-full border border-[#dce8f7] bg-white text-[#1772d4] shadow-[0_6px_16px_-4px_rgba(13,59,122,0.16)]">
+                <ArrowRight className="size-4" />
+              </span>
+            </div>
+
+            {/* Right Card 02: Trial & Annual Pricing */}
+            <div className="relative flex flex-col rounded-3xl border border-white/95 bg-white/95 text-center shadow-[0_24px_60px_-24px_rgba(13,59,122,0.22)] backdrop-blur-md">
+              <span className="absolute -top-5 left-1/2 z-10 flex size-10 -translate-x-1/2 items-center justify-center rounded-full bg-[#16a34a] bg-linear-to-b from-[#22c55e] to-[#15803d] text-sm font-extrabold text-white ring-4 ring-white shadow-[0_8px_18px_-4px_rgba(22,163,74,0.45)]">
+                02
+              </span>
+
+              <div className="flex flex-1 flex-col items-center justify-center p-6 pt-9 sm:p-8 sm:pt-10">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#bbf7d0] bg-[#e6f7ec] px-3.5 py-1 text-xs font-bold tracking-wider text-[#15803d] uppercase">
+                  <span className="size-1.5 animate-pulse rounded-full bg-[#1e9e49]" />
+                  {hi ? "तुरंत सेटअप और कॉल सपोर्ट" : "Instant setup & call support"}
+                </span>
+
+                <p className="mt-4 text-5xl font-extrabold tracking-tight text-[#091c47] tabular-nums">
+                  ₹0
+                </p>
+
+                <div className="my-4 flex w-full items-center gap-3">
+                  <div className="h-px flex-1 bg-[#e3ecf7]" />
+                  <span className="text-[11px] font-bold tracking-wider text-[#5b708f] uppercase">
+                    {hi ? "उसके बाद, वार्षिक प्लान" : "Then, annual plan"}
                   </span>
-                  <p className="mt-4 text-5xl font-extrabold tracking-tight text-[#091c47] tabular-nums">
-                    ₹0
-                  </p>
-                  <div className="my-5 flex items-center gap-3">
-                    <div className="h-px flex-1 bg-[#e6eef8]" />
-                    <span className="text-[11px] font-bold tracking-wider text-[#5b708f] uppercase">
-                      {hi ? "उसके बाद, वार्षिक प्लान" : "Then, annual plan"}
-                    </span>
-                    <div className="h-px flex-1 bg-[#e6eef8]" />
-                  </div>
+                  <div className="h-px flex-1 bg-[#e3ecf7]" />
+                </div>
+
+                <div className="w-full rounded-2xl border border-[#dceaff] bg-[#f4f8ff] px-5 py-4">
                   <p className="text-4xl font-extrabold tracking-tight text-[#0d3c91] tabular-nums">
                     ₹{yearlyIncGst}
                   </p>
-                  <p className="mt-1.5 text-xs font-medium text-[#4b607e]">
+                  <p className="mt-1.5 text-xs font-semibold text-[#4b607e]">
                     {hi ? `₹${BRAND.priceYearly} + 18% GST · वार्षिक बिलिंग` : `₹${BRAND.priceYearly} + 18% GST · billed yearly`}
                   </p>
                 </div>
               </div>
+
+              <div className="flex items-center justify-center gap-1.5 rounded-b-3xl border-t border-[#d2f4de] bg-[#ecfbf1] px-4 py-2.5 text-xs font-bold text-[#15803d]">
+                <CheckCircle2 className="size-3.5 shrink-0" />
+                <span>{hi ? `${BRAND.trialDays} दिन मुफ़्त · कोई कार्ड नहीं` : `${BRAND.trialDays} days free · no card needed`}</span>
+              </div>
             </div>
+          </div>
+
+          {/* Centered CTA Bar matching 4 Simple Steps bottom CTA */}
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+            <span aria-hidden="true" className="hidden h-px w-20 bg-linear-to-r from-transparent to-[#c4d8f2] sm:block" />
+            <Link
+              href="/login"
+              className="btn rounded-full bg-[#0d3c91] bg-linear-to-r from-[#1d75db] to-[#0b3888] px-7 py-3.5 text-sm font-bold text-white shadow-[0_14px_34px_-10px_rgba(13,60,145,0.58)] hover:brightness-105 sm:text-base"
+            >
+              {hi ? "आज ही शुरू करें" : "Get started today"}
+              <span className="flex size-5 items-center justify-center rounded-full bg-white text-[#0d3c91]">
+                <ArrowRight className="size-3.5" />
+              </span>
+            </Link>
+            <Link
+              href="/plans"
+              className="btn rounded-full border border-[#cde0f8] bg-white/95 px-6 py-3.5 text-sm font-bold text-[#091c47] shadow-xs hover:border-[#1772d4] hover:text-[#0d3c91] sm:text-base"
+            >
+              {hi ? "पूरे प्लान देखें" : "See full plans"} <ArrowRight className="size-4" />
+            </Link>
+            <span aria-hidden="true" className="hidden h-px w-20 bg-linear-to-l from-transparent to-[#c4d8f2] sm:block" />
           </div>
         </div>
       </section>
@@ -566,23 +849,311 @@ function Stat({ Icon, value, label, tone = "blue" }: { Icon: typeof Store; value
   );
 }
 
-function Feature({ Icon, title, text, href }: { Icon: typeof Search; title: string; text: string; href?: string }) {
+function PatientsSectionBackdrop() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
+      {/* Crisp multi-layer sky-blue & mint flowing ribbon waves */}
+      <svg viewBox="0 0 1440 820" preserveAspectRatio="none" className="absolute inset-0 size-full">
+        <defs>
+          <linearGradient id="ptSkyTopRight" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#d8eaff" stopOpacity="0.9" />
+            <stop offset="100%" stopColor="#b5d7ff" stopOpacity="0.85" />
+          </linearGradient>
+          <linearGradient id="ptMintTopRight" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#d7f8e5" stopOpacity="0.78" />
+            <stop offset="100%" stopColor="#a7ebca" stopOpacity="0.72" />
+          </linearGradient>
+          <linearGradient id="ptBlueBotLeft" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0%" stopColor="#b5d7ff" stopOpacity="0.9" />
+            <stop offset="100%" stopColor="#e2efff" stopOpacity="0.45" />
+          </linearGradient>
+          <linearGradient id="ptMintBotLeft" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0%" stopColor="#aaeac8" stopOpacity="0.75" />
+            <stop offset="100%" stopColor="#e6f9ef" stopOpacity="0.3" />
+          </linearGradient>
+          <linearGradient id="ptSkyBotRight" x1="1" y1="1" x2="0" y2="0">
+            <stop offset="0%" stopColor="#c1ddff" stopOpacity="0.85" />
+            <stop offset="100%" stopColor="#edf5ff" stopOpacity="0.2" />
+          </linearGradient>
+        </defs>
+
+        <rect width="1440" height="820" fill="#f3f8ff" />
+
+        {/* Top-right sweeping blue & emerald-mint ribbons */}
+        <path
+          d="M930,0 C1020,125 1170,155 1310,235 C1375,272 1415,310 1440,340 L1440,0 Z"
+          fill="url(#ptSkyTopRight)"
+        />
+        <path
+          d="M1115,0 C1185,115 1300,145 1440,210 L1440,0 Z"
+          fill="url(#ptMintTopRight)"
+        />
+
+        {/* Subtle top-left mint & ice arc */}
+        <path
+          d="M0,0 L340,0 C255,95 160,135 0,215 Z"
+          fill="#d6e8ff"
+          fillOpacity="0.65"
+        />
+        <path
+          d="M0,120 C110,165 135,270 0,365 Z"
+          fill="#c4f1d9"
+          fillOpacity="0.58"
+        />
+
+        {/* Bottom-left layered blue + mint waves */}
+        <path
+          d="M0,565 C150,625 250,705 460,765 C555,792 645,808 720,820 L0,820 Z"
+          fill="url(#ptBlueBotLeft)"
+        />
+        <path
+          d="M0,665 C180,685 320,760 545,820 L0,820 Z"
+          fill="url(#ptMintBotLeft)"
+        />
+
+        {/* Bottom-right ice-blue wave */}
+        <path
+          d="M960,820 C1120,765 1275,675 1440,590 L1440,820 Z"
+          fill="url(#ptSkyBotRight)"
+        />
+      </svg>
+
+      {/* Subtle geometric dot grids on opposite corners */}
+      <svg width="72" height="48" viewBox="0 0 84 56" className="absolute top-12 left-10 hidden h-12 w-[72px] text-[#9ec4f6]/65 lg:block">
+        {[0, 1, 2, 3].map((row) =>
+          [0, 1, 2, 3, 4, 5].map((col) => (
+            <circle key={`${row}-${col}`} cx={8 + col * 14} cy={8 + row * 14} r="2.2" fill="currentColor" />
+          )),
+        )}
+      </svg>
+      <svg width="72" height="48" viewBox="0 0 84 56" className="absolute right-12 bottom-10 hidden h-12 w-[72px] text-[#7dd7a5]/70 lg:block">
+        {[0, 1, 2, 3].map((row) =>
+          [0, 1, 2, 3, 4, 5].map((col) => (
+            <circle key={`${row}-${col}`} cx={8 + col * 14} cy={8 + row * 14} r="2.2" fill="currentColor" />
+          )),
+        )}
+      </svg>
+
+      {/* Left-edge soft frosted pharmacy rack + 3D Emerald Verification Cross */}
+      <svg
+        width="192"
+        height="256"
+        viewBox="0 0 210 280"
+        className="absolute top-1/2 -left-6 hidden h-64 w-48 -translate-y-1/2 opacity-85 lg:block"
+      >
+        <defs>
+          <linearGradient id="ptCrossGreen" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#4ade80" />
+            <stop offset="100%" stopColor="#15803d" />
+          </linearGradient>
+          <linearGradient id="ptRackGlass" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#d7e8ff" stopOpacity="0.7" />
+          </linearGradient>
+        </defs>
+        <rect x="8" y="28" width="118" height="214" rx="18" fill="url(#ptRackGlass)" stroke="#cde2fc" strokeWidth="1.5" />
+        <rect x="22" y="54" width="38" height="44" rx="8" fill="#dbeafe" opacity="0.75" />
+        <rect x="68" y="64" width="34" height="34" rx="8" fill="#dcfce7" opacity="0.85" />
+        <rect x="22" y="122" width="44" height="40" rx="8" fill="#e0f2fe" opacity="0.8" />
+        <rect x="74" y="114" width="28" height="48" rx="8" fill="#dbeafe" opacity="0.75" />
+        <rect x="22" y="184" width="80" height="36" rx="8" fill="#eff6ff" opacity="0.85" />
+        {/* 3D floating frosted white + green pharmacy cross disc */}
+        <circle cx="136" cy="140" r="40" fill="#ffffff" fillOpacity="0.94" stroke="#cfe3fc" strokeWidth="2" />
+        <circle cx="136" cy="140" r="31" fill="url(#ptCrossGreen)" />
+        <path d="M136 125 V155 M121 140 H151" stroke="#ffffff" strokeWidth="7.5" strokeLinecap="round" />
+      </svg>
+
+      {/* Right-edge 3D frosted QR verification card & glossy mint/blue pills */}
+      <svg
+        width="203"
+        height="240"
+        viewBox="0 0 220 260"
+        className="absolute right-0 bottom-8 hidden h-60 w-[203px] opacity-90 lg:block"
+      >
+        <defs>
+          <linearGradient id="ptPillBlue" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#60a5fa" />
+            <stop offset="100%" stopColor="#1d4ed8" />
+          </linearGradient>
+          <linearGradient id="ptPillGreen" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#4ade80" />
+            <stop offset="100%" stopColor="#16a34a" />
+          </linearGradient>
+        </defs>
+        {/* Soft glass blister card */}
+        <g transform="rotate(-14 140 135)">
+          <rect x="78" y="42" width="118" height="148" rx="22" fill="#ffffff" fillOpacity="0.85" stroke="#c7dffa" strokeWidth="1.8" />
+          <circle cx="114" cy="84" r="14" fill="url(#ptPillBlue)" fillOpacity="0.85" />
+          <circle cx="160" cy="84" r="14" fill="url(#ptPillGreen)" fillOpacity="0.85" />
+          <circle cx="114" cy="124" r="14" fill="url(#ptPillGreen)" fillOpacity="0.85" />
+          <circle cx="160" cy="124" r="14" fill="url(#ptPillBlue)" fillOpacity="0.85" />
+          <rect x="98" y="154" width="78" height="14" rx="7" fill="#dcecff" />
+        </g>
+        {/* Glossy 3D round verification check orb */}
+        <circle cx="96" cy="198" r="24" fill="#ffffff" stroke="#bbf7d0" strokeWidth="2.5" />
+        <circle cx="96" cy="198" r="17" fill="url(#ptPillGreen)" />
+        <path d="M89.5 198.5 L94 203 L103 193.5" fill="none" stroke="#ffffff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+
+      {/* Center soft white spotlight so heading & 3D cards pop with crisp readability */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_72%_at_50%_50%,rgba(255,255,255,0.88)_0%,rgba(255,255,255,0.45)_62%,transparent_100%)]" />
+    </div>
+  );
+}
+
+function PricingSectionBackdrop() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
+      {/* Clean sky-blue & soft mint architectural wave canvas matching 4 Simple Steps */}
+      <svg viewBox="0 0 1440 760" preserveAspectRatio="none" className="absolute inset-0 size-full">
+        <defs>
+          <linearGradient id="prTopLeftSky" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#d4e7ff" stopOpacity="0.82" />
+            <stop offset="100%" stopColor="#f2f7ff" stopOpacity="0.1" />
+          </linearGradient>
+          <linearGradient id="prTopRightMint" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#cef7e0" stopOpacity="0.72" />
+            <stop offset="100%" stopColor="#f2f7ff" stopOpacity="0.1" />
+          </linearGradient>
+          <linearGradient id="prBotWave" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#c7e0ff" stopOpacity="0.72" />
+            <stop offset="50%" stopColor="#d6f6e4" stopOpacity="0.62" />
+            <stop offset="100%" stopColor="#c9e2ff" stopOpacity="0.75" />
+          </linearGradient>
+        </defs>
+
+        <rect width="1440" height="760" fill="#f5f9ff" />
+
+        {/* Soft corner wave curves */}
+        <path d="M0,0 L460,0 C330,130 190,165 0,275 Z" fill="url(#prTopLeftSky)" />
+        <path d="M1060,0 L1440,0 L1440,280 C1295,180 1170,120 1060,0 Z" fill="url(#prTopRightMint)" />
+
+        {/* Smooth bottom wave ribbon */}
+        <path
+          d="M0,655 C300,605 560,715 860,670 C1125,632 1295,600 1440,635 L1440,760 L0,760 Z"
+          fill="url(#prBotWave)"
+        />
+        <path
+          d="M0,705 C360,742 740,655 1110,700 C1270,720 1375,700 1440,688 L1440,760 L0,760 Z"
+          fill="#ffffff"
+          fillOpacity="0.86"
+        />
+      </svg>
+
+      {/* Subtle architectural dot grids anchored neatly in top corners */}
+      <svg width="72" height="48" viewBox="0 0 84 56" className="absolute top-12 left-10 hidden h-12 w-[72px] text-[#9ec4f6]/65 lg:block">
+        {[0, 1, 2, 3].map((row) =>
+          [0, 1, 2, 3, 4, 5].map((col) => (
+            <circle key={`${row}-${col}`} cx={8 + col * 14} cy={8 + row * 14} r="2.2" fill="currentColor" />
+          )),
+        )}
+      </svg>
+      <svg width="72" height="48" viewBox="0 0 84 56" className="absolute top-12 right-10 hidden h-12 w-[72px] text-[#7dd7a5]/70 lg:block">
+        {[0, 1, 2, 3].map((row) =>
+          [0, 1, 2, 3, 4, 5].map((col) => (
+            <circle key={`${row}-${col}`} cx={8 + col * 14} cy={8 + row * 14} r="2.2" fill="currentColor" />
+          )),
+        )}
+      </svg>
+
+      {/* Crisp center radial white glow */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_72%_at_50%_46%,rgba(255,255,255,0.92)_0%,rgba(255,255,255,0.48)_62%,transparent_100%)]" />
+    </div>
+  );
+}
+
+function SearchPin3D() {
+  return (
+    <svg width="120" height="96" viewBox="0 0 120 96" className="h-24 w-[120px] drop-shadow-[0_10px_18px_rgba(13,71,161,0.16)]" aria-hidden="true">
+      <defs>
+        <linearGradient id="ppMapBg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#dceaff" />
+        </linearGradient>
+        <linearGradient id="ppBlueGlass" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#3b82f6" />
+          <stop offset="100%" stopColor="#0d47a1" />
+        </linearGradient>
+        <linearGradient id="ppGreenPin" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#4ade80" />
+          <stop offset="100%" stopColor="#15803d" />
+        </linearGradient>
+      </defs>
+      {/* Frosted glass map card */}
+      <rect x="14" y="16" width="84" height="62" rx="14" fill="url(#ppMapBg)" stroke="#bfd8fb" strokeWidth="1.5" />
+      <path d="M22 38 H88 M44 22 V70 M68 22 V70" stroke="#c9defa" strokeWidth="2.5" strokeLinecap="round" />
+      <rect x="24" y="25" width="14" height="8" rx="3" fill="#e8f1ff" />
+      <rect x="50" y="45" width="12" height="16" rx="3" fill="#e2f7ea" />
+      {/* 3D Green Verified Pin */}
+      <path
+        d="M54 14 C44.6 14 37 21.4 37 30.8 C37 42.5 54 57 54 57 C54 57 71 42.5 71 30.8 C71 21.4 63.4 14 54 14 Z"
+        fill="url(#ppGreenPin)"
+      />
+      <circle cx="54" cy="30" r="7.5" fill="#ffffff" />
+      <path d="M50.5 30.2 L53 32.7 L58 27.6" fill="none" stroke="#16a34a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      {/* 3D Cobalt Magnifier */}
+      <circle cx="77" cy="54" r="14" fill="#ffffff" fillOpacity="0.92" stroke="url(#ppBlueGlass)" strokeWidth="4.5" />
+      <path d="M71 49 A7 7 0 0 1 80 46" fill="none" stroke="#93c5fd" strokeWidth="2" strokeLinecap="round" />
+      <path d="M87 64 L98 75" stroke="url(#ppBlueGlass)" strokeWidth="6" strokeLinecap="round" />
+      <path d="M87 64 L98 75" stroke="#60a5fa" strokeWidth="2" strokeLinecap="round" strokeOpacity="0.5" />
+    </svg>
+  );
+}
+
+function Feature({
+  num,
+  graphic,
+  title,
+  text,
+  pill,
+  tone,
+  href,
+  isLast,
+}: {
+  num: string;
+  graphic: ReactNode;
+  title: string;
+  text: string;
+  pill: string;
+  tone: "blue" | "green";
+  href?: string;
+  isLast?: boolean;
+}) {
+  const isGreen = tone === "green";
+  const badgeCls = isLast
+    ? "bg-[#16a34a] bg-linear-to-b from-[#22c55e] to-[#15803d] shadow-[0_8px_18px_-4px_rgba(22,163,74,0.45)]"
+    : "bg-[#0d3c91] bg-linear-to-b from-[#1d75db] to-[#0b3888] shadow-[0_8px_18px_-4px_rgba(13,60,145,0.45)]";
+  const footerCls = isGreen
+    ? "border-[#d2f4de] bg-[#ecfbf1] text-[#15803d]"
+    : "border-[#dceaff] bg-[#eef5ff] text-[#0d47a1]";
+
   const cardCls =
-    "group relative flex flex-col overflow-hidden rounded-2xl border border-[#dce8f7] bg-white p-6 shadow-[0_12px_32px_-22px_rgba(13,59,122,0.16)] transition duration-200 hover:-translate-y-0.5 hover:border-[#b9d4f5] hover:shadow-[0_20px_44px_-22px_rgba(13,59,122,0.22)]";
+    "group relative flex h-full flex-col rounded-3xl border border-white/95 bg-white/95 text-center shadow-[0_20px_50px_-24px_rgba(13,59,122,0.22)] backdrop-blur-md transition duration-200 hover:-translate-y-1 hover:shadow-[0_28px_60px_-24px_rgba(13,59,122,0.28)]";
+
   const body = (
     <>
-      <div className="flex items-start justify-between">
-        <span className="flex size-11 items-center justify-center rounded-2xl bg-[#eef4ff] text-[#0d3c91] ring-1 ring-[#dce8f7] transition group-hover:bg-[#0d3c91] group-hover:text-white group-hover:ring-[#0d3c91]">
-          <Icon className="size-5" />
-        </span>
-        {href && (
-          <ArrowRight className="size-4 text-[#1772d4] opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
-        )}
+      <span
+        className={`absolute -top-5 left-1/2 z-10 flex size-10 -translate-x-1/2 items-center justify-center rounded-full text-sm font-extrabold text-white ring-4 ring-white ${badgeCls}`}
+      >
+        {num}
+      </span>
+      <div className="flex h-28 items-center justify-center px-4 pt-8">
+        {graphic}
       </div>
-      <h3 className="mt-5 text-lg font-extrabold tracking-tight text-[#091c47]">{title}</h3>
-      <p className="mt-1.5 text-sm leading-relaxed text-[#465a78]">{text}</p>
+      <div className="flex-1 px-5 pt-3 pb-5">
+        <h3 className="text-[17px] font-extrabold tracking-tight text-[#091c47] transition group-hover:text-[#0d47a1]">
+          {title}
+        </h3>
+        <p className="mt-2 text-[13.5px] leading-relaxed text-[#465a78]">{text}</p>
+      </div>
+      <div className={`flex items-center justify-center gap-1.5 rounded-b-3xl border-t px-4 py-2.5 text-xs font-bold ${footerCls}`}>
+        <CheckCircle2 className="size-3.5 shrink-0" />
+        <span>{pill}</span>
+        {href && <ArrowRight className="size-3.5 shrink-0 transition group-hover:translate-x-0.5" />}
+      </div>
     </>
   );
+
   return href ? (
     <Link href={href} className={cardCls}>{body}</Link>
   ) : (
@@ -590,14 +1161,28 @@ function Feature({ Icon, title, text, href }: { Icon: typeof Search; title: stri
   );
 }
 
-function Audience({ Icon, title, text }: { Icon: typeof Search; title: string; text: string }) {
+function Audience({
+  Icon,
+  tone,
+  title,
+  text,
+}: {
+  Icon: typeof Store;
+  tone: "blue" | "green";
+  title: string;
+  text: string;
+}) {
+  const iconWrapCls =
+    tone === "green"
+      ? "bg-[#16a34a] bg-linear-to-br from-[#22c55e] to-[#15803d] text-white shadow-[0_10px_20px_-8px_rgba(22,163,74,0.65)] ring-4 ring-[#e6f7ec]"
+      : "bg-[#0d3c91] bg-linear-to-br from-[#1d75db] to-[#0b3888] text-white shadow-[0_10px_20px_-8px_rgba(13,60,145,0.65)] ring-4 ring-[#eef5ff]";
   return (
-    <div className="flex gap-4 rounded-2xl border border-[#dce8f7] bg-white p-6 shadow-[0_10px_28px_-20px_rgba(13,59,122,0.14)] transition hover:border-[#ccebd6]">
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#e6f7ec] text-[#1e9e49] ring-1 ring-[#ccebd6]">
+    <div className="relative flex gap-4 overflow-hidden rounded-3xl border border-white/95 bg-white/92 p-6 shadow-[0_18px_42px_-24px_rgba(13,59,122,0.18)] backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-[#ccebd6] hover:shadow-[0_24px_52px_-24px_rgba(13,59,122,0.24)]">
+      <span className={`flex size-12 shrink-0 items-center justify-center rounded-2xl ${iconWrapCls}`}>
         <Icon className="size-5" />
       </span>
       <div>
-        <h3 className="text-[15px] font-extrabold tracking-tight text-[#091c47]">{title}</h3>
+        <h3 className="text-[15.5px] font-extrabold tracking-tight text-[#091c47]">{title}</h3>
         <p className="mt-1 text-sm leading-relaxed text-[#465a78]">{text}</p>
       </div>
     </div>
