@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/brand";
 import { getDbAndEnsureSeed } from "@/lib/db";
 import { listBlogs } from "@/lib/blogs";
+import { UP_DISTRICTS } from "@/lib/up-districts";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes: Array<{ path: string; priority: number; changeFrequency: "daily" | "weekly" | "monthly" }> = [
     { path: "/", priority: 1.0, changeFrequency: "daily" },
+    { path: "/up", priority: 0.9, changeFrequency: "weekly" },
     { path: "/stores", priority: 0.9, changeFrequency: "daily" },
     { path: "/search", priority: 0.9, changeFrequency: "daily" },
     { path: "/blog", priority: 0.85, changeFrequency: "daily" },
@@ -25,12 +27,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/terms", priority: 0.3, changeFrequency: "monthly" },
   ];
 
-  const entries: MetadataRoute.Sitemap = staticRoutes.map((r) => ({
-    url: `${base}${r.path}`,
-    lastModified: now,
-    changeFrequency: r.changeFrequency,
-    priority: r.priority,
-  }));
+  const entries: MetadataRoute.Sitemap = [
+    ...staticRoutes.map((r) => ({
+      url: `${base}${r.path}`,
+      lastModified: now,
+      changeFrequency: r.changeFrequency,
+      priority: r.priority,
+    })),
+    ...UP_DISTRICTS.map((d) => ({
+      url: `${base}/up/${d.slug}`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    })),
+  ];
 
   try {
     const mdb = await getDbAndEnsureSeed();

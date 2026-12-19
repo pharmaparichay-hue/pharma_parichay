@@ -21,6 +21,7 @@ export async function GET() {
 
 ## Key Public Pages
 - [Home](${base}/): Platform overview and search
+- [Uttar Pradesh All 75 Districts Coverage](${base}/up): Cheapest & easiest medical store website across all 75 UP districts, towns & villages
 - [Find a Medical Store](${base}/stores): Directory of licensed pharmacies by state and district
 - [Search Medicine Prices](${base}/search): Search brands, generic salts, MRP, and live pharmacy stock
 - [For Store Owners](${base}/for-store-owners): Launch a compliant pharmacy website in 10 minutes
