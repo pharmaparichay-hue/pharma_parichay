@@ -170,8 +170,8 @@ export default async function HomePage() {
               >
                 <Store /> {hi ? "मेरी दुकान की वेबसाइट बनाएं" : "Make my store website"} <ArrowRight />
               </Link>
-              <Link href="/stores" className="btn btn-lg border border-slate-200/90 bg-white/95 text-[#0b2351] shadow-xs hover:border-brand hover:bg-white">
-                {hi ? "मेडिकल स्टोर खोजें" : "Find a medical store"} <ArrowRight />
+              <Link href="/search" className="btn btn-lg border border-slate-200/90 bg-white/95 text-[#0b2351] shadow-xs hover:border-brand hover:bg-white">
+                {hi ? "दवाइयों की कीमतें खोजें" : "Search medicine prices"} <ArrowRight />
               </Link>
             </div>
 
@@ -384,7 +384,7 @@ export default async function HomePage() {
               href="/login"
               className="btn rounded-full bg-[#0d3c91] bg-linear-to-r from-[#0d3c91] to-[#1772d4] px-7 py-3.5 text-base font-bold text-white shadow-[0_16px_36px_-12px_rgba(13,60,145,0.65)] hover:brightness-105"
             >
-              <span>{hi ? "अभी शुरू करें, यह मुफ़्त है" : "Start now, it's free"}</span>
+              <span>{hi ? "अपना स्टोर पंजीकृत करें" : "Register your store"}</span>
               <span className="flex size-6 items-center justify-center rounded-full bg-white text-[#0d3c91]">
                 <ArrowRight className="size-3.5 stroke-[2.5]" />
               </span>
@@ -559,11 +559,11 @@ export default async function HomePage() {
             <Feature
               num="01"
               graphic={<SearchPin3D />}
-              title={hi ? "लाइसेंस प्राप्त स्टोर खोजें" : "Find a licensed store"}
-              text={hi ? "ज़िले, पिन कोड, प्रकार या 24 घंटे खुले स्टोर्स से फ़िल्टर करें।" : "Filter by district, PIN code, type, or stores open 24 hours."}
-              pill={hi ? "स्टोर देखें" : "Browse Stores"}
+              title={hi ? "दवाइयों की कीमतें खोजें" : "Search medicine prices"}
+              text={hi ? "इस सप्ताह का स्टॉक, MRP और बिक्री मूल्य ऑनलाइन जाँचें।" : "Check this week's stock, MRP, and sale prices online."}
+              pill={hi ? "दवाइयाँ खोजें" : "Search Medicines"}
               tone="blue"
-              href="/stores"
+              href="/search"
             />
             <Feature
               num="02"
@@ -577,9 +577,8 @@ export default async function HomePage() {
               }
               title={hi ? "लाइसेंस देखें" : "See the licence"}
               text={hi ? "ड्रग लाइसेंस नंबर, वैधता और ड्यूटी पर मौजूद फार्मासिस्ट देखें।" : "Drug licence number, validity and the pharmacist on duty."}
-              pill={hi ? "ऑनलाइन जाँचें" : "Verify Online"}
+              pill={hi ? "सत्यापित विवरण" : "Verified Details"}
               tone="green"
-              href="/stores"
             />
             <Feature
               num="03"
@@ -636,20 +635,20 @@ export default async function HomePage() {
             <h2 className="mt-4 text-3xl leading-[1.14] font-extrabold tracking-[-0.025em] text-balance text-[#091c47] sm:text-[2.5rem]">
               {hi ? (
                 <>
-                  पूरी स्टोर वेबसाइट लगभग{" "}
+                  पूरी स्टोर वेबसाइट सिर्फ{" "}
                   <span className="relative inline-block text-[#16a34a]">
-                    ₹{Math.round(BRAND.priceYearly / 12)} प्रति माह
+                    ₹{Math.round(BRAND.priceHalfYearly / 12)} प्रति माह
                     <svg aria-hidden="true" viewBox="0 0 220 14" className="absolute -bottom-1.5 left-0 h-3 w-full">
                       <path d="M4,9 Q110,1 216,8" fill="none" stroke="#22c55e" strokeWidth="3.5" strokeLinecap="round" />
                     </svg>
                   </span>{" "}
-                  में
+                  से शुरू
                 </>
               ) : (
                 <>
-                  About{" "}
+                  Starting at{" "}
                   <span className="relative inline-block text-[#16a34a]">
-                    ₹{Math.round(BRAND.priceYearly / 12)} a month
+                    ₹{Math.round(BRAND.priceHalfYearly / 12)} a month
                     <svg aria-hidden="true" viewBox="0 0 220 14" className="absolute -bottom-1.5 left-0 h-3 w-full">
                       <path d="M4,9 Q110,1 216,8" fill="none" stroke="#22c55e" strokeWidth="3.5" strokeLinecap="round" />
                     </svg>
@@ -660,8 +659,8 @@ export default async function HomePage() {
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[#465a78] sm:text-lg">
               {hi
-                ? `सबडोमेन पर ${BRAND.trialDays} दिनों का मुफ़्त ट्रायल — कोई कार्ड नहीं। बाद में केवल ₹${BRAND.priceHalfYearly} + GST/साल (सबडोमेन) या ₹${BRAND.priceYearly} + GST/साल (कस्टम डोमेन · बिना ट्रायल)।`
-                : `Start free for ${BRAND.trialDays} days on Subdomain — no card required. Or launch directly with your Custom Domain at ₹${BRAND.priceYearly} + GST/year (no 7-day trial).`}
+                ? `सबडोमेन पर ₹${BRAND.priceHalfYearly} + GST/साल या कस्टम डोमेन पर ₹${BRAND.priceYearly} + GST/साल में अपने मेडिकल स्टोर की वेबसाइट लॉन्च करें।`
+                : `Launch your medical store website at ₹${BRAND.priceHalfYearly} + GST/year on Subdomain or ₹${BRAND.priceYearly} + GST/year on Custom Domain.`}
             </p>
             <div aria-hidden="true" className="mt-4 flex items-center justify-center gap-3">
               <span className="h-px w-16 bg-linear-to-r from-transparent to-[#c4d8f2]" />
@@ -750,7 +749,7 @@ export default async function HomePage() {
               </span>
             </div>
 
-            {/* Right Card 02: Trial & Annual Pricing */}
+            {/* Right Card 02: Annual Pricing */}
             <div className="relative flex flex-col rounded-3xl border border-white/95 bg-white/95 text-center shadow-[0_24px_60px_-24px_rgba(13,59,122,0.22)] backdrop-blur-md">
               <span className="absolute -top-5 left-1/2 z-10 flex size-10 -translate-x-1/2 items-center justify-center rounded-full bg-[#16a34a] bg-linear-to-b from-[#22c55e] to-[#15803d] text-sm font-extrabold text-white ring-4 ring-white shadow-[0_8px_18px_-4px_rgba(22,163,74,0.45)]">
                 02
@@ -762,16 +761,7 @@ export default async function HomePage() {
                   {hi ? "तुरंत सेटअप और WhatsApp सपोर्ट" : "Instant setup & WhatsApp support"}
                 </span>
 
-                <div className="mt-4 flex items-baseline justify-center gap-2">
-                  <span className="text-4xl font-extrabold tracking-tight text-[#091c47] tabular-nums">
-                    ₹0
-                  </span>
-                  <span className="text-xs font-bold text-[#4b607e]">
-                    {hi ? `${BRAND.trialDays} दिन मुफ़्त ट्रायल (सबडोमेन)` : `for ${BRAND.trialDays} days trial (Subdomain)`}
-                  </span>
-                </div>
-
-                <div className="my-4 flex w-full items-center gap-3">
+                <div className="my-5 flex w-full items-center gap-3">
                   <div className="h-px flex-1 bg-[#e3ecf7]" />
                   <span className="text-[11px] font-bold tracking-wider text-[#5b708f] uppercase">
                     {hi ? "1 साल के प्लान चुनें" : "Choose a 1-year plan"}
@@ -780,27 +770,27 @@ export default async function HomePage() {
                 </div>
 
                 <div className="grid w-full grid-cols-2 gap-3">
-                  <div className="rounded-2xl border border-[#e3ecf7] bg-[#f8fbff] px-3 py-3.5">
+                  <div className="rounded-2xl border border-[#e3ecf7] bg-[#f8fbff] px-3 py-4">
                     <p className="text-[10.5px] font-bold tracking-wider text-[#4b607e] uppercase">
                       {hi ? "1 साल · सबडोमेन" : "1 Year · Subdomain"}
                     </p>
-                    <p className="mt-1 text-3xl font-extrabold tracking-tight text-[#091c47] tabular-nums">
+                    <p className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#091c47] tabular-nums">
                       ₹{BRAND.priceHalfYearly.toLocaleString("en-IN")}
                     </p>
                     <p className="mt-1 text-[11px] font-semibold text-[#5b708f]">
-                      + 18% GST · {hi ? `${BRAND.trialDays} दिन ट्रायल` : `${BRAND.trialDays}-day trial`}
+                      + 18% GST / {hi ? "साल" : "year"}
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-[#b9d4f5] bg-[#eef5ff] px-3 py-3.5 ring-1 ring-[#1772d4]/20">
+                  <div className="rounded-2xl border border-[#b9d4f5] bg-[#eef5ff] px-3 py-4 ring-1 ring-[#1772d4]/20">
                     <p className="text-[10.5px] font-bold tracking-wider text-[#0d3c91] uppercase">
                       {hi ? "1 साल · कस्टम डोमेन" : "1 Year · Custom Domain"}
                     </p>
-                    <p className="mt-1 text-3xl font-extrabold tracking-tight text-[#0d3c91] tabular-nums">
+                    <p className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#0d3c91] tabular-nums">
                       ₹{BRAND.priceYearly.toLocaleString("en-IN")}
                     </p>
                     <p className="mt-1 text-[11px] font-semibold text-[#35558a]">
-                      + 18% GST · {hi ? "बिना 7-दिन ट्रायल" : "No 7-day trial"}
+                      + 18% GST / {hi ? "साल" : "year"}
                     </p>
                   </div>
                 </div>
@@ -810,8 +800,8 @@ export default async function HomePage() {
                 <CheckCircle2 className="size-3.5 shrink-0" />
                 <span>
                   {hi
-                    ? `सबडोमेन पर ${BRAND.trialDays} दिन मुफ़्त · कस्टम डोमेन पर ट्रायल नहीं`
-                    : `${BRAND.trialDays} days free on Subdomain · No trial on Custom Domain`}
+                    ? "10 मिनट में लाइव · WhatsApp टेक्निकल सपोर्ट"
+                    : "Live in 10 minutes · WhatsApp technical support"}
                 </span>
               </div>
             </div>

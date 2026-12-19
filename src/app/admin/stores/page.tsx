@@ -17,7 +17,6 @@ import {
 } from "@/app/superadmin-actions";
 import { AdminTabs } from "@/components/pp/admin-tabs";
 import { ConfirmButton } from "@/components/pp/confirm-button";
-import { ExtendTrialControl } from "@/components/pp/extend-trial-control";
 
 export const metadata: Metadata = { title: "Stores" };
 
@@ -135,8 +134,8 @@ export default async function AdminStoresPage({ searchParams }: { searchParams: 
                   </dd>
                   <dt className="text-muted-foreground">Selling prices</dt>
                   <dd className="font-semibold">{s.show_selling_price === 1 ? "Visible on website" : "Hidden"}</dd>
-                  <dt className="text-muted-foreground">Trial ends</dt>
-                  <dd className="font-semibold">{formatDate(s.trial_ends_at)}</dd>
+                  <dt className="text-muted-foreground">Plan expires</dt>
+                  <dd className="font-semibold">{s.plan_expires_at ? formatDate(s.plan_expires_at) : "Unpaid / Pending"}</dd>
                   {s.custom_domain && (
                     <>
                       <dt className="text-muted-foreground">Domain</dt>
@@ -168,7 +167,6 @@ export default async function AdminStoresPage({ searchParams }: { searchParams: 
                       <Power /> {s.status === "live" ? "Unpublish" : "Publish"}
                     </button>
                   </form>
-                  <ExtendTrialControl storeId={s.id} />
                   <form action={adminToggleSellingPriceAction}>
                     <input type="hidden" name="id" value={s.id} />
                     <input type="hidden" name="show" value={s.show_selling_price === 1 ? "0" : "1"} />

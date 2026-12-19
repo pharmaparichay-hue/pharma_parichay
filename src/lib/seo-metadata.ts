@@ -119,9 +119,7 @@ export function buildStoreJsonLd(store: StoreWithSeo) {
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: base },
-      { "@type": "ListItem", position: 2, name: "Stores", item: `${base}/stores` },
-      { "@type": "ListItem", position: 3, name: store.district, item: `${base}/stores?district=${encodeURIComponent(store.district)}` },
-      { "@type": "ListItem", position: 4, name: store.name, item: canonical },
+      { "@type": "ListItem", position: 2, name: store.name, item: canonical },
     ],
   };
 

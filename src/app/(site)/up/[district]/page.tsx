@@ -49,7 +49,7 @@ export default async function UpDistrictPage({ params }: { params: Params }) {
     ? [
         [
           `${d.nameHi} ज़िले या गाँव में मेडिकल स्टोर की वेबसाइट कितने में बनती है?`,
-          `${BRAND.name} पर ${d.nameHi} के सभी शहरों, तहसीलों और गाँवों के मेडिकल स्टोर के लिए 1 साल का सबडोमेन प्लान ₹${BRAND.priceHalfYearly} (+GST, 7-दिन मुफ़्त ट्रायल) और 1 साल का कस्टम डोमेन प्लान ₹${BRAND.priceYearly} (+GST, बिना ट्रायल) में उपलब्ध है — जिसमें SSL, QR पोस्टर और 1 साल WhatsApp सपोर्ट शामिल है।`,
+          `${BRAND.name} पर ${d.nameHi} के सभी शहरों, तहसीलों और गाँवों के मेडिकल स्टोर के लिए 1 साल का सबडोमेन प्लान ₹${BRAND.priceHalfYearly} (+GST) और 1 साल का कस्टम डोमेन प्लान ₹${BRAND.priceYearly} (+GST) में उपलब्ध है — जिसमें SSL, QR पोस्टर और 1 साल WhatsApp सपोर्ट शामिल है।`,
         ],
         [
           `क्या गाँव या छोटे कस्बे के मेडिकल स्टोर बिना कंप्यूटर के इसे चला सकते हैं?`,
@@ -67,7 +67,7 @@ export default async function UpDistrictPage({ params }: { params: Params }) {
     : [
         [
           `How much does a medical store website cost in ${d.name}, Uttar Pradesh?`,
-          `With ${BRAND.name}, pharmacies across ${d.name} city, tehsils, and villages can launch their complete website for ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")}/year (+GST) on Subdomain (with 7-day free trial) or ₹${BRAND.priceYearly.toLocaleString("en-IN")}/year (+GST) on Custom Domain (no 7-day trial) — including SSL, counter QR poster, and 1 year WhatsApp technical support.`,
+          `With ${BRAND.name}, pharmacies across ${d.name} city, tehsils, and villages can launch their complete website for ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")}/year (+GST) on Subdomain or ₹${BRAND.priceYearly.toLocaleString("en-IN")}/year (+GST) on Custom Domain — including SSL, counter QR poster, and 1 year WhatsApp technical support.`,
         ],
         [
           `Can a medical store in a ${d.name} village or town run it without a computer?`,

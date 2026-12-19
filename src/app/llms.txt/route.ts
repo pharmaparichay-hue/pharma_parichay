@@ -22,10 +22,9 @@ export async function GET() {
 ## Key Public Pages
 - [Home](${base}/): Platform overview and search
 - [Uttar Pradesh All 75 Districts Coverage](${base}/up): Cheapest & easiest medical store website across all 75 UP districts, towns & villages
-- [Find a Medical Store](${base}/stores): Directory of licensed pharmacies by state and district
 - [Search Medicine Prices](${base}/search): Search brands, generic salts, MRP, and live pharmacy stock
 - [For Store Owners](${base}/for-store-owners): Launch a compliant pharmacy website in 10 minutes
-- [Plans & Pricing](${base}/plans): 1 Year Subdomain (₹${BRAND.priceHalfYearly}, ${BRAND.trialDays}-day free trial) & 1 Year Custom Domain (₹${BRAND.priceYearly}, no 7-day trial)
+- [Plans & Pricing](${base}/plans): 1 Year Subdomain (₹${BRAND.priceHalfYearly}) & 1 Year Custom Domain (₹${BRAND.priceYearly})
 - [Partner & Agent Program](${base}/agent): Refer medical stores and earn ₹99–₹250 via UPI
 - [Compliance & Pharmacy Blog](${base}/blog): Guides on UP FSDA rules, medicine salts, and local pharmacy SEO
 - [Store Setup Guide](${base}/help/store-setup): Step-by-step setup documentation

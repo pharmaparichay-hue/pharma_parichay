@@ -8,7 +8,6 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
     {
       title: t("For the public", lang),
       links: [
-        { href: "/stores", label: t("Find a medical store", lang) },
         { href: "/search", label: t("Compare medicine prices", lang) },
         { href: "/about", label: t("How it works", lang) },
       ],

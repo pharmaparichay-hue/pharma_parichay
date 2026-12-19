@@ -606,7 +606,6 @@ export async function publishAction(_: StepState, form: FormData): Promise<StepS
     $set: { status: "live", published_at: new Date().toISOString() },
   });
   await markStep(store.id, "publish");
-  revalidatePath("/stores");
   revalidatePath("/", "layout");
   redirect("/dashboard?welcome=1");
 }

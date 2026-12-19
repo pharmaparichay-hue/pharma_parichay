@@ -294,7 +294,6 @@ export async function adminVerifyStoreAction(form: FormData) {
     { $set: { licence_verified: verified, verified_at: verified === 1 ? new Date().toISOString() : null } }
   );
   revalidatePath("/admin", "layout");
-  revalidatePath("/stores");
 }
 
 export async function adminComplaintStatusAction(form: FormData) {

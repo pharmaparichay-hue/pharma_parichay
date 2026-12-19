@@ -71,7 +71,7 @@ export default async function DashboardBillingPage() {
           <div>
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-bold text-brand">1 YEAR · SUBDOMAIN PLAN</p>
-              <span className="chip chip-grey">365 Days · 7-Day Trial</span>
+              <span className="chip chip-grey">365 Days · Subdomain</span>
             </div>
             <p className="mt-4 flex flex-wrap items-baseline gap-2.5">
               <span className="text-lg font-bold text-muted-foreground line-through">
@@ -107,7 +107,7 @@ export default async function DashboardBillingPage() {
           <div>
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-bold text-brand">1 YEAR · CUSTOM DOMAIN PLAN</p>
-              <span className="chip chip-saffron">365 Days · No 7-Day Trial</span>
+              <span className="chip chip-saffron">365 Days · Custom Domain</span>
             </div>
             <p className="mt-4 flex flex-wrap items-baseline gap-2.5">
               <span className="text-lg font-bold text-muted-foreground line-through">
@@ -149,7 +149,7 @@ export default async function DashboardBillingPage() {
         {payments.length === 0 ? (
           <div className="p-8 text-center text-sm text-muted-foreground">
             <CreditCard className="mx-auto mb-2 size-7 opacity-50" />
-            No payments yet. Your store is currently on free trial until {formatDate(store.trial_ends_at)}.
+            No payments yet. Choose a 1-year plan above to activate your store subscription.
           </div>
         ) : (
           <div className="overflow-x-auto">

@@ -104,7 +104,6 @@ export async function POST(req: Request) {
         seo_keywords: optStr(body.seo_keywords),
       });
       if (!ok) return NextResponse.json({ error: "Store not found" }, { status: 404 });
-      revalidatePath("/stores");
       return NextResponse.json({ ok: true, storeId });
     }
 
@@ -155,7 +154,7 @@ export async function POST(req: Request) {
     }
 
     case "ping_indexnow": {
-      const urls = Array.isArray(body.urls) ? body.urls.map(String) : ["/", "/stores", "/blog", "/llms.txt"];
+      const urls = Array.isArray(body.urls) ? body.urls.map(String) : ["/", "/up", "/blog", "/llms.txt"];
       const res = await pingIndexNow(urls);
       return NextResponse.json(res);
     }

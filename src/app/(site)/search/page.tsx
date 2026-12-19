@@ -58,7 +58,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
         ) : groups.size === 0 ? (
           <div className="card-pp mt-8 p-10 text-center">
             <p className="text-lg font-bold">{t("No store lists", lang)} &ldquo;{q}&rdquo; {t("this week", lang)}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{t("Check the spelling, try the generic name, or", lang)} <Link href="/stores" className="font-semibold text-brand">{t("browse stores", lang)}</Link>.</p>
+            <p className="mt-1 text-sm text-muted-foreground">{t("Check the spelling or try searching by the generic medicine name.", lang)}</p>
           </div>
         ) : (
           <div className="mt-8 space-y-6">

@@ -154,13 +154,12 @@ export async function completePaymentAndActivatePlan(input: {
     { $set: { status: "paid", razorpay_payment_id: input.paymentId, paid_at: nowIso } },
   );
 
-  // Extend store plan_expires_at & trial_ends_at from max(now, current expiry)
+  // Extend store plan_expires_at from max(now, current expiry)
   const store = await col(db, "stores").findOne({ _id: storeId });
   if (store) {
     const currentExpiry = Math.max(
       Date.now(),
       store.plan_expires_at ? new Date(String(store.plan_expires_at)).getTime() : 0,
-      store.trial_ends_at ? new Date(String(store.trial_ends_at)).getTime() : 0,
     );
     const nextExpiry = new Date(currentExpiry + durationDays * 24 * 60 * 60 * 1000).toISOString();
     await col(db, "stores").updateOne(
@@ -169,7 +168,6 @@ export async function completePaymentAndActivatePlan(input: {
         $set: {
           plan_type: planType,
           plan_expires_at: nextExpiry,
-          trial_ends_at: nextExpiry,
         },
       },
     );

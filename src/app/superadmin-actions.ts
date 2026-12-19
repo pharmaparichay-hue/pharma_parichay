@@ -186,6 +186,5 @@ export async function reseedDemoAction() {
   // Re-run the seed (fresh inserts on top of the preserved real owner stores).
   await seedDatabase(db, true);
   revalidatePath("/", "layout");
-  revalidatePath("/stores");
   revalidatePath("/admin", "layout");
 }

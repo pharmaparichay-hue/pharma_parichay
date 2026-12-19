@@ -211,7 +211,7 @@ export default async function AgentPage() {
                               <p className="text-xs text-muted-foreground">{r.district || "—"}</p>
                             </td>
                             <td className="px-3 py-3.5 text-xs font-semibold">
-                              {r.plan_type === "yearly" ? "1 Yr Custom Domain" : r.plan_type === "half_yearly" ? "1 Yr Subdomain" : "Trial / Pending"}
+                              {r.plan_type === "yearly" ? "1 Yr Custom Domain" : r.plan_type === "half_yearly" ? "1 Yr Subdomain" : "Pending"}
                             </td>
                             <td className="px-3 py-3.5">
                               <span className={`chip ${meta.cls}`}>

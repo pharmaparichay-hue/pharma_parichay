@@ -13,7 +13,7 @@ import { pingIndexNow } from "@/lib/indexnow";
 
 function revalidateSeoRoutes() {
   revalidatePath("/", "layout");
-  revalidatePath("/stores");
+  revalidatePath("/up");
   revalidatePath("/search");
   revalidatePath("/plans");
   revalidatePath("/for-store-owners");
@@ -100,7 +100,7 @@ export async function generateAgentKeyAction() {
 
 export async function pingIndexNowAction(urlsCsv?: string) {
   await requireAdmin();
-  const urls = (urlsCsv || "/,/stores,/search,/plans,/for-store-owners,/blog,/llms.txt")
+  const urls = (urlsCsv || "/,/up,/search,/plans,/for-store-owners,/blog,/llms.txt")
     .split(/[\n,]+/)
     .map((s) => s.trim())
     .filter(Boolean);

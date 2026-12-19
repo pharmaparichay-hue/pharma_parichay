@@ -14,7 +14,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: Array<{ path: string; priority: number; changeFrequency: "daily" | "weekly" | "monthly" }> = [
     { path: "/", priority: 1.0, changeFrequency: "daily" },
     { path: "/up", priority: 0.9, changeFrequency: "weekly" },
-    { path: "/stores", priority: 0.9, changeFrequency: "daily" },
     { path: "/search", priority: 0.9, changeFrequency: "daily" },
     { path: "/blog", priority: 0.85, changeFrequency: "daily" },
     { path: "/for-store-owners", priority: 0.85, changeFrequency: "weekly" },

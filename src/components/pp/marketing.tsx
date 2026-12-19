@@ -336,8 +336,8 @@ export function CtaBand({ lang = "en" }: { lang?: Lang } = {}) {
             </h2>
             <p className="mt-3 text-base leading-relaxed text-[#465a78]">
               {hi
-                ? `पहले ${BRAND.trialDays} दिन सबडोमेन पर मुफ़्त। न कोई डेवलपर, न सर्वर, न कोई झंझट।`
-                : `First ${BRAND.trialDays} days free on subdomain. No developer, no server, no hassle.`}
+                ? "10 मिनट में लाइव वेबसाइट। न कोई डेवलपर, न सर्वर, न कोई झंझट।"
+                : "Website live in 10 minutes. No developer, no server, no hassle."}
             </p>
             <p className="mt-1.5 text-sm font-semibold text-[#0d3c91]">
               {BRAND.nameHi}: आज ही अपने मेडिकल स्टोर की वेबसाइट बनाएं
@@ -348,13 +348,7 @@ export function CtaBand({ lang = "en" }: { lang?: Lang } = {}) {
               href="/login"
               className="btn btn-lg shrink-0 bg-[#1e9e49] bg-linear-to-r from-[#1e9e49] to-[#16873c] text-white shadow-[0_14px_30px_-12px_rgba(30,158,73,0.55)] hover:brightness-105"
             >
-              <KeyRound /> {hi ? "अपनी दुकान मुफ़्त पंजीकृत करें" : "Register your store free"}
-            </Link>
-            <Link
-              href="/stores"
-              className="btn btn-lg border border-[#dce8f7] bg-white text-[#091c47] shadow-xs hover:border-[#1772d4] hover:text-[#0d3c91]"
-            >
-              {hi ? "लाइव दुकानें देखें" : "Explore live stores"} <ArrowRight />
+              <KeyRound /> {hi ? "अपनी दुकान पंजीकृत करें" : "Register your store"}
             </Link>
           </div>
         </div>

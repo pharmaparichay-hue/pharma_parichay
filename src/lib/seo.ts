@@ -38,12 +38,6 @@ export const DEFAULT_SEO_PAGES: Record<string, PageSeoConfig> = {
       "Give your medical store its own website in 10 minutes: drug licence, registered pharmacist, weekly medicine stock & prices, and a counter QR code.",
     keywords: "medical store website, pharmacy stock list, UP FSDA compliance, medicine prices, Pharma Parichay",
   },
-  "/stores": {
-    title: "Find Licensed Medical Stores & Pharmacies · Pharma Parichay",
-    description:
-      "Browse verified medical stores and pharmacies by state and district with drug licence details, registered pharmacist info, and weekly medicine stock.",
-    keywords: "find medical store, licensed pharmacy directory, chemist near me, Uttar Pradesh medical stores",
-  },
   "/search": {
     title: "Search Medicine Prices & Live Pharmacy Stock · Pharma Parichay",
     description:
@@ -53,7 +47,7 @@ export const DEFAULT_SEO_PAGES: Record<string, PageSeoConfig> = {
   "/plans": {
     title: "Plans & Pricing for Medical Stores · Pharma Parichay",
     description:
-      "Affordable 1-year medical store website plans: ₹499/year Subdomain Plan (with 7-day free trial) and ₹999/year Custom Domain Plan (no 7-day trial), SSL, QR code, and WhatsApp technical support.",
+      "Affordable 1-year medical store website plans: ₹499/year Subdomain Plan and ₹999/year Custom Domain Plan, SSL, QR code, and WhatsApp technical support.",
     keywords: "medical store website pricing, pharmacy software price India, Pharma Parichay plans",
   },
   "/for-store-owners": {
