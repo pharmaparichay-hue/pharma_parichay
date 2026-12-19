@@ -8,8 +8,9 @@ import {
   updateSeoSettings,
   updateStoreSeoOverride,
 } from "@/lib/seo";
-import { deleteBlog, getBlogById, upsertBlog } from "@/lib/blogs";
+import { deleteBlog, getBlogById, listBlogs, upsertBlog } from "@/lib/blogs";
 import { pingIndexNow } from "@/lib/indexnow";
+import { UP_DISTRICTS } from "@/lib/up-districts";
 
 function revalidateSeoRoutes() {
   revalidatePath("/", "layout");
@@ -100,12 +101,34 @@ export async function generateAgentKeyAction() {
 
 export async function pingIndexNowAction(urlsCsv?: string) {
   await requireAdmin();
-  const urls = (urlsCsv || "/,/up,/search,/plans,/for-store-owners,/blog,/llms.txt")
-    .split(/[\n,]+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const res = await pingIndexNow(urls);
-  return res;
+  if (urlsCsv && urlsCsv.trim()) {
+    const custom = urlsCsv
+      .split(/[\n,]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    return pingIndexNow(custom);
+  }
+
+  const blogs = await listBlogs({ status: "published", limit: 200 });
+  const urls = [
+    "/",
+    "/up",
+    "/search",
+    "/plans",
+    "/for-store-owners",
+    "/agent",
+    "/blog",
+    "/help/store-setup",
+    "/about",
+    "/privacy",
+    "/refund-policy",
+    "/terms",
+    "/llms.txt",
+    "/llms-full.txt",
+    ...UP_DISTRICTS.map((d) => `/up/${d.slug}`),
+    ...blogs.map((b) => `/blog/${b.slug}`),
+  ];
+  return pingIndexNow(urls);
 }
 
 export async function saveBlogAction(form: FormData) {
