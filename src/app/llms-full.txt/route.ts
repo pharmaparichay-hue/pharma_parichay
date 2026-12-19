@@ -3,6 +3,7 @@ import { BRAND, SITE_URL } from "@/lib/brand";
 import { getDbAndEnsureSeed } from "@/lib/db";
 import { getSeoSettings } from "@/lib/seo";
 import { listBlogs } from "@/lib/blogs";
+import { UP_DISTRICTS } from "@/lib/up-districts";
 
 export const dynamic = "force-dynamic";
 
@@ -51,6 +52,9 @@ ${settings.llmsIntro}
 - **6 Months Plan:** ₹${BRAND.priceHalfYearly} (MRP ₹${BRAND.priceHalfYearlyMrp}) — 90-day free trial, 1 yr tech call support, onboarding training.
 - **1 Year Plan:** ₹${BRAND.priceYearly} (MRP ₹${BRAND.priceYearlyMrp}) — 90-day free trial, 1 yr tech call support, onboarding training.
 - **Agent / Partner Commission:** ₹${BRAND.agentCommissionHalfYearly} (6m) / ₹${BRAND.agentCommissionYearly} (1y), minimum ₹500 to ₹2,000 UPI payout within 24 hours.
+
+## All 75 Uttar Pradesh Districts Covered (Cities, Tehsils & Villages)
+${UP_DISTRICTS.map((d) => `- [${d.name} (${d.nameHi})](${base}/up/${d.slug})`).join("\n")}
 
 ## Covered Districts & States (${districts.length})
 ${districts.join(" · ") || "Uttar Pradesh"}

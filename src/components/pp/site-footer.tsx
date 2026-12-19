@@ -17,6 +17,7 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
       title: t("For store owners", lang),
       links: [
         { href: "/login", label: t("Register your store", lang) },
+        { href: "/up", label: lang === "hi" ? "उत्तर प्रदेश (75 ज़िले)" : "Uttar Pradesh (75 Districts)" },
         { href: "/help/store-setup", label: t("Store setup guide", lang) },
         { href: "/for-store-owners", label: t("What you get", lang) },
         { href: "/plans", label: t("Plans & pricing", lang) },
