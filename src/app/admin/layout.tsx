@@ -39,6 +39,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               { href: "/admin/seo", label: "SEO Studio", icon: "seo" },
               { href: "/admin/blogs", label: "Blogs", icon: "blogs" },
               { href: "/admin/complaints", label: "Complaints", icon: "complaints", badge: o.openComplaints, badgeTone: "bad" },
+              { href: "/admin/emails", label: "Emails", icon: "emails" },
               { href: "/admin/activity", label: "Activity", icon: "activity" },
               { href: "/admin/system", label: "System", icon: "system" },
             ]}

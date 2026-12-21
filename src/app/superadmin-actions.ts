@@ -1,11 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import type { Db } from "mongodb";
 import { getDbAndEnsureSeed } from "@/lib/db";
 import { nextId } from "@/lib/mongodb";
 import { requireAdmin } from "@/lib/auth";
 import { deleteUpload } from "@/lib/uploads";
+import { runDailyReminderSweep } from "@/lib/notifications";
 import { seedDatabase } from "@/lib/seed";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -187,4 +189,11 @@ export async function reseedDemoAction() {
   await seedDatabase(db, true);
   revalidatePath("/", "layout");
   revalidatePath("/admin", "layout");
+}
+
+export async function adminRunRemindersAction() {
+  await requireAdmin();
+  const res = await runDailyReminderSweep();
+  revalidatePath("/admin/emails");
+  redirect(`/admin/emails?sweep=${res.checkedStores},${res.sent},${res.failed}`);
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, BookOpen, DatabaseBackup, Globe, Handshake, LayoutGrid, MessageSquareWarning, Store, UserCog, Users, ShieldCheck } from "lucide-react";
+import { Activity, BookOpen, DatabaseBackup, Globe, Handshake, LayoutGrid, Mail, MessageSquareWarning, Store, UserCog, Users, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ICONS = {
@@ -14,6 +14,7 @@ const ICONS = {
   partners: Handshake,
   seo: Globe,
   blogs: BookOpen,
+  emails: Mail,
   activity: Activity,
   system: DatabaseBackup,
 };

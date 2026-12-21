@@ -12,6 +12,7 @@ import { cleanCustomDomain, CNAME_TARGET, SERVER_IP } from "@/lib/domains";
 import { BRAND } from "@/lib/brand";
 import { getLicences, getStoreByOwner, hasActiveTrial, hasPaidPlan, STATES, STORE_TYPES, type StoreListItem } from "@/lib/stores";
 import { deleteUpload, saveUpload } from "@/lib/uploads";
+import { sendStoreLiveEmail } from "@/lib/notifications";
 import { getAgentByCode, linkStoreToAgentCode } from "@/lib/referrals";
 import {
   cleanSlug, DAYS, LICENCE_FORMS, missingForPublish, RESERVED_SLUGS, SETUP_STEPS, stepsDone, THEME_COLORS, type StepKey,
@@ -591,6 +592,7 @@ export async function removeCustomDomainAction(): Promise<StepState> {
 // ---------- Step 7: publish ----------
 
 export async function publishAction(_: StepState, form: FormData): Promise<StepState> {
+  const user = await requireUser();
   const store = await requireOwnerStore();
   if (store.status === "live") redirect("/dashboard");
   const licences = await getLicences(store.id);
@@ -613,6 +615,13 @@ export async function publishAction(_: StepState, form: FormData): Promise<StepS
   }
   await col(db, "stores").updateOne({ _id: store.id }, { $set: updateFields });
   await markStep(store.id, "publish");
+  await sendStoreLiveEmail(
+    {
+      ...store,
+      trial_ends_at: (updateFields.trial_ends_at as string | undefined) ?? store.trial_ends_at,
+    },
+    user.email,
+  );
   revalidatePath("/", "layout");
   redirect("/dashboard?welcome=1");
 }

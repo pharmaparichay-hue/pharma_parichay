@@ -4,6 +4,7 @@ import type { Collection, Db } from "mongodb";
 import { BRAND } from "./brand";
 import { getDbAndEnsureSeed } from "./db";
 import { nextId } from "./mongodb";
+import { sendPaymentSuccessEmail } from "./notifications";
 
 type Doc = { _id: number } & Record<string, unknown>;
 
@@ -182,6 +183,28 @@ export async function completePaymentAndActivatePlan(input: {
         },
       },
     );
+
+    const ownerUserId = Number(store.owner_id ?? payment.user_id ?? 0);
+    const owner = ownerUserId ? await col(db, "users").findOne({ _id: ownerUserId }) : null;
+    const ownerEmail = owner?.email ? String(owner.email) : "";
+    if (ownerEmail) {
+      await sendPaymentSuccessEmail({
+        store: {
+          id: storeId,
+          name: String(store.name ?? "Your Store"),
+          slug: String(store.slug ?? ""),
+          custom_domain: store.custom_domain ? String(store.custom_domain) : null,
+          domain_verified: Number(store.domain_verified ?? 0),
+          plan_type: planType,
+          plan_expires_at: nextExpiry,
+        },
+        ownerEmail,
+        planLabel: planType === "yearly" ? "1 Year · Custom Domain Plan" : "1 Year · Subdomain Plan",
+        totalAmount: Number(payment.total_amount ?? 0),
+        paymentId: input.paymentId,
+        validUntil: nextExpiry,
+      });
+    }
   }
 
   // Automatically unlock Agent Referral commission once on the first paid plan only

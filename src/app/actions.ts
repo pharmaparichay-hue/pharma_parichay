@@ -8,6 +8,7 @@ import { getDbAndEnsureSeed } from "@/lib/db";
 import { nextId } from "@/lib/mongodb";
 import { checkOtpRateLimit, createOtp, endSession, isAdminEmail, requireAdmin, requireUser, startSession, verifyOtp } from "@/lib/auth";
 import { sendOtpEmail } from "@/lib/email";
+import { sendStoreVerifiedEmail } from "@/lib/notifications";
 import { parseStockFile, STOCK_FIELDS, type ColumnMap, type ParsedStockRow } from "@/lib/stock-file";
 import { getStoreByOwner, getStoreBySlug } from "@/lib/stores";
 
@@ -293,6 +294,22 @@ export async function adminVerifyStoreAction(form: FormData) {
     { _id: id },
     { $set: { licence_verified: verified, verified_at: verified === 1 ? new Date().toISOString() : null } }
   );
+  if (verified === 1) {
+    const store = await col(db, "stores").findOne({ _id: id });
+    const owner = store?.owner_id ? await col(db, "users").findOne({ _id: store.owner_id }) : null;
+    if (store && owner?.email) {
+      await sendStoreVerifiedEmail(
+        {
+          id,
+          name: String(store.name ?? "Your Store"),
+          slug: String(store.slug ?? ""),
+          custom_domain: store.custom_domain ? String(store.custom_domain) : null,
+          domain_verified: Number(store.domain_verified ?? 0),
+        },
+        String(owner.email),
+      );
+    }
+  }
   revalidatePath("/admin", "layout");
 }
 

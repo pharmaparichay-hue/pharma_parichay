@@ -1,23 +1,102 @@
 import "server-only";
+import nodemailer from "nodemailer";
 import { BRAND } from "./brand";
 
 export type EmailSendResult =
-  | { ok: true; id: string }
-  | { ok: false; error: string; domainRestricted?: boolean };
+  | { ok: true; id: string; provider: "smtp" | "resend" }
+  | { ok: false; error: string; provider: "smtp" | "resend" | "none"; domainRestricted?: boolean };
 
-function escapeHtml(text: string): string {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+export function escapeHtml(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-/** Send a 6-digit login OTP via Resend REST API. */
-export async function sendOtpEmail(to: string, code: string): Promise<EmailSendResult> {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  const from = process.env.RESEND_FROM_EMAIL?.trim() || `${BRAND.name} <onboarding@resend.dev>`;
+function getSmtpConfig() {
+  const user = process.env.SMTP_USER?.trim();
+  const rawPass = process.env.SMTP_PASS?.trim();
+  if (!user || !rawPass) return null;
+  const pass = rawPass.replace(/\s+/g, "");
+  const host = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
+  const port = Number(process.env.SMTP_PORT || 465);
+  const from = process.env.SMTP_FROM?.trim() || `${BRAND.name} <${user}>`;
+  return { host, port, user, pass, from };
+}
 
-  if (!apiKey) {
-    return { ok: false, error: "RESEND_API_KEY is not configured in .env.local." };
+/**
+ * Sends a transactional email using Gmail SMTP (nodemailer) when configured,
+ * falling back to Resend REST API when only RESEND_API_KEY is set.
+ */
+export async function sendEmail(opts: {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+}): Promise<EmailSendResult> {
+  const smtp = getSmtpConfig();
+  if (smtp) {
+    try {
+      const transporter = nodemailer.createTransport({
+        host: smtp.host,
+        port: smtp.port,
+        secure: smtp.port === 465,
+        auth: { user: smtp.user, pass: smtp.pass },
+      });
+      const info = await transporter.sendMail({
+        from: smtp.from,
+        to: opts.to,
+        subject: opts.subject,
+        html: opts.html,
+        text: opts.text,
+      });
+      return { ok: true, id: info.messageId || "", provider: "smtp" };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "SMTP send failed.";
+      return { ok: false, error: msg, provider: "smtp" };
+    }
   }
 
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.RESEND_FROM_EMAIL?.trim() || `${BRAND.name} <onboarding@resend.dev>`;
+  if (!apiKey) {
+    return {
+      ok: false,
+      error: "Email not configured (set SMTP_USER & SMTP_PASS for Gmail SMTP, or RESEND_API_KEY).",
+      provider: "none",
+    };
+  }
+
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to: [opts.to],
+        subject: opts.subject,
+        html: opts.html,
+        text: opts.text,
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+
+    const data = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
+    if (!res.ok) {
+      const msg = data.message || `Email delivery failed (${res.status}).`;
+      const restricted = res.status === 403 || /testing emails|verify a domain/i.test(msg);
+      return { ok: false, error: msg, provider: "resend", domainRestricted: restricted };
+    }
+
+    return { ok: true, id: data.id ?? "", provider: "resend" };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Network error while sending email.";
+    return { ok: false, error: msg, provider: "resend" };
+  }
+}
+
+/** Send a 6-digit login OTP email. */
+export async function sendOtpEmail(to: string, code: string): Promise<EmailSendResult> {
   const safeCode = escapeHtml(code);
   const html = `
     <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#f7faff;border-radius:16px;border:1px solid #dbe6f5;color:#0f2847;">
@@ -35,33 +114,10 @@ export async function sendOtpEmail(to: string, code: string): Promise<EmailSendR
     </div>
   `.trim();
 
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: [to],
-        subject: `${code} is your ${BRAND.name} login OTP`,
-        html,
-        text: `Your ${BRAND.name} login OTP is ${code}. It expires in 10 minutes. Never share this code with anyone.`,
-      }),
-      signal: AbortSignal.timeout(10_000),
-    });
-
-    const data = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
-    if (!res.ok) {
-      const msg = data.message || `Email delivery failed (${res.status}).`;
-      const restricted = res.status === 403 || /testing emails|verify a domain/i.test(msg);
-      return { ok: false, error: msg, domainRestricted: restricted };
-    }
-
-    return { ok: true, id: data.id ?? "" };
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : "Network error while sending email.";
-    return { ok: false, error: msg };
-  }
+  return sendEmail({
+    to,
+    subject: `${code} is your ${BRAND.name} login OTP`,
+    html,
+    text: `Your ${BRAND.name} login OTP is ${code}. It expires in 10 minutes. Never share this code with anyone.`,
+  });
 }
