@@ -109,15 +109,15 @@ export default async function AdminEmailsPage({
       ) : (
         <div className="card-pp overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-sm">
+            <table className="w-full text-xs sm:text-sm">
               <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
                 <tr>
-                  <th className="px-4 py-3">Date &amp; Time</th>
+                  <th className="px-4 py-3 whitespace-nowrap">Date</th>
                   <th className="px-3 py-3">Recipient</th>
                   <th className="px-3 py-3">Store</th>
                   <th className="px-3 py-3">Type</th>
                   <th className="px-3 py-3">Subject</th>
-                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 whitespace-nowrap">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -125,23 +125,23 @@ export default async function AdminEmailsPage({
                   const meta = TYPE_LABEL[log.type] ?? { label: log.type, cls: "chip-grey" };
                   return (
                     <tr key={log.id} className="hover:bg-mint/40">
-                      <td className="px-4 py-3 text-xs whitespace-nowrap text-muted-foreground">
+                      <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
                         {formatDate(log.sent_at)}
                       </td>
-                      <td className="px-3 py-3 font-medium break-all">{log.to}</td>
-                      <td className="px-3 py-3 text-xs font-semibold">
+                      <td className="px-3 py-3 font-medium">{log.to}</td>
+                      <td className="px-3 py-3 font-semibold">
                         {log.store_name ?? "—"}
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="px-3 py-3 whitespace-nowrap">
                         <span className={`chip ${meta.cls}`}>{meta.label}</span>
                       </td>
-                      <td className="px-3 py-3 text-xs">
+                      <td className="px-3 py-3">
                         <p className="font-medium text-ink">{log.subject}</p>
                         {log.error && (
                           <p className="mt-0.5 text-[11px] text-red-600">{log.error}</p>
                         )}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 whitespace-nowrap">
                         <span className={`chip ${log.status === "sent" ? "chip-green" : "chip-red"}`}>
                           {log.status} ({log.provider})
                         </span>

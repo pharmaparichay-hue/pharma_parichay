@@ -62,15 +62,19 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
           </div>
         ) : (
           <div className="mt-8 space-y-6">
-            <p className="text-sm font-semibold text-muted-foreground">{hits.length} {t("results in", lang)} {groups.size} {t("medicines", lang)}</p>
-            {[...groups.entries()].map(([medicine, rows]) => (
+            <p className="text-sm font-semibold text-muted-foreground">
+              {hits.length} {t("results in", lang)} {groups.size} {groups.size === 1 ? (lang === "hi" ? "दवाई" : "medicine") : t("medicines", lang)}
+            </p>
+            {[...groups.entries()].map(([medicine, rows]) => {
+              const sorted = [...rows].sort((a, b) => (a.price ?? Number.POSITIVE_INFINITY) - (b.price ?? Number.POSITIVE_INFINITY));
+              return (
               <section key={medicine} className="card-pp overflow-hidden">
                 <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border bg-brand-soft/60 px-5 py-3">
                   <h2 className="font-bold">{medicine}</h2>
-                  {rows[0].generic_name && <p className="text-xs text-muted-foreground">{t("Generic:", lang)} {rows[0].generic_name}</p>}
+                  {sorted[0].generic_name && <p className="text-xs text-muted-foreground">{t("Generic:", lang)} {sorted[0].generic_name}</p>}
                 </header>
                 <ul className="divide-y divide-border">
-                  {rows.map((r, i) => (
+                  {sorted.map((r, i) => (
                     <li key={`${r.slug}-${i}`} className="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3.5">
                       <div className="min-w-48 flex-1">
                         <Link href={`/s/${r.slug}`} className="font-semibold hover:text-brand">{r.store_name}</Link>
@@ -80,13 +84,14 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
                         <p className="text-lg font-extrabold text-brand-deep">{rupees(r.price)}</p>
                         <p className="text-xs text-muted-foreground">MRP <span className="line-through">{rupees(r.mrp)}</span></p>
                       </div>
-                      {i === 0 && rows.length > 1 && <span className="chip chip-saffron">{t("Lowest price", lang)}</span>}
+                      {i === 0 && sorted.length > 1 && <span className="chip chip-saffron">{t("Lowest price", lang)}</span>}
                       <a href={`tel:${r.phone}`} className="btn btn-outline px-3 py-1.5 text-xs"><Phone /> {t("Call", lang)}</a>
                     </li>
                   ))}
                 </ul>
               </section>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

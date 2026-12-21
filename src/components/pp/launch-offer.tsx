@@ -23,7 +23,8 @@ export function LaunchOfferBanner({
   const hi = lang === "hi";
   const claimed = Math.max(0, Math.min(BRAND.offerLimit, liveStores));
   const left = Math.max(0, BRAND.offerLimit - claimed);
-  const pct = Math.max(6, Math.round((claimed / BRAND.offerLimit) * 100));
+  const pct = Math.round((claimed / BRAND.offerLimit) * 100);
+  const barWidth = claimed > 0 ? Math.max(4, pct) : 0;
   const subdomainWithGst = Math.round(BRAND.priceHalfYearly * (1 + BRAND.gstRate));
   const customWithGst = Math.round(BRAND.priceYearly * (1 + BRAND.gstRate));
 
@@ -154,7 +155,7 @@ export function LaunchOfferBanner({
             >
               <div
                 className="h-full rounded-full bg-linear-to-r from-[#1d75db] via-[#2563eb] to-[#16a34a] transition-all duration-500"
-                style={{ width: `${pct}%` }}
+                style={{ width: `${barWidth}%` }}
               />
             </div>
 

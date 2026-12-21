@@ -117,7 +117,10 @@ export default async function AdminStoresPage({ searchParams }: { searchParams: 
                       )}
                     </div>
                   </div>
-                  <p className="text-sm text-muted-foreground">{s.type} · {s.district}, {s.state}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {s.type}
+                    {[s.district, s.state].filter(Boolean).length > 0 && ` · ${[s.district, s.state].filter(Boolean).join(", ")}`}
+                  </p>
                   <p className="text-xs text-muted-foreground">Owner: {s.owner_name ? `${s.owner_name}, ` : ""}{s.owner_email ?? "—"} · {s.owner_mobile ?? s.phone} · joined {formatDate(s.created_at)}</p>
                   {s.firm_name && <p className="text-xs text-muted-foreground">Firm: {s.firm_name}{s.gstin ? ` · GSTIN ${s.gstin}` : ""}</p>}
                   <div className="mt-2 flex flex-wrap gap-1.5">

@@ -58,11 +58,11 @@ export async function superStats(): Promise<SuperStats> {
     complaintsCol.countDocuments({ status: "resolved" }),
   ]);
 
-  const [newStores7d, newStores30d, newUsers7d, publishedThisWeek, pendingVerification, expiringLicences] = await Promise.all([
+  const [newStores7d, newStores30d, newUsers7d, recentPubStoreIds, pendingVerification, expiringLicences] = await Promise.all([
     storesCol.countDocuments({ published_at: { $gte: weekAgo } }),
     storesCol.countDocuments({ published_at: { $gte: monthAgo } }),
     usersCol.countDocuments({ created_at: { $gte: weekAgo } }),
-    pubsCol.countDocuments({ published_at: { $gte: weekAgo } }),
+    pubsCol.distinct("store_id", { published_at: { $gte: weekAgo } }),
     storesCol.countDocuments({ status: "live", licence_verified: 0 }),
     storesCol.countDocuments({
       status: "live",
@@ -70,7 +70,10 @@ export async function superStats(): Promise<SuperStats> {
     }),
   ]);
 
-  const compliancePct = liveStores ? Math.round((publishedThisWeek / liveStores) * 100) : 0;
+  const publishedThisWeek = recentPubStoreIds.length
+    ? await storesCol.countDocuments({ _id: { $in: recentPubStoreIds }, status: "live" })
+    : 0;
+  const compliancePct = liveStores ? Math.min(100, Math.round((publishedThisWeek / liveStores) * 100)) : 0;
 
   // 14-day new-store growth (stores that went live per day).
   const growth: Array<{ label: string; value: number }> = [];

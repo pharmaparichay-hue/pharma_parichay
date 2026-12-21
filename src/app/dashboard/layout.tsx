@@ -17,7 +17,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <Logo />
           <div className="flex items-center gap-2 sm:gap-3">
             <WhatsAppSupportLink lang={lang} compact />
-            <span className="hidden text-sm text-muted-foreground sm:block">{user.email}</span>
+            <span className="hidden text-sm text-muted-foreground md:block">{user.email}</span>
             <LogoutButton email={user.email} lang={lang} />
           </div>
         </div>
