@@ -15,7 +15,7 @@ import { deleteUpload, saveUpload } from "@/lib/uploads";
 import { sendStoreLiveEmail } from "@/lib/notifications";
 import { getAgentByCode, linkStoreToAgentCode } from "@/lib/referrals";
 import {
-  cleanSlug, DAYS, LICENCE_FORMS, missingForPublish, RESERVED_SLUGS, SETUP_STEPS, stepsDone, THEME_COLORS, type StepKey,
+  cleanSlug, DAYS, LICENCE_FORMS, missingForPublish, RESERVED_SLUGS, SETUP_STEPS, stepsDone, STORE_TEMPLATES, THEME_COLORS, type StepKey,
 } from "@/lib/setup";
 import { slugify } from "@/lib/seed";
 
@@ -163,6 +163,7 @@ export async function saveBusinessAction(_: StepState, form: FormData): Promise<
       hours_json: null,
       logo_file: null,
       theme_color: null,
+      template: "classic",
       show_selling_price: 1,
       pharmacist_photo: null,
       pharmacist_cert: null,
@@ -412,6 +413,8 @@ export async function saveBrandingAction(_: StepState, form: FormData): Promise<
   const store = await requireOwnerStore();
   const color = field(form, "theme_color", 7);
   if (!THEME_COLORS.some((c) => c.value === color)) return { error: "Choose a colour." };
+  const rawTemplate = field(form, "template", 24);
+  const template = STORE_TEMPLATES.some((tpl) => tpl.value === rawTemplate) ? rawTemplate : (store.template ?? "classic");
 
   // New files are saved first; if anything fails, the ones saved in this request are removed again.
   const created: string[] = [];
@@ -464,6 +467,7 @@ export async function saveBrandingAction(_: StepState, form: FormData): Promise<
   await col(db, "stores").updateOne({ _id: store.id }, {
     $set: {
       theme_color: color,
+      template,
       logo_file: logoRes.next,
       store_photo: heroCardRes.next,
       hero_bg: heroBgRes.next,

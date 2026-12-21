@@ -42,7 +42,7 @@ export default async function ForStoreOwnersPage() {
 
   const faq: Array<[string, string]> = hi
     ? [
-        ["मुझे तकनीकी जानकारी नहीं है। क्या मैं फिर भी बना सकता हूँ?", "हाँ। हर स्टेप एक आसान फ़ॉर्म है। अगर आप फ़ोन पर फ़ॉर्म भर सकते हैं, तो अपनी वेबसाइट भी बना सकते हैं। हमारी टीम कॉल पर भी मदद करती है।"],
+        ["मुझे तकनीकी जानकारी नहीं है। क्या मैं फिर भी बना सकता हूँ?", "हाँ। हर स्टेप एक आसान फ़ॉर्म है। अगर आप फ़ोन पर फ़ॉर्म भर सकते हैं, तो अपनी वेबसाइट भी बना सकते हैं। हमारी टीम WhatsApp पर भी मदद करती है।"],
         ["कौन-सा बिलिंग सॉफ्टवेयर काम करता है?", "कोई भी सॉफ्टवेयर जो Excel या CSV एक्सपोर्ट कर सके: Marg, GoFrugal, RetailGraph, Tally आदि। बस दवाई के नाम का कॉलम चाहिए; बैच, एक्सपायरी, MRP, कीमत और मात्रा अपने आप उठ जाते हैं।"],
         ["क्या मुझे अलग से डोमेन, सर्वर या SSL खरीदना होगा?", "नहीं। आपकी वेबसाइट हमारे पते पर बिना किसी अतिरिक्त खर्च के मिलती है। अगर आपके पास पहले से डोमेन है, तो बाद में उसे भी जोड़ सकते हैं।"],
         ["स्टॉक कितनी बार अपडेट करना चाहिए?", "कम से कम सप्ताह में एक बार। सप्ताह पूरा होने से पहले आपका डैशबोर्ड आपको रिमाइंडर दिखा देता है।"],
@@ -50,7 +50,7 @@ export default async function ForStoreOwnersPage() {
         [`क्या ${BRAND.name} कोई सरकारी पोर्टल है?`, `नहीं। ${BRAND.name} एक निजी सॉफ्टवेयर है जो दुकानों को औषधि विभाग द्वारा माँगी गई जानकारी प्रकाशित करने में मदद करता है। अपने राज्य के नवीनतम आधिकारिक आदेश हमेशा जाँचें।`],
       ]
     : [
-        ["I am not technical. Can I still do it?", "Yes. Every step is a simple form. If you can fill a form on your phone, you can make your website. Our team can also help on call."],
+        ["I am not technical. Can I still do it?", "Yes. Every step is a simple form. If you can fill a form on your phone, you can make your website. Our team can also help on WhatsApp."],
         ["Which billing software works?", "Any software that can export stock to Excel or CSV: Marg, GoFrugal, RetailGraph, Tally and others. You just need a column with the medicine name; batch, expiry, MRP, price and quantity are picked up when present."],
         ["Do I need to buy a domain, server or SSL?", "No. Your website comes on our address at no extra cost. If you already own a domain, we can connect it for you later."],
         ["How often should I update the stock?", "At least once a week. Your dashboard shows a reminder when the week is about to run out."],
@@ -63,8 +63,8 @@ export default async function ForStoreOwnersPage() {
     : ["Website design and development", "Server, domain and SSL", "Updating stock every week", "Keeping up with the rules", "Someone to fix it when it breaks"];
 
   const withItems = hi
-    ? ["वेबसाइट डिज़ाइन और डेवलपमेंट", "सर्वर, डोमेन और SSL", "एक अपलोड में साप्ताहिक स्टॉक", "नियमानुसार सभी ज़रूरी फ़ील्ड", "ज़रूरत पड़ने पर कॉल सपोर्ट"]
-    : ["Website design and development", "Server, domain and SSL", "One-upload weekly stock", "Disclosure fields kept up to date", "Support when you need it"];
+    ? ["वेबसाइट डिज़ाइन और डेवलपमेंट", "सर्वर, डोमेन और SSL", "एक अपलोड में साप्ताहिक स्टॉक", "नियमानुसार सभी ज़रूरी फ़ील्ड", "1 साल तकनीकी सहायता (केवल WhatsApp)"]
+    : ["Website design and development", "Server, domain and SSL", "One-upload weekly stock", "Disclosure fields kept up to date", "1 year technical support (WhatsApp only)"];
 
   const faqSchema = {
     "@context": "https://schema.org",

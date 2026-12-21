@@ -78,8 +78,8 @@ export default async function UpHubPage() {
             </h2>
             <p className="mt-1.5 text-sm text-muted-foreground">
               {hi
-                ? "अलग से डोमेन, सर्वर या डेवलपर का कोई खर्च नहीं। 1 साल की कॉल सपोर्ट और ट्रेनिंग शामिल।"
-                : "No separate server, SSL, or developer cost. Includes 1 year tech call support & onboarding training."}
+                ? "अलग से डोमेन, सर्वर या डेवलपर का कोई खर्च नहीं। 1 साल तकनीकी सहायता (केवल WhatsApp) और ट्रेनिंग शामिल।"
+                : "No separate server, SSL, or developer cost. Includes 1 year technical support (WhatsApp only) & onboarding training."}
             </p>
           </div>
           <div className="card-pp p-6">

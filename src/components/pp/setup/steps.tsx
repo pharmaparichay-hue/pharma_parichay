@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState, useTransition } from "react";
 import {
-  Check, Copy, FileText, Globe, ImagePlus, LoaderCircle, LocateFixed, MapPin, Plus, Rocket, Upload, X,
+  Check, Copy, ExternalLink, FileText, Globe, ImagePlus, LayoutTemplate, LoaderCircle, LocateFixed, MapPin, Plus, Rocket, Upload, X,
 } from "lucide-react";
 import {
   addLicenceAction, checkSlugAction, publishAction, saveBrandingAction, saveBusinessAction, saveLocationAction,
@@ -17,6 +17,7 @@ import { CustomDomainCard } from "./custom-domain-card";
 import { compressImage, setInputFiles } from "./compress-image";
 import type { Lang } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
+import { STORE_TEMPLATES, type StoreTemplateId } from "@/lib/setup";
 
 export type SetupStore = {
   status: "draft" | "live" | null;
@@ -25,7 +26,7 @@ export type SetupStore = {
   pharmacist_valid_until: string; pharmacist_photo: string | null; pharmacist_cert: string | null;
   address: string; state: string; district: string; pincode: string; phone: string; whatsapp: string; emergency_phone: string;
   latitude: number | null; longitude: number | null; open_24h: boolean; hours: Array<{ closed: boolean; open: string; close: string }>;
-  logo: string | null; theme_color: string; show_selling_price: boolean; slug: string;
+  logo: string | null; theme_color: string; template: StoreTemplateId; show_selling_price: boolean; slug: string;
   custom_domain: string | null; domain_verified: boolean; domain_txt: string | null;
   store_photo: string | null; hero_bg: string | null; hero_card: string | null; gallery: Array<{ file: string; url: string }>;
 };
@@ -420,6 +421,7 @@ function HeroSlotPicker({
 export function BrandingStep({ s, colors, maxGallery: _maxGallery, lang }: { s: SetupStore; colors: ReadonlyArray<{ value: string; label: string }>; maxGallery: number; lang: Lang }) {
   void _maxGallery;
   const [color, setColor] = useState(s.theme_color);
+  const [template, setTemplate] = useState<StoreTemplateId>(s.template);
   const [logoUrl, setLogoUrl] = useState<string | null>(s.logo);
   const [removeLogo, setRemoveLogo] = useState(false);
   const [heroBgUrl, setHeroBgUrl] = useState<string | null>(s.hero_bg);
@@ -430,10 +432,137 @@ export function BrandingStep({ s, colors, maxGallery: _maxGallery, lang }: { s: 
   const shownLogo = removeLogo ? null : logoUrl;
   const shownHeroBg = removeHeroBg ? null : heroBgUrl;
   const shownHeroCard = removeHeroCard ? null : heroCardUrl;
+  const hi = lang === "hi";
+  const activeTemplate = STORE_TEMPLATES.find((tpl) => tpl.value === template) ?? STORE_TEMPLATES[0];
 
   return (
     <StepForm action={saveBrandingAction} live={s.status === "live"} backHref="/dashboard/setup/location" lang={lang}>
       <Heading n={5} title="Photos, logo & theme" text="Make your website look like your shop. A real photo of your store builds trust at first glance." lang={lang} />
+
+      {/* Storefront Website Template Selector (3 Templates) */}
+      <div className="space-y-3 rounded-2xl border border-border bg-mint/45 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="flex items-center gap-2 text-sm font-extrabold text-ink">
+              <LayoutTemplate className="size-4 text-brand" />
+              {hi ? "वेबसाइट डिज़ाइन टेम्पलेट चुनें" : "Choose your website template"} *
+            </p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {hi
+                ? "इन 3 प्रीमियम डिज़ाइनों में से अपनी पसंद का टेम्पलेट चुनें — आप इसे कभी भी बदल सकते हैं।"
+                : "Pick any of these 3 storefront designs for your store website — switch anytime."}
+            </p>
+          </div>
+          <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-brand ring-1 ring-border">
+            {activeTemplate.badge}: {hi ? activeTemplate.hiName : activeTemplate.name}
+          </span>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-3">
+          {STORE_TEMPLATES.map((tpl) => {
+            const selected = template === tpl.value;
+            return (
+              <label
+                key={tpl.value}
+                className={cn(
+                  "group relative flex cursor-pointer flex-col justify-between rounded-2xl border bg-white p-3.5 transition",
+                  selected
+                    ? "border-brand ring-2 ring-brand/20 shadow-sm"
+                    : "border-border hover:border-brand/50",
+                )}
+              >
+                <input
+                  type="radio"
+                  name="template"
+                  value={tpl.value}
+                  checked={selected}
+                  onChange={() => setTemplate(tpl.value)}
+                  className="sr-only"
+                />
+                <div>
+                  {/* Miniature Template Visual Preview Header */}
+                  <div
+                    className="mb-3 overflow-hidden rounded-xl border p-2"
+                    style={{
+                      borderColor: tpl.value === "modern" ? "#DCECED" : "#cfe2fa",
+                      backgroundColor: tpl.value === "modern" ? "#F6FAFA" : tpl.value === "clinical" ? "#eef6ff" : "#0d3c91",
+                    }}
+                  >
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span
+                        className="h-2 w-12 rounded-full"
+                        style={{ backgroundColor: tpl.value === "modern" ? "#123B46" : tpl.value === "clinical" ? "#091c47" : "#ffffff" }}
+                      />
+                      <span
+                        className="h-2 w-5 rounded-full"
+                        style={{ backgroundColor: tpl.swatches[1] }}
+                      />
+                    </div>
+                    <div className="mt-2 grid grid-cols-3 gap-1">
+                      <span
+                        className="col-span-2 h-4 rounded-md"
+                        style={{
+                          backgroundColor: tpl.value === "modern" || tpl.value === "clinical" ? "#FFFFFF" : "rgba(255,255,255,0.16)",
+                        }}
+                      />
+                      <span
+                        className="h-4 rounded-md"
+                        style={{ backgroundColor: tpl.value === "clinical" ? "#1772d4" : tpl.swatches[0] }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <span className="text-[10px] font-extrabold tracking-wider text-brand uppercase">
+                        {tpl.badge}
+                      </span>
+                      <p className="text-sm font-extrabold text-ink">
+                        {hi ? tpl.hiName : tpl.name}
+                      </p>
+                    </div>
+                    <span
+                      className={cn(
+                        "flex size-5 shrink-0 items-center justify-center rounded-full border transition",
+                        selected
+                          ? "border-brand bg-brand text-white"
+                          : "border-border bg-white text-transparent",
+                      )}
+                    >
+                      <Check className="size-3 stroke-[3]" />
+                    </span>
+                  </div>
+
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+                    {hi ? tpl.hiDesc : tpl.desc}
+                  </p>
+                </div>
+
+                <div className="mt-3 flex items-center justify-between border-t border-border/60 pt-2.5">
+                  <span className="flex items-center gap-1">
+                    {tpl.swatches.map((sw) => (
+                      <span
+                        key={sw}
+                        className="size-3 rounded-full ring-1 ring-black/10"
+                        style={{ backgroundColor: sw }}
+                      />
+                    ))}
+                  </span>
+                  <Link
+                    href={`/s/${tpl.previewSlug}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-brand hover:underline"
+                  >
+                    {hi ? "डेमो देखें" : "Live demo"} <ExternalLink className="size-3" />
+                  </Link>
+                </div>
+              </label>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Live preview, the same component as the real website */}
       <div className="overflow-hidden rounded-2xl ring-1 ring-border">

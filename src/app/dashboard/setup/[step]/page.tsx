@@ -9,7 +9,7 @@ import { subdomainUrl } from "@/lib/domains";
 import { getLicences, getStoreByOwner, hasActiveTrial, hasPaidPlan, STATES, STORE_TYPES } from "@/lib/stores";
 import { getStoreReferral } from "@/lib/referrals";
 import { calculatePlanQuote, isRazorpayConfigured, isReferralDiscountEligible } from "@/lib/payments";
-import { LICENCE_FORMS, MAX_GALLERY, missingForPublish, SETUP_STEPS, storeHours, THEME_COLORS, type StepKey } from "@/lib/setup";
+import { LICENCE_FORMS, MAX_GALLERY, missingForPublish, SETUP_STEPS, STORE_TEMPLATES, storeHours, THEME_COLORS, type StepKey, type StoreTemplateId } from "@/lib/setup";
 import { fileUrl, galleryFiles } from "@/lib/uploads";
 import { continueFromLicenceAction, deleteLicenceAction } from "@/app/setup-actions";
 import {
@@ -48,6 +48,14 @@ export default async function SetupStepPage({ params, searchParams }: { params: 
     cookies(),
   ]);
   const cookieRef = jar.get("pp_ref")?.value ?? "";
+  const resolvedTemplate: StoreTemplateId =
+    STORE_TEMPLATES.some((tpl) => tpl.value === store?.template)
+      ? (store?.template as StoreTemplateId)
+      : store?.slug === "arogya-wellness-chemist"
+        ? "modern"
+        : store?.slug === "medlife-hospital-pharmacy"
+          ? "clinical"
+          : "classic";
 
   const s: SetupStore = {
     status: store?.status ?? null,
@@ -78,6 +86,7 @@ export default async function SetupStepPage({ params, searchParams }: { params: 
     hours: store ? storeHours(store) : [],
     logo: fileUrl(store?.logo_file),
     theme_color: store?.theme_color ?? THEME_COLORS[0].value,
+    template: resolvedTemplate,
     show_selling_price: store ? store.show_selling_price === 1 : true,
     slug: store?.slug ?? "",
     custom_domain: store?.custom_domain ?? null,
@@ -166,6 +175,10 @@ export default async function SetupStepPage({ params, searchParams }: { params: 
           [t("Pharmacist", lang), store.pharmacist_name ? `${store.pharmacist_name}, ${store.pharmacist_qualification}, ${store.pharmacist_reg_no}` : "—", "pharmacist"],
           [t("Address", lang), store.address ? `${store.address}, ${store.district}, ${store.state} ${store.pincode}` : "—", "location"],
           [t("Contact", lang), store.phone || "—", "location"],
+          [t("Template", lang), (() => {
+            const tpl = STORE_TEMPLATES.find((x) => x.value === resolvedTemplate) ?? STORE_TEMPLATES[0];
+            return `${tpl.badge} · ${lang === "hi" ? tpl.hiName : tpl.name}`;
+          })(), "branding"],
           [t("Website", lang), displayUrl(store.slug, store.custom_domain, store.domain_verified), "website"],
         ];
         return (

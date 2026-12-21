@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { LogOut, X } from "lucide-react";
 import { logoutAction } from "@/app/actions";
 import { t, type Lang } from "@/lib/i18n";
 
 /** Log out button with a centred confirmation modal instead of a browser alert. */
 export function LogoutButton({ email, lang = "en" }: { email?: string; lang?: Lang }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
 
@@ -25,7 +27,10 @@ export function LogoutButton({ email, lang = "en" }: { email?: string; lang?: La
     try {
       await logoutAction();
     } finally {
-      window.location.assign("/");
+      setOpen(false);
+      setPending(false);
+      router.push("/");
+      router.refresh();
     }
   }
 

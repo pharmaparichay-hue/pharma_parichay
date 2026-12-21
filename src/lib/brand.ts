@@ -17,6 +17,8 @@ export const BRAND = {
   agentCommissionHalfYearly: 99,
   gstRate: 0.18,
   trialDays: 7,
+  offerActive: true,
+  offerLimit: 100,
 } as const;
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");

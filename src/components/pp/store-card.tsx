@@ -31,7 +31,7 @@ export function StoreCard({
 
   return (
     <article
-      className={`group relative flex h-full flex-col rounded-2xl bg-white transition duration-200 hover:-translate-y-0.5 ${
+      className={`group relative flex h-full w-full min-w-0 flex-col rounded-2xl bg-white transition duration-200 hover:-translate-y-0.5 ${
         featured
           ? "border-2 border-[#1772d4] shadow-[0_22px_54px_-18px_rgba(13,60,145,0.28)] ring-4 ring-[#1772d4]/10"
           : "border border-[#dce8f7] shadow-[0_14px_36px_-22px_rgba(13,59,122,0.16)] hover:border-[#b9d4f5] hover:shadow-[0_22px_48px_-22px_rgba(13,59,122,0.22)]"
@@ -70,9 +70,9 @@ export function StoreCard({
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col px-4 pt-3.5 pb-4">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
+      <div className="flex min-w-0 flex-1 flex-col px-4 pt-3.5 pb-4">
+        <div className="flex min-w-0 items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
             <p className="truncate text-[10.5px] font-extrabold tracking-wider text-[#1772d4] uppercase">
               {store.type}
             </p>
@@ -85,9 +85,9 @@ export function StoreCard({
           {store.is_sample === 1 && <span className="chip chip-grey shrink-0">{t("Sample", lang)}</span>}
         </div>
 
-        <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-[#4b607e]">
+        <p className="mt-1.5 flex min-w-0 items-center gap-1.5 text-xs font-medium text-[#4b607e]">
           <MapPin className="size-3.5 shrink-0 text-[#1772d4]" />
-          <span className="truncate">{store.address}, {store.district}, {store.state} {store.pincode}</span>
+          <span className="min-w-0 flex-1 truncate">{store.address}, {store.district}, {store.state} {store.pincode}</span>
         </p>
 
         <div className="mt-3 flex flex-wrap items-center gap-1.5">

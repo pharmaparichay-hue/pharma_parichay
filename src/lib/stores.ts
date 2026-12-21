@@ -45,6 +45,7 @@ export type Store = {
   hours_json: string | null;
   logo_file: string | null;
   theme_color: string | null;
+  template: string | null;
   show_selling_price: number;
   pharmacist_photo: string | null;
   pharmacist_cert: string | null;
@@ -185,6 +186,7 @@ function toStore(doc: any): Store {
     hours_json: doc.hours_json ?? null,
     logo_file: doc.logo_file ?? null,
     theme_color: doc.theme_color ?? null,
+    template: doc.template ?? null,
     show_selling_price: doc.show_selling_price ?? 1,
     pharmacist_photo: doc.pharmacist_photo ?? null,
     pharmacist_cert: doc.pharmacist_cert ?? null,

@@ -33,6 +33,41 @@ export const THEME_COLORS = [
   { value: "#be123c", label: "Ruby" },
 ] as const;
 
+export const STORE_TEMPLATES = [
+  {
+    value: "classic",
+    name: "Classic Royal Blue",
+    hiName: "क्लासिक रॉयल ब्लू",
+    badge: "Template 01",
+    desc: "Deep medical blue hero with glass showcase & two-column compliance layout.",
+    hiDesc: "नीले ग्लास शोकेस और 2-कॉलम लेआउट के साथ प्रीमियम मेडिकल डिज़ाइन।",
+    previewSlug: "sanjeevani-care-pharmacy",
+    swatches: ["#0d3c91", "#1772d4", "#16a34a"],
+  },
+  {
+    value: "modern",
+    name: "Modern Healthcare Teal",
+    hiName: "मॉडर्न हेल्थकेयर टील",
+    badge: "Template 02",
+    desc: "Minimal international e-commerce layout with card/table medicine catalogue.",
+    hiDesc: "हल्का इंटरनेशनल ई-कॉमर्स लुक और कार्ड/टेबल दवाई कैटलॉग (#087E83)।",
+    previewSlug: "arogya-wellness-chemist",
+    swatches: ["#087E83", "#123B46", "#E6F4F4"],
+  },
+  {
+    value: "clinical",
+    name: "Clinical Portal Light",
+    hiName: "क्लिनिकल हॉस्पिटल पोर्टल",
+    badge: "Template 03",
+    desc: "Sky-blue clinical header, 4-metric bento bar & full-width PTR stock view.",
+    hiDesc: "वेबसाइट थीम ब्लू/ग्रीन हेडर और फुल-विड्थ स्टॉक टेबल।",
+    previewSlug: "medlife-hospital-pharmacy",
+    swatches: ["#eef6ff", "#1772d4", "#16a34a"],
+  },
+] as const;
+
+export type StoreTemplateId = (typeof STORE_TEMPLATES)[number]["value"];
+
 /** Extra photos (inside the store) shown below the hero photo. */
 export const MAX_GALLERY = 4;
 

@@ -29,7 +29,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#15803d] hover:underline">
             WhatsApp {SUPPORT_WHATSAPP_NUMBER}
           </a>{" "}
-          · <Link href="/about" className="font-semibold text-brand">Contact support</Link> ·{" "}
+          · <Link href="/contact" className="font-semibold text-brand hover:underline">Contact support</Link> ·{" "}
           <Link href="/terms" className="font-semibold text-brand hover:underline">Terms &amp; Conditions</Link> ·{" "}
           <Link href="/privacy" className="font-semibold text-brand hover:underline">Privacy Policy</Link>
         </p>
