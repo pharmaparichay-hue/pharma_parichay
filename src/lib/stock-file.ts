@@ -18,15 +18,19 @@ export { STOCK_FIELDS, type ColumnMap, type Field } from "./stock-fields";
 
 // Header names used by common billing software exports, matched loosely.
 const ALIASES: Record<Field, string[]> = {
-  medicine: ["medicine", "item", "itemname", "product", "productname", "name", "drug", "drugname", "brand", "brandname", "description"],
+  medicine: [
+    "medicine", "item", "itemname", "itemdescription", "itemdesc", "product", "productname",
+    "productdescription", "particulars", "descriptionofgoods", "name", "drug", "drugname",
+    "brand", "brandname", "description",
+  ],
   generic_name: ["generic", "genericname", "salt", "composition", "molecule"],
-  manufacturer: ["manufacturer", "company", "mfr", "mfg", "make", "companyname"],
-  batch: ["batch", "batchno", "batchnumber", "lot"],
+  manufacturer: ["manufacturer", "company", "coname", "comp", "compname", "mfr", "mfg", "make", "companyname"],
+  batch: ["batch", "batchno", "bno", "batchnumber", "lot"],
   expiry: ["expiry", "exp", "expirydate", "expdate", "expiry date"],
   mrp: ["mrp", "maxretailprice"],
-  ptr: ["ptr", "purchaserate", "costprice", "netrate", "wholesalerate", "pricetoretailer"],
-  price: ["price", "rate", "sellingprice", "saleprice", "salerate", "sp", "ptc", "pricetoconsumer"],
-  quantity: ["qty", "quantity", "stock", "closingstock", "balance", "closing", "currentstock"],
+  ptr: ["ptr", "prate", "purrate", "purchaserate", "costprice", "netrate", "wholesalerate", "pricetoretailer"],
+  price: ["price", "srate", "salerate", "rate", "sellingprice", "saleprice", "sp", "ptc", "pricetoconsumer"],
+  quantity: ["qty", "quantity", "clqty", "clstock", "closingqty", "closingstock", "balqty", "stock", "balance", "closing", "currentstock"],
 };
 
 function normalise(header: string): string {
@@ -153,9 +157,19 @@ export async function parseStockFile(file: File, chosen?: ColumnMap): Promise<Pa
     if (headerIdx !== -1) map = resolveMap(top[headerIdx], chosen);
   }
   if (!map) {
-    // Otherwise it is the first row in the top 10 that names a medicine column.
-    headerIdx = top.findIndex((h) => matchColumns(h).medicine !== undefined);
-    if (headerIdx !== -1) map = matchColumns(top[headerIdx]);
+    // Pick the row in the top 10 that matches the most columns (and includes a medicine column)
+    // so title/store-name rows at the top of Marg/Tally exports are safely skipped.
+    let bestScore = 0;
+    for (let i = 0; i < top.length; i++) {
+      const m = matchColumns(top[i]);
+      if (m.medicine === undefined) continue;
+      const score = Object.keys(m).length;
+      if (score > bestScore) {
+        bestScore = score;
+        headerIdx = i;
+        map = m;
+      }
+    }
   }
   if (!map || headerIdx === -1) {
     const guess = top.find((h) => h.filter(Boolean).length >= 2) ?? [];

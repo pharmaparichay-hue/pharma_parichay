@@ -265,7 +265,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           ) : (
             <ul className="mt-4 divide-y divide-border">
               {pubs.map((p, i) => (
-                <li key={p.id} className="flex items-center justify-between py-3 text-sm">
+                <li key={`${p.id ?? "pub"}-${i}`} className="flex items-center justify-between py-3 text-sm">
                   <span className="font-semibold">{formatDate(p.published_at)}</span>
                   <span className="flex items-center gap-2 text-muted-foreground">
                     {p.item_count} {t("items", lang)} {i === 0 && <span className="chip chip-green">{t("Live", lang)}</span>}

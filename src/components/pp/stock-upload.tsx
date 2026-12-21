@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
-import { Columns3, Download, UploadCloud } from "lucide-react";
+import { ChevronDown, Columns3, Download, FileSpreadsheet, UploadCloud } from "lucide-react";
 import { uploadStockAction, type FormState } from "@/app/actions";
 import { STOCK_FIELDS, type ColumnMap } from "@/lib/stock-fields";
 import { t, type Lang } from "@/lib/i18n";
@@ -57,6 +57,7 @@ export function StockUpload({ savedMap, lang = "en" }: { savedMap?: ColumnMap; l
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-4">
           <a href="/sample-stock.csv" download className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"><Download className="size-4" /> {t("Sample file", lang)}</a>
+          <a href="/marg-sample-stock.csv" download className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"><FileSpreadsheet className="size-4" /> {lang === "hi" ? "Marg ERP सैंपल" : "Marg ERP sample"}</a>
           {headers.length > 0 && !state.error && (
             <button type="button" onClick={() => setShowMap((v) => !v)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
               <Columns3 className="size-4" /> {showMap ? t("Hide columns", lang) : t("Columns wrong? Fix them", lang)}
@@ -65,6 +66,33 @@ export function StockUpload({ savedMap, lang = "en" }: { savedMap?: ColumnMap; l
         </div>
         <button disabled={pending} className="btn btn-primary">{pending ? t("Publishing…", lang) : t("Upload & publish", lang)}</button>
       </div>
+
+      <details className="rounded-2xl border border-border bg-mint/40 px-4 py-3 text-xs text-ink/85">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-bold text-ink">
+          <span className="inline-flex items-center gap-2">
+            <FileSpreadsheet className="size-4 text-brand" />
+            {lang === "hi"
+              ? "Marg ERP / GoFrugal / RetailGraph से स्टॉक कैसे अपलोड करें? (3 आसान चरण)"
+              : "Using Marg ERP / GoFrugal / RetailGraph? (3-Step Export Guide)"}
+          </span>
+          <ChevronDown className="size-4 text-muted-foreground" />
+        </summary>
+        <ol className="mt-3 list-decimal space-y-1.5 pl-5 leading-relaxed text-muted-foreground">
+          {lang === "hi" ? (
+            <>
+              <li>अपने <strong>Marg ERP</strong> में <strong>Reports → Inventory / Stock Statement → Closing Stock</strong> खोलें।</li>
+              <li>ऊपर <strong>Export → Excel (.xlsx) या CSV</strong> पर क्लिक करके फ़ाइल सेव करें (ऊपर स्टोर नाम की लाइनें हों तो भी चलेगा)।</li>
+              <li>यहाँ वही फ़ाइल चुनें और <strong>Upload &amp; publish</strong> दबाएँ — Marg के कॉलम (Item Description, Co.Name, Batch No., Exp. Date, M.R.P., S.Rate, Cl. Qty) अपने आप मैच हो जाएँगे!</li>
+            </>
+          ) : (
+            <>
+              <li>In <strong>Marg ERP</strong>, open <strong>Reports → Inventory / Stock Statement → Closing Stock</strong>.</li>
+              <li>Click <strong>Export → Excel (.xlsx) or CSV</strong> and save the file (title rows at the top are automatically skipped).</li>
+              <li>Select that file above and click <strong>Upload &amp; publish</strong> — Marg columns (Item Description, Co.Name, Batch No., Exp. Date, M.R.P., S.Rate, Cl. Qty) auto-match in one click!</li>
+            </>
+          )}
+        </ol>
+      </details>
     </form>
   );
 }
