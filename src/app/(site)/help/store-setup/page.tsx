@@ -570,7 +570,7 @@ export default async function StoreSetupGuide() {
                   <StepBadge num={2} />
                   <div>
                     <h3 className="font-bold text-ink">
-                      ₹{BRAND.priceHalfYearly} – ₹{BRAND.priceYearly}/{t("year", lang)} + 18% GST
+                      ₹{BRAND.priceHalfYearly.toLocaleString("en-IN")} – ₹{BRAND.priceYearly.toLocaleString("en-IN")}/{t("year", lang)} + 18% GST
                     </h3>
                     <p className="mt-1 text-sm text-muted-foreground">
                       {t("1-year Subdomain plan (₹499 + GST) or 1-year Custom Domain plan (₹999 + GST, no 7-day trial).", lang)}{" "}

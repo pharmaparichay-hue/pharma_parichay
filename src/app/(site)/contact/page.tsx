@@ -12,10 +12,10 @@ import {
 
 export const metadata: Metadata = {
   title: "Contact Us",
-  description: `Contact ${BRAND.name} support via phone (+91 83686 29022), WhatsApp, or email (pharmaparichay@gmail.com). Support hours: 10:00 AM to 6:00 PM IST.`,
+  description: `Contact ${BRAND.name} support via phone (+91 83686 29022), WhatsApp, or email (${BRAND.supportEmail}). Support hours: 10:00 AM to 6:00 PM IST.`,
 };
 
-const CONTACT_EMAIL = "pharmaparichay@gmail.com";
+const CONTACT_EMAIL = BRAND.supportEmail;
 const CONTACT_PHONE_DISPLAY = "83686 29022";
 const CONTACT_PHONE_TEL = `+91${SUPPORT_WHATSAPP_NUMBER}`;
 

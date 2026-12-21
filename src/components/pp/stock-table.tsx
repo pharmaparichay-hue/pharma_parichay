@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, ClipboardList, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type StockRow = {
@@ -34,7 +34,15 @@ export function StockTable({
   const [letter, setLetter] = useState<string>("ALL");
   const [inStockOnly, setInStockOnly] = useState(false);
   const [page, setPage] = useState(1);
+  const tableTopRef = useRef<HTMLDivElement>(null);
   const hasPtr = showPtr || rows.some((r) => r.ptr !== null && r.ptr !== undefined);
+
+  const goToPage = (nextPage: number) => {
+    setPage(nextPage);
+    requestAnimationFrame(() => {
+      tableTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
 
   const byLetter = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -80,14 +88,22 @@ export function StockTable({
 
   if (rows.length === 0) {
     return (
-      <p className="rounded-2xl border border-[#e6effa] bg-[#f9fbff] p-8 text-center text-sm font-medium text-[#556987]">
-        This store has not published its stock yet.
-      </p>
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#cfdcf0] bg-[#f8fbff]/80 px-4 py-7 text-center sm:p-8">
+        <span className="flex size-11 items-center justify-center rounded-2xl bg-[#eef4ff] text-[#1772d4] ring-1 ring-[#dce8f7]">
+          <ClipboardList className="size-5" />
+        </span>
+        <p className="mt-3 text-sm font-extrabold text-[#091c47]">
+          No stock list published yet
+        </p>
+        <p className="mt-1 max-w-xs text-xs leading-relaxed font-medium text-[#556987]">
+          This store has not published its weekly medicine list yet. Use Call or WhatsApp above to check availability.
+        </p>
+      </div>
     );
   }
 
   return (
-    <div>
+    <div ref={tableTopRef} className="scroll-mt-4">
       <div className="relative">
         <label className="sr-only" htmlFor="stock-search">Search medicine</label>
         <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#6b7f9e]" />
@@ -98,8 +114,8 @@ export function StockTable({
             setQ(e.target.value);
             setPage(1);
           }}
-          placeholder="Search medicine or generic name"
-          className="w-full rounded-xl border border-[#dce8f7] bg-[#f8fbff] py-2.5 pr-36 pl-10 text-sm text-[#091c47] placeholder:text-[#7c90ad] transition focus:border-[#1772d4] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#1772d4]/15"
+          placeholder="Search medicine or salt…"
+          className="w-full rounded-xl border border-[#dce8f7] bg-[#f8fbff] py-2.5 pr-28 pl-10 text-sm text-[#091c47] placeholder:text-[#7c90ad] transition focus:border-[#1772d4] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#1772d4]/15 sm:pr-36"
         />
         <div className="absolute top-1/2 right-2.5 flex -translate-y-1/2 items-center gap-1.5">
           {q && (
@@ -123,199 +139,213 @@ export function StockTable({
         </div>
       </div>
 
-      {/* A-Z Alphabet Counting Filter Bar */}
+      {/* A-Z Alphabet Counting Filter Bar (all visible upfront, no horizontal swipe) */}
       <div className="mt-3 rounded-2xl border border-[#dce8f7] bg-[#f4f8ff]/80 p-2.5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              setLetter("ALL");
-              setPage(1);
-            }}
-            className={cn(
-              "inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold transition",
-              letter === "ALL"
-                ? "bg-[#1772d4] text-white shadow-xs"
-                : "bg-white text-[#091c47] ring-1 ring-[#e2ecf8] hover:bg-[#e8f1ff]",
-            )}
-          >
-            All <span className="opacity-75">({inStockOnly ? rows.filter((r) => (r.quantity ?? 0) > 0).length : rows.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setInStockOnly((v) => !v);
-              setPage(1);
-            }}
-            className={cn(
-              "inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold transition",
-              inStockOnly
-                ? "bg-[#16a34a] text-white shadow-xs"
-                : "bg-white text-[#15803d] ring-1 ring-[#bbf7d0] hover:bg-[#f0fdf4]",
-            )}
-          >
-            In stock only
-          </button>
-          {ALPHABET.map((ch) => {
-            const c = byLetter[ch] ?? 0;
-            const active = letter === ch;
-            return (
-              <button
-                key={ch}
-                type="button"
-                disabled={c === 0}
-                onClick={() => {
-                  setLetter(ch);
-                  setPage(1);
-                }}
-                title={`${ch}: ${c} medicines`}
-                className={cn(
-                  "inline-flex min-w-7 items-center justify-center rounded-lg px-2 py-1 text-xs font-bold transition",
-                  active
-                    ? "bg-[#1772d4] text-white shadow-xs"
-                    : c > 0
-                      ? "bg-white text-[#091c47] ring-1 ring-[#e2ecf8] hover:bg-[#e8f1ff] hover:text-[#1772d4]"
-                      : "cursor-not-allowed bg-transparent text-[#8da0bd]/45",
-                )}
-              >
-                {ch}
-              </button>
-            );
-          })}
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-1.5">
+          <div className="flex items-center gap-1.5 border-b border-[#e3ecf8] pb-2 sm:contents">
+            <button
+              type="button"
+              onClick={() => {
+                setLetter("ALL");
+                setPage(1);
+              }}
+              className={cn(
+                "inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold whitespace-nowrap transition",
+                letter === "ALL"
+                  ? "bg-[#1772d4] text-white shadow-xs"
+                  : "bg-white text-[#091c47] ring-1 ring-[#e2ecf8] hover:bg-[#e8f1ff]",
+              )}
+            >
+              All <span className="opacity-75">({inStockOnly ? rows.filter((r) => (r.quantity ?? 0) > 0).length : rows.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setInStockOnly((v) => !v);
+                setPage(1);
+              }}
+              className={cn(
+                "inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold whitespace-nowrap transition",
+                inStockOnly
+                  ? "bg-[#16a34a] text-white shadow-xs"
+                  : "bg-white text-[#15803d] ring-1 ring-[#bbf7d0] hover:bg-[#f0fdf4]",
+              )}
+            >
+              In stock only
+            </button>
+          </div>
+          <div className="grid grid-cols-9 gap-1 sm:contents">
+            {ALPHABET.map((ch) => {
+              const c = byLetter[ch] ?? 0;
+              const active = letter === ch;
+              return (
+                <button
+                  key={ch}
+                  type="button"
+                  disabled={c === 0}
+                  onClick={() => {
+                    setLetter(ch);
+                    setPage(1);
+                  }}
+                  title={`${ch}: ${c} medicines`}
+                  className={cn(
+                    "inline-flex h-7 items-center justify-center rounded-lg px-1 text-[11px] font-bold transition sm:h-auto sm:min-w-7 sm:px-2 sm:py-1 sm:text-xs",
+                    active
+                      ? "bg-[#1772d4] text-white shadow-xs"
+                      : c > 0
+                        ? "bg-white text-[#091c47] ring-1 ring-[#e2ecf8] hover:bg-[#e8f1ff] hover:text-[#1772d4]"
+                        : "cursor-not-allowed bg-transparent text-[#8da0bd]/45",
+                  )}
+                >
+                  {ch}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      {/* Mobile no-scroll medicine cards (< md) */}
-      <div className="mt-4 divide-y divide-[#edf3fb] rounded-2xl border border-[#dce8f7] bg-white md:hidden">
-        {pageItems.map((r) => {
-          const off = r.mrp && r.price && r.price < r.mrp ? Math.round((1 - r.price / r.mrp) * 100) : 0;
-          return (
-            <div key={r.id} className="p-3.5">
-              <div className="flex items-start justify-between gap-2.5">
-                <div className="min-w-0">
-                  <p className="text-sm font-bold leading-snug text-[#091c47]">{r.medicine}</p>
-                  {(r.generic_name || r.manufacturer) && (
-                    <p className="mt-0.5 text-xs text-[#556987]">
-                      {[r.generic_name, r.manufacturer].filter(Boolean).join(" · ")}
-                    </p>
-                  )}
-                </div>
-                <span
-                  className={cn(
-                    "shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums",
-                    r.quantity === 0
-                      ? "bg-red-50 text-red-700 ring-1 ring-red-200"
-                      : "bg-[#f4f8ff] text-[#091c47] ring-1 ring-[#e2ecf8]",
-                  )}
-                >
-                  {r.quantity === 0 ? "Out of stock" : `In stock: ${r.quantity ?? "—"}`}
-                </span>
-              </div>
-
-              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#f8fbff] px-3 py-2 text-xs">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#4b607e]">
-                  <span>
-                    Batch:{" "}
-                    <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#0d3c91] ring-1 ring-[#e2ecf8]">
-                      {r.batch ?? "—"}
-                    </span>
-                  </span>
-                  <span className="tabular-nums">
-                    Exp: <strong className="font-semibold text-[#091c47]">{r.expiry ?? "—"}</strong>
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className={`tabular-nums ${off > 0 ? "text-[#7c90ad] line-through" : "text-[#4b607e]"}`}>
-                    MRP {rs(r.mrp)}
-                  </span>
-                  {hasPtr && (
-                    <span className="text-[#4b607e] tabular-nums">
-                      PTR <strong className="font-semibold text-[#091c47]">{rs(r.ptr)}</strong>
-                    </span>
-                  )}
-                  {showPrice && (
-                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                      <span className="text-sm font-extrabold text-[#091c47] tabular-nums">{rs(r.price)}</span>
-                      {off > 0 && (
-                        <span className="rounded-full bg-[#e6f7ec] px-2 py-0.5 text-[10px] font-bold text-[#1e8842]">
-                          {off}% off
-                        </span>
-                      )}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-          );
-        })}
-        {filtered.length === 0 && (
-          <p className="p-8 text-center text-sm font-medium text-[#556987]">
-            No medicine matches {q ? <>&ldquo;{q}&rdquo;</> : `letter "${letter}"`}.
-          </p>
-        )}
-      </div>
-
-      {/* Desktop table (md+) */}
-      <div className="mt-4 hidden overflow-x-auto rounded-2xl border border-[#dce8f7] bg-white md:block">
-        <table className="w-full min-w-[660px] text-sm">
-          <thead className="border-b border-[#e2ecf8] bg-[#f4f8ff] text-left text-[11px] tracking-wider text-[#4b607e] uppercase">
+      {/* Full-fit No-Swipe Professional Table on Mobile (< md) */}
+      <div className="mt-3.5 overflow-hidden rounded-xl border border-[#dce8f7] bg-white shadow-[0_6px_20px_-14px_rgba(13,59,122,0.18)] md:hidden">
+        <table className="w-full table-auto border-collapse text-left">
+          <thead className="border-b border-[#e2ecf8] bg-[#f3f7ff] text-[9.5px] tracking-wider text-[#4b607e] uppercase">
             <tr>
-              <th className="px-4 py-3 font-bold">Medicine</th>
-              <th className="px-3 py-3 font-bold">Batch</th>
-              <th className="px-3 py-3 font-bold">Expiry</th>
-              <th className="px-3 py-3 text-right font-bold">MRP</th>
-              {hasPtr && <th className="px-3 py-3 text-right font-bold">PTR</th>}
-              {showPrice && <th className="px-3 py-3 text-right font-bold">Our price</th>}
-              <th className="px-4 py-3 text-right font-bold">In stock</th>
+              <th className="py-2.5 pr-1.5 pl-3 font-bold">Medicine</th>
+              <th className="px-1.5 py-2.5 font-bold whitespace-nowrap">Batch</th>
+              <th className="px-1.5 py-2.5 text-right font-bold whitespace-nowrap">Price</th>
+              <th className="py-2.5 pr-3 pl-1.5 text-right font-bold whitespace-nowrap">Stock</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#edf3fb]">
             {pageItems.map((r) => {
               const off = r.mrp && r.price && r.price < r.mrp ? Math.round((1 - r.price / r.mrp) * 100) : 0;
               return (
-                <tr key={r.id} className="transition-colors hover:bg-[#f7faff]">
-                  <td className="px-4 py-3.5">
-                    <p className="font-bold text-[#091c47]">{r.medicine}</p>
+                <tr key={r.id} className="odd:bg-white even:bg-[#fafcff]/70">
+                  <td className="py-2.5 pr-1.5 pl-3 align-top">
+                    <p className="text-[11.5px] leading-snug font-bold text-[#091c47]">{r.medicine}</p>
                     {(r.generic_name || r.manufacturer) && (
-                      <p className="mt-0.5 text-xs text-[#556987]">
+                      <p className="mt-0.5 text-[10px] leading-tight text-[#556987]">
                         {[r.generic_name, r.manufacturer].filter(Boolean).join(" · ")}
                       </p>
                     )}
                   </td>
-                  <td className="px-3 py-3.5">
-                    <span className="inline-block rounded-md bg-[#f4f8ff] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0d3c91]">
+                  <td className="px-1.5 py-2.5 align-top whitespace-nowrap">
+                    <span className="inline-block rounded bg-[#eef4ff] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#0d3c91]">
+                      {r.batch ?? "—"}
+                    </span>
+                    <p className="mt-1 text-[10px] font-medium text-[#4b607e] tabular-nums">
+                      {r.expiry ?? "—"}
+                    </p>
+                  </td>
+                  <td className="px-1.5 py-2.5 text-right align-top whitespace-nowrap">
+                    {showPrice ? (
+                      <div className="inline-flex flex-col items-end">
+                        <span className="text-xs font-extrabold text-[#091c47] tabular-nums">
+                          {rs(r.price)}
+                        </span>
+                        <span className="mt-0.5 text-[10px] text-[#7c90ad] line-through tabular-nums">
+                          {rs(r.mrp)}
+                        </span>
+                        {off > 0 && (
+                          <span className="mt-0.5 rounded-full bg-[#e6f7ec] px-1.5 py-0.5 text-[9px] font-bold leading-none text-[#1e8842]">
+                            {off}% off
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="text-[11px] font-bold text-[#091c47] tabular-nums">{rs(r.mrp)}</span>
+                    )}
+                    {hasPtr && (
+                      <p className="mt-0.5 text-[9.5px] font-medium text-[#556987] tabular-nums">
+                        PTR {rs(r.ptr)}
+                      </p>
+                    )}
+                  </td>
+                  <td className="py-2.5 pr-3 pl-1.5 text-right align-top whitespace-nowrap">
+                    {r.quantity === 0 ? (
+                      <span className="inline-flex items-center justify-center rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-700 ring-1 ring-red-200">
+                        Out
+                      </span>
+                    ) : (
+                      <span className="inline-flex min-w-7 items-center justify-center rounded-full bg-[#eef4ff] px-2 py-0.5 text-[11px] font-bold text-[#091c47] tabular-nums">
+                        {r.quantity ?? "—"}
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        {filtered.length === 0 && (
+          <p className="p-6 text-center text-xs font-medium text-[#556987]">
+            No medicine matches {q ? <>&ldquo;{q}&rdquo;</> : `letter "${letter}"`}.
+          </p>
+        )}
+      </div>
+
+      {/* Desktop Full-Column No-Slide Table (md+) */}
+      <div className="mt-4 hidden overflow-hidden rounded-2xl border border-[#dce8f7] bg-white md:block">
+        <table className="w-full border-collapse text-xs lg:text-[13px]">
+          <thead className="border-b border-[#e2ecf8] bg-[#f3f7ff] text-left text-[10.5px] tracking-wider text-[#4b607e] uppercase">
+            <tr>
+              <th className="py-3 pr-2 pl-4 font-bold">Medicine</th>
+              <th className="px-2 py-3 font-bold whitespace-nowrap">Batch</th>
+              <th className="px-2 py-3 font-bold whitespace-nowrap">Expiry</th>
+              <th className="px-2 py-3 text-right font-bold whitespace-nowrap">MRP</th>
+              {hasPtr && <th className="px-2 py-3 text-right font-bold whitespace-nowrap">PTR</th>}
+              {showPrice && <th className="px-2 py-3 text-right font-bold whitespace-nowrap">Our price</th>}
+              <th className="py-3 pr-4 pl-2 text-right font-bold whitespace-nowrap">In stock</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#edf3fb]">
+            {pageItems.map((r) => {
+              const off = r.mrp && r.price && r.price < r.mrp ? Math.round((1 - r.price / r.mrp) * 100) : 0;
+              return (
+                <tr key={r.id} className="transition-colors odd:bg-white even:bg-[#fafcff]/70 hover:bg-[#f1f6ff]">
+                  <td className="py-3 pr-2 pl-4 align-top">
+                    <p className="font-bold leading-snug text-[#091c47] break-words">{r.medicine}</p>
+                    {(r.generic_name || r.manufacturer) && (
+                      <p className="mt-0.5 text-[11px] leading-snug text-[#556987] break-words">
+                        {[r.generic_name, r.manufacturer].filter(Boolean).join(" · ")}
+                      </p>
+                    )}
+                  </td>
+                  <td className="px-2 py-3 align-middle whitespace-nowrap">
+                    <span className="inline-block rounded-md bg-[#eef4ff] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0d3c91]">
                       {r.batch ?? "—"}
                     </span>
                   </td>
-                  <td className="px-3 py-3.5 text-xs font-medium text-[#4b607e] tabular-nums">{r.expiry ?? "—"}</td>
-                  <td className={`px-3 py-3.5 text-right text-xs tabular-nums ${off > 0 ? "text-[#7c90ad] line-through" : "text-[#4b607e]"}`}>
+                  <td className="px-2 py-3 align-middle text-xs font-medium whitespace-nowrap text-[#4b607e] tabular-nums">
+                    {r.expiry ?? "—"}
+                  </td>
+                  <td className={`px-2 py-3 text-right align-middle text-xs whitespace-nowrap tabular-nums ${off > 0 ? "text-[#7c90ad] line-through" : "text-[#4b607e]"}`}>
                     {rs(r.mrp)}
                   </td>
                   {hasPtr && (
-                    <td className="px-3 py-3.5 text-right text-xs font-medium text-[#4b607e] tabular-nums">
+                    <td className="px-2 py-3 text-right align-middle text-xs font-medium whitespace-nowrap text-[#4b607e] tabular-nums">
                       {rs(r.ptr)}
                     </td>
                   )}
                   {showPrice && (
-                    <td className="px-3 py-3.5 text-right whitespace-nowrap">
-                      <span className="inline-flex items-center justify-end gap-1.5">
+                    <td className="px-2 py-3 text-right align-middle whitespace-nowrap">
+                      <div className="inline-flex flex-col items-end gap-0.5">
                         <span className="font-extrabold text-[#091c47] tabular-nums">{rs(r.price)}</span>
                         {off > 0 && (
-                          <span className="rounded-full bg-[#e6f7ec] px-2 py-0.5 text-[10px] font-bold text-[#1e8842]">
+                          <span className="rounded-full bg-[#e6f7ec] px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#1e8842]">
                             {off}% off
                           </span>
                         )}
-                      </span>
+                      </div>
                     </td>
                   )}
-                  <td className="px-4 py-3.5 text-right">
+                  <td className="py-3 pr-4 pl-2 text-right align-middle whitespace-nowrap">
                     {r.quantity === 0 ? (
                       <span className="inline-flex items-center justify-center rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-700 ring-1 ring-red-200 whitespace-nowrap">
                         Out of stock
                       </span>
                     ) : (
-                      <span className="inline-flex min-w-9 items-center justify-center rounded-full bg-[#f4f8ff] px-2.5 py-0.5 text-xs font-bold text-[#091c47] tabular-nums">
+                      <span className="inline-flex min-w-8 items-center justify-center rounded-full bg-[#eef4ff] px-2.5 py-0.5 text-xs font-bold text-[#091c47] tabular-nums">
                         {r.quantity ?? "—"}
                       </span>
                     )}
@@ -334,7 +364,7 @@ export function StockTable({
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-4 flex flex-col items-center justify-between gap-2.5 sm:flex-row sm:gap-3">
           <p className="text-xs font-semibold text-[#556987] tabular-nums">
             Page {safePage} of {totalPages}
           </p>
@@ -342,8 +372,8 @@ export function StockTable({
             <button
               type="button"
               disabled={safePage <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#dce8f7] bg-white px-3 py-1.5 text-xs font-bold text-[#091c47] transition hover:bg-[#f4f8ff] disabled:cursor-not-allowed disabled:opacity-45"
+              onClick={() => goToPage(Math.max(1, safePage - 1))}
+              className="inline-flex touch-manipulation items-center gap-1 rounded-xl border border-[#dce8f7] bg-white px-3 py-2 text-xs font-bold text-[#091c47] transition hover:bg-[#f4f8ff] disabled:cursor-not-allowed disabled:opacity-45 sm:py-1.5"
             >
               <ChevronLeft className="size-3.5" /> Prev
             </button>
@@ -354,9 +384,9 @@ export function StockTable({
                 <button
                   key={n}
                   type="button"
-                  onClick={() => setPage(n)}
+                  onClick={() => goToPage(n)}
                   className={cn(
-                    "flex size-8 items-center justify-center rounded-xl text-xs font-bold tabular-nums transition",
+                    "flex size-9 touch-manipulation items-center justify-center rounded-xl text-xs font-bold tabular-nums transition sm:size-8",
                     n === safePage
                       ? "bg-[#1772d4] text-white shadow-xs"
                       : "border border-[#dce8f7] bg-white text-[#091c47] hover:bg-[#f4f8ff]",
@@ -369,8 +399,8 @@ export function StockTable({
             <button
               type="button"
               disabled={safePage >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#dce8f7] bg-white px-3 py-1.5 text-xs font-bold text-[#091c47] transition hover:bg-[#f4f8ff] disabled:cursor-not-allowed disabled:opacity-45"
+              onClick={() => goToPage(Math.min(totalPages, safePage + 1))}
+              className="inline-flex touch-manipulation items-center gap-1 rounded-xl border border-[#dce8f7] bg-white px-3 py-2 text-xs font-bold text-[#091c47] transition hover:bg-[#f4f8ff] disabled:cursor-not-allowed disabled:opacity-45 sm:py-1.5"
             >
               Next <ChevronRight className="size-3.5" />
             </button>

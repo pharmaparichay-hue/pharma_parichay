@@ -2,7 +2,7 @@
 const nextConfig = {
   output: "standalone",
   poweredByHeader: false,
-  allowedDevOrigins: ["*.localtest.me", "localtest.me", "*.test", "*.local"],
+  allowedDevOrigins: ["*.localtest.me", "localtest.me", "*.test", "*.local", "192.168.1.37", "192.168.*.*"],
   experimental: {
     serverActions: {
       // Stock files (up to 8 MB), licence copies (up to 5 MB) and store photos are sent through

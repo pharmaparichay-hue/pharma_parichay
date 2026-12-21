@@ -4,7 +4,9 @@ import { ArrowRight, Check } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import { getLang } from "@/app/get-lang";
 import { t } from "@/lib/i18n";
+import { platformStats } from "@/lib/stores";
 import { buildPageMetadata } from "@/lib/seo-metadata";
+import { LaunchOfferBanner } from "@/components/pp/launch-offer";
 import { CtaBand, SectionHeading } from "@/components/pp/marketing";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +27,7 @@ const BASIC_FEATURES = [
 ];
 
 export default async function PlansPage() {
-  const lang = await getLang();
+  const [lang, stats] = await Promise.all([getLang(), platformStats()]);
   const yearlyWithGst = Math.round(BRAND.priceYearly * (1 + BRAND.gstRate));
   const halfYearlyWithGst = Math.round(BRAND.priceHalfYearly * (1 + BRAND.gstRate));
   const subdomainPoints =
@@ -65,10 +67,11 @@ export default async function PlansPage() {
       </section>
 
       <section className="container-pp -mt-6 space-y-6 pb-16">
+        <LaunchOfferBanner liveStores={stats.stores} lang={lang} showCta={false} />
         <div className="grid gap-6 lg:grid-cols-2">
           {/* 1 Year Subdomain Plan */}
           <div className="card-pp relative overflow-hidden p-8">
-            <span className="chip chip-grey absolute top-6 right-6">1 Year · {BRAND.trialDays}-Day Trial</span>
+            <span className="chip chip-amber absolute top-6 right-6">First 100 · {BRAND.trialDays}-Day Trial</span>
             <p className="text-sm font-bold text-brand">1 YEAR · SUBDOMAIN PLAN</p>
             <h2 className="mt-1 text-2xl font-extrabold">{t("Everything to publish your store", lang)}</h2>
             <p className="mt-6 flex flex-wrap items-baseline gap-2.5">
@@ -92,7 +95,7 @@ export default async function PlansPage() {
 
           {/* 1 Year Custom Domain Plan */}
           <div className="card-pp relative overflow-hidden p-8 ring-2 ring-brand">
-            <span className="chip chip-saffron absolute top-6 right-6">Custom Domain · 1 Year</span>
+            <span className="chip chip-saffron absolute top-6 right-6">First 100 Launch · 1 Year</span>
             <p className="text-sm font-bold text-brand">1 YEAR · CUSTOM DOMAIN PLAN</p>
             <h2 className="mt-1 text-2xl font-extrabold">{t("Everything to publish your store", lang)}</h2>
             <p className="mt-6 flex flex-wrap items-baseline gap-2.5">

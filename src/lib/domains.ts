@@ -138,6 +138,7 @@ export function classifyHost(rawHost: string, siteUrl: string): HostKind {
     host === "127.0.0.1" ||
     host === "::1" ||
     host === "[::1]" ||
+    IPV4_RE.test(host) ||
     host === rootBase ||
     host === `www.${rootBase}` ||
     host === ROOT_DOMAIN ||

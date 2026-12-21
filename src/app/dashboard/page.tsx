@@ -5,7 +5,7 @@ import {
   BadgeCheck, CalendarClock, CheckCircle2, CreditCard, RotateCcw, ExternalLink, FileBadge, Globe, Inbox, PartyPopper, Printer, QrCode, RefreshCw, Share2, TriangleAlert,
 } from "lucide-react";
 import { requireUser } from "@/lib/auth";
-import { displayUrl, formatDate, storeUrl } from "@/lib/brand";
+import { BRAND, displayUrl, formatDate, storeUrl } from "@/lib/brand";
 import { getComplaints, getLatestStock, getLicences, getPublications, getStoreByOwner, hasActiveTrial, hasPaidPlan, isFresh, isTrialExpired } from "@/lib/stores";
 import { SETUP_STEPS } from "@/lib/setup";
 import type { ColumnMap } from "@/lib/stock-fields";
@@ -159,8 +159,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               </p>
               <p className="mt-0.5 text-xs text-amber-900/80">
                 {lang === "hi"
-                  ? "ट्रायल के बाद वेबसाइट बिना रुके चालू रखने के लिए ₹499/साल (सबडोमेन) या ₹999/साल (कस्टम डोमेन) प्लान लें।"
-                  : "Upgrade anytime to ₹499/yr (Subdomain) or ₹999/yr (Custom Domain) to keep your store live without interruption."}
+                  ? `ट्रायल के बाद वेबसाइट बिना रुके चालू रखने के लिए ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")}/साल (सबडोमेन) या ₹${BRAND.priceYearly.toLocaleString("en-IN")}/साल (कस्टम डोमेन) प्लान लें।`
+                  : `Upgrade anytime to ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")}/yr (Subdomain) or ₹${BRAND.priceYearly.toLocaleString("en-IN")}/yr (Custom Domain) to keep your store live without interruption.`}
               </p>
             </div>
           </div>

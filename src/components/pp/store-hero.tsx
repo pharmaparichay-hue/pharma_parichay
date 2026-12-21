@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
  * Shared by `/s/[slug]`, subdomain/custom-domain `/d/[domain]`, and setup preview.
  */
 export function StoreHero({
-  name, address, theme, logoUrl, photoUrl, heroBgUrl, badges, topActions, actions, photoNote, compact = false,
+  name, type, address, theme, logoUrl, photoUrl, heroBgUrl, badges, topActions, actions, photoNote, compact = false,
 }: {
   name: string;
   type?: string;
@@ -78,8 +78,8 @@ export function StoreHero({
               backgroundSize: "24px 24px",
             }}
           />
-          <Plus className="absolute top-10 left-[48%] size-7 stroke-[3] text-[#60a5fa]/30" />
-          <Plus className="absolute right-[8%] bottom-16 size-5 stroke-[3] text-[#3ee984]/25" />
+          <Plus className="absolute top-10 left-[48%] hidden size-7 stroke-[3] text-[#60a5fa]/30 sm:block" />
+          <Plus className="absolute right-[8%] bottom-16 hidden size-5 stroke-[3] text-[#3ee984]/25 sm:block" />
         </div>
       )}
 
@@ -88,7 +88,7 @@ export function StoreHero({
         aria-hidden="true"
         className={cn(
           "pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t to-transparent",
-          compact ? "h-5 from-white/95" : "h-14 from-[#f2f7ff] via-[#f2f7ff]/60",
+          compact ? "h-5 from-white/95" : "h-10 from-[#f2f7ff] via-[#f2f7ff]/65 sm:h-14",
         )}
       />
 
@@ -97,28 +97,35 @@ export function StoreHero({
           "relative",
           compact
             ? "p-5 pb-8"
-            : "container-pp pt-6 pb-16 sm:pt-8 sm:pb-20 lg:pt-9 lg:pb-24",
+            : "container-pp pt-4 pb-10 sm:pt-8 sm:pb-20 lg:pt-9 lg:pb-24",
         )}
       >
         {!compact && (
-          <div className="mb-10 flex items-center justify-between gap-3 sm:mb-16 lg:mb-20">
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-white/30 bg-white/15 p-1 shadow-[0_14px_34px_-10px_rgba(4,18,52,0.55)] backdrop-blur-md sm:size-14">
+          <div className="mb-5 flex items-center justify-between gap-3 border-b border-white/12 pb-3.5 sm:mb-14 sm:border-0 sm:pb-0 lg:mb-20">
+            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-white/30 bg-white/15 p-1 shadow-[0_14px_34px_-10px_rgba(4,18,52,0.55)] backdrop-blur-md sm:size-14">
                 <span className="flex size-full items-center justify-center overflow-hidden rounded-xl bg-white">
                   {logoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={logoUrl} alt={`${name} logo`} className="size-full object-contain p-1.5" />
+                    <img src={logoUrl} alt={`${name} logo`} className="size-full object-contain p-1 sm:p-1.5" />
                   ) : (
-                    <span className="text-xl font-extrabold text-[#091c47] sm:text-2xl">
+                    <span className="text-base font-extrabold text-[#091c47] sm:text-2xl">
                       {name.charAt(0) || "M"}
                     </span>
                   )}
                 </span>
               </span>
 
-              <span className="truncate text-sm font-extrabold tracking-tight text-white drop-shadow-xs sm:text-lg">
-                {name}
-              </span>
+              <div className="min-w-0">
+                {type && (
+                  <span className="block truncate text-[10px] font-bold tracking-wider text-[#67e8f9] uppercase sm:hidden">
+                    {type}
+                  </span>
+                )}
+                <span className="block truncate text-sm font-extrabold tracking-tight text-white drop-shadow-xs sm:text-lg">
+                  {name}
+                </span>
+              </div>
             </div>
 
             {topActions && (
@@ -134,7 +141,7 @@ export function StoreHero({
             "grid items-center",
             compact
               ? "gap-4 sm:grid-cols-[1.15fr_1fr]"
-              : "gap-8 lg:grid-cols-[1.18fr_1fr] lg:gap-12",
+              : "gap-5 sm:gap-8 lg:grid-cols-[1.18fr_1fr] lg:gap-12",
           )}
         >
           <div className="min-w-0">
@@ -164,7 +171,7 @@ export function StoreHero({
             <h1
               className={cn(
                 "font-extrabold tracking-[-0.03em] text-balance drop-shadow-sm",
-                compact ? "mt-3 text-xl leading-tight" : "text-3xl leading-[1.06] sm:text-4xl lg:text-[3.25rem]",
+                compact ? "mt-3 text-xl leading-tight" : "text-[1.75rem] leading-[1.1] sm:text-4xl sm:leading-[1.06] lg:text-[3.25rem]",
               )}
             >
               {leadWords}
@@ -180,16 +187,16 @@ export function StoreHero({
 
             <p
               className={cn(
-                "inline-flex items-start gap-2 rounded-xl border border-white/12 bg-white/[0.06] text-white/95 backdrop-blur-sm",
-                compact ? "mt-2 px-2.5 py-1.5 text-[11px]" : "mt-4 px-3.5 py-2 text-sm sm:text-[15px]",
+                "inline-flex w-full items-start gap-2 rounded-2xl border border-white/15 bg-white/[0.07] text-white/95 backdrop-blur-sm sm:w-auto sm:rounded-xl",
+                compact ? "mt-2 px-2.5 py-1.5 text-[11px]" : "mt-3 px-3 py-2 text-xs leading-relaxed sm:mt-4 sm:px-3.5 sm:text-[15px]",
               )}
             >
-              <MapPin className={cn("shrink-0 text-[#3ee984]", compact ? "mt-0.5 size-3" : "mt-0.5 size-4")} />
+              <MapPin className={cn("shrink-0 text-[#3ee984]", compact ? "mt-0.5 size-3" : "mt-0.5 size-3.5 sm:size-4")} />
               <span className="leading-snug">{address}</span>
             </p>
 
             {badges && (
-              <div className={cn("flex flex-wrap gap-2", compact ? "mt-3" : "mt-5")}>
+              <div className={cn("flex flex-wrap gap-1.5 sm:gap-2", compact ? "mt-3" : "mt-3.5 sm:mt-5")}>
                 {badges}
               </div>
             )}
@@ -197,8 +204,8 @@ export function StoreHero({
             {actions && (
               <div
                 className={cn(
-                  "flex flex-wrap items-center gap-2.5",
-                  compact ? "mt-3" : "mt-6",
+                  "flex flex-wrap items-center gap-2 sm:gap-2.5",
+                  compact ? "mt-3" : "mt-4 sm:mt-6",
                 )}
               >
                 {actions}
@@ -206,7 +213,7 @@ export function StoreHero({
             )}
 
             {!compact && (
-              <div className="mt-6 flex items-center gap-3 text-xs font-medium text-white/85">
+              <div className="mt-4 hidden items-center gap-3 text-xs font-medium text-white/85 sm:mt-6 sm:flex">
                 <span className="h-4 w-0.5 rounded-full bg-[#3ee984]" />
                 <span>Your Health. Our Priority.</span>
                 <svg aria-hidden="true" viewBox="0 0 110 22" className="h-4 w-24 text-[#93c5fd]/85">
@@ -234,13 +241,13 @@ export function StoreHero({
             <div
               className={cn(
                 "relative border border-white/30 bg-white/12 shadow-[0_28px_70px_-18px_rgba(3,14,45,0.65)] backdrop-blur-xl",
-                compact ? "rounded-2xl p-1.5" : "rounded-[2rem] p-2 sm:p-2.5",
+                compact ? "rounded-2xl p-1.5" : "rounded-3xl p-1.5 sm:rounded-[2rem] sm:p-2.5",
               )}
             >
               <div
                 className={cn(
-                  "relative aspect-[4/3] overflow-hidden bg-[#0a2763]/40 ring-1 ring-white/25",
-                  compact ? "rounded-[0.85rem]" : "rounded-[1.45rem]",
+                  "relative overflow-hidden bg-[#0a2763]/40 ring-1 ring-white/25",
+                  compact ? "aspect-[4/3] rounded-[0.85rem]" : "aspect-[16/11] rounded-[1.15rem] sm:aspect-[4/3] sm:rounded-[1.45rem]",
                 )}
               >
                 {photoUrl ? (
@@ -306,7 +313,7 @@ export function StoreHero({
                       "absolute border border-white/85 bg-white/95 text-[#091c47] shadow-[0_16px_38px_-10px_rgba(4,16,48,0.45)] backdrop-blur-md",
                       compact
                         ? "bottom-2 left-2 rounded-full px-2.5 py-1 text-[10px]"
-                        : "bottom-3.5 left-3.5 rounded-2xl px-3.5 py-2 text-sm sm:bottom-4 sm:left-4",
+                        : "right-2.5 bottom-2.5 left-2.5 rounded-2xl px-3 py-2 text-xs sm:right-auto sm:bottom-4 sm:left-4 sm:px-3.5 sm:text-sm",
                     )}
                   >
                     {photoNote}

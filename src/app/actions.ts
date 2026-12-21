@@ -171,7 +171,7 @@ export async function republishAction() {
     .toArray();
   const rows: ParsedStockRow[] = items.map((i: any) => ({
     medicine: i.medicine, generic_name: i.generic_name, manufacturer: i.manufacturer,
-    batch: i.batch, expiry: i.expiry, mrp: i.mrp, price: i.price, quantity: i.quantity,
+    batch: i.batch, expiry: i.expiry, mrp: i.mrp, ptr: i.ptr, price: i.price, quantity: i.quantity,
   }));
   await publishStock(db, store.id, rows);
   revalidatePath("/dashboard");

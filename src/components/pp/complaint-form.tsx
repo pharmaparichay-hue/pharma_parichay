@@ -15,10 +15,10 @@ const TOPICS: FilterSelectOption[] = [
 ];
 
 const fieldCls =
-  "w-full rounded-xl border border-[#dce8f7] bg-[#fbfdff] px-3.5 py-2.5 text-sm text-[#091c47] placeholder:text-[#7c90ad] transition focus:border-[#1772d4] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#1772d4]/15";
+  "w-full rounded-xl border border-[#d8e5f6] bg-[#fafcff] px-3.5 py-2.5 text-sm text-[#091c47] placeholder:text-[#7c90ad] transition focus:border-[#1772d4] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#1772d4]/15";
 
 const labelCls =
-  "mb-1.5 block text-[11px] font-bold tracking-wider text-[#4b607e] uppercase";
+  "mb-1 block text-[10px] font-bold tracking-wider text-[#4b607e] uppercase sm:mb-1.5 sm:text-[11px]";
 
 export function ComplaintForm({ slug }: { slug: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(complaintAction, {});
@@ -31,11 +31,11 @@ export function ComplaintForm({ slug }: { slug: string }) {
         const fd = new FormData(e.currentTarget);
         startTransition(() => action(fd));
       }}
-      className="space-y-4"
+      className="space-y-3 sm:space-y-4"
     >
       <input type="hidden" name="slug" value={slug} />
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
         <div>
           <label className={labelCls} htmlFor="c-name">Your name</label>
           <input id="c-name" name="name" required placeholder="Enter your full name" className={fieldCls} />
@@ -91,7 +91,7 @@ export function ComplaintForm({ slug }: { slug: string }) {
 
       <button
         disabled={pending}
-        className="btn rounded-xl bg-[#0d3c91] bg-linear-to-r from-[#0d3c91] to-[#1772d4] px-6 py-2.5 text-sm font-bold text-white shadow-[0_12px_28px_-12px_rgba(13,60,145,0.55)] hover:brightness-105 disabled:opacity-60"
+        className="btn w-full justify-center rounded-xl bg-[#0d3c91] bg-linear-to-r from-[#0d3c91] to-[#1772d4] px-6 py-3 text-sm font-bold text-white shadow-[0_12px_28px_-12px_rgba(13,60,145,0.55)] hover:brightness-105 disabled:opacity-60 sm:w-auto sm:py-2.5"
       >
         <Send className="size-4" /> {pending ? "Sending…" : "Send to store"}
       </button>
