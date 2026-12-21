@@ -16,7 +16,7 @@ const AI_AND_SEARCH_AGENTS = [
 export default function robots(): MetadataRoute.Robots {
   const base = SITE_URL.replace(/\/$/, "");
   const disallow = ["/admin", "/admin/", "/dashboard", "/dashboard/", "/api/", "/login"];
-  const allow = ["/", "/up", "/up/", "/search", "/plans", "/for-store-owners", "/agent", "/blog", "/s/", "/d/", "/llms.txt", "/llms-full.txt"];
+  const allow = ["/", "/up", "/up/", "/search", "/plans", "/for-store-owners", "/agent", "/blog", "/contact", "/s/", "/d/", "/llms.txt", "/llms-full.txt"];
 
   return {
     rules: [

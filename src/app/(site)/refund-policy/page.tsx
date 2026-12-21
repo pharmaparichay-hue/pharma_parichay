@@ -79,14 +79,14 @@ export default async function RefundPolicyPage() {
               <>
                 <li>भुगतान की तारीख़ से <strong>7 दिनों के बाद</strong> किए गए रिफंड अनुरोधों पर कोई आंशिक (pro-rata) या पूर्ण रिफंड लागू नहीं होगा।</li>
                 <li>यदि किसी स्टोर ने फर्जी/अमान्य ड्रग लाइसेंस, गलत फार्मासिस्ट दस्तावेज़ या दुरुपयोग किया है, तो खाता निलंबित किया जा सकता है और रिफंड देय नहीं होगा।</li>
-                <li>सबडोमेन और कस्टम डोमेन दोनों 1-साल के पेड प्लान हैं; भुगतान की तारीख़ से 7 दिनों के भीतर रिफंड नीति लागू होती है।</li>
+                <li>सबडोमेन प्लान पर मिलने वाले 7-दिन के मुफ़्त ट्रायल (₹0 शुल्क) पर कोई भुगतान नहीं लिया जाता, इसलिए ट्रायल पर रिफंड लागू नहीं होता; कस्टम डोमेन प्लान बिना 7-दिन ट्रायल के सीधे पेड एक्टिवेशन से शुरू होता है।</li>
                 <li>थर्ड-पार्टी डोमेन रजिस्ट्रार (जैसे Cloudflare, Hostinger या GoDaddy) को सीधे किया गया कस्टम डोमेन भुगतान इस पॉलिसी में शामिल नहीं है।</li>
               </>
             ) : (
               <>
                 <li>Refund requests submitted <strong>after 7 calendar days</strong> from the payment date are not eligible for a full or pro-rata refund.</li>
                 <li>Accounts suspended or terminated for submitting forged or expired drug licences, misleading details, or policy abuse are not eligible for refunds.</li>
-                <li>Both Subdomain and Custom Domain plans are paid 1-year subscriptions covered by our 7-day refund policy from the date of payment.</li>
+                <li>The 7-day free trial (available on the Subdomain plan only; Custom Domain plan starts directly with paid activation) involves ₹0 payment and requires no refund.</li>
                 <li>Custom domain purchase fees paid directly to third-party registrars (such as Cloudflare, Hostinger, or GoDaddy) are outside {BRAND.name}&apos;s billing and non-refundable through us.</li>
               </>
             )}

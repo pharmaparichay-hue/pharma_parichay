@@ -49,9 +49,9 @@ ${b.content.slice(0, 1200)}
 ${settings.llmsIntro}
 
 ## Pricing & Partner Program
-- **1 Year Subdomain Plan:** ₹${BRAND.priceHalfYearly} (MRP ₹${BRAND.priceHalfYearlyMrp}) — free subdomain, 1 year technical support (WhatsApp only), onboarding training.
-- **1 Year Custom Domain Plan:** ₹${BRAND.priceYearly} (MRP ₹${BRAND.priceYearlyMrp}) — custom domain connection, 1 year technical support (WhatsApp only), onboarding training.
-- **Agent / Partner Commission:** ₹${BRAND.agentCommissionHalfYearly} (6m) / ₹${BRAND.agentCommissionYearly} (1y), minimum ₹500 to ₹2,000 UPI payout within 24 hours.
+- **1 Year Subdomain Plan:** ₹${BRAND.priceHalfYearly} (MRP ₹${BRAND.priceHalfYearlyMrp}) — ${BRAND.trialDays}-day free trial, 1 year technical support (WhatsApp only), onboarding training.
+- **1 Year Custom Domain Plan:** ₹${BRAND.priceYearly} (MRP ₹${BRAND.priceYearlyMrp}) — custom domain connection, no 7-day free trial, 1 year technical support (WhatsApp only), onboarding training.
+- **Agent / Partner Commission:** ₹${BRAND.agentCommissionHalfYearly} (1y Subdomain) / ₹${BRAND.agentCommissionYearly} (1y Custom Domain), minimum ₹500 to ₹2,000 UPI payout within 24 hours.
 
 ## All 75 Uttar Pradesh Districts Covered (Cities, Tehsils & Villages)
 ${UP_DISTRICTS.map((d) => `- [${d.name} (${d.nameHi})](${base}/up/${d.slug})`).join("\n")}

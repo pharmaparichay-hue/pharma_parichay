@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { displayUrl, formatDate, storeUrl } from "@/lib/brand";
-import { getComplaints, getLatestStock, getLicences, getPublications, getStoreByOwner, isFresh } from "@/lib/stores";
+import { getComplaints, getLatestStock, getLicences, getPublications, getStoreByOwner, hasActiveTrial, hasPaidPlan, isFresh, isTrialExpired } from "@/lib/stores";
 import { SETUP_STEPS } from "@/lib/setup";
 import type { ColumnMap } from "@/lib/stock-fields";
 import { qrSvg } from "@/lib/qr";
@@ -52,7 +52,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   const nextDue = store.last_published ? daysFromNow(store.last_published) + 7 : null;
   const licenceDays = daysFromNow(store.licence_valid_until);
-  const planExpiresAt = (store as unknown as { plan_expires_at?: string | null }).plan_expires_at ?? null;
+  const planExpiresAt = store.plan_expires_at ?? null;
+  const hasPaid = hasPaidPlan(store);
+  const trialActive = !hasPaid && hasActiveTrial(store);
+  const trialExpired = isTrialExpired(store);
+  const trialDaysLeft = store.trial_ends_at ? Math.max(0, daysFromNow(store.trial_ends_at)) : 0;
   const planDays = planExpiresAt ? daysFromNow(planExpiresAt) : 0;
   const licences = await getLicences(store.id);
   let savedMap: ColumnMap | undefined;
@@ -97,9 +101,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{store.name}</h1>
             <p className="text-xs text-muted-foreground sm:text-sm">
               {store.district}, {store.state}
-              {planExpiresAt && (
+              {hasPaid && planExpiresAt ? (
                 <> · <span className="font-semibold text-ink">Plan active until {formatDate(planExpiresAt)}</span></>
-              )}
+              ) : trialActive && store.trial_ends_at ? (
+                <> · <span className="font-semibold text-emerald-700">7-Day Free Trial until {formatDate(store.trial_ends_at)}</span></>
+              ) : trialExpired ? (
+                <> · <span className="font-semibold text-red-600">Trial expired — website paused</span></>
+              ) : null}
             </p>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
@@ -113,6 +121,52 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <CopyLink url={url} lang={lang} className="btn btn-outline justify-center px-3 text-xs sm:px-5 sm:text-sm" />
             <WhatsAppSupportLink lang={lang} className="col-span-2 sm:col-span-1" />
           </div>
+        </div>
+      )}
+
+      {trialExpired && (
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-red-300 bg-red-50 p-4 text-sm text-red-950 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-2.5">
+            <TriangleAlert className="mt-0.5 size-5 shrink-0 text-red-600" />
+            <div>
+              <p className="font-extrabold">
+                {lang === "hi"
+                  ? "आपका 7-दिन का मुफ़्त ट्रायल समाप्त हो गया है — आपकी पब्लिक वेबसाइट अभी रुकी हुई है।"
+                  : "Your 7-day free trial has ended — your public website is paused."}
+              </p>
+              <p className="mt-0.5 text-xs text-red-900/80">
+                {lang === "hi"
+                  ? "आपका सारा डेटा, लाइसेंस और स्टॉक सुरक्षित है। तुरंत लाइव करने के लिए प्लान चुनें।"
+                  : "All your licences, stock, and QR code are safe. Choose a 1-year plan to reactivate immediately."}
+              </p>
+            </div>
+          </div>
+          <Link href="/dashboard/billing" className="btn btn-saffron shrink-0">
+            <CreditCard /> {lang === "hi" ? "अभी पेमेंट करें" : "Pay Now to Reactivate"}
+          </Link>
+        </div>
+      )}
+
+      {trialActive && store.trial_ends_at && (
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-950 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-2.5">
+            <CalendarClock className="mt-0.5 size-5 shrink-0 text-amber-700" />
+            <div>
+              <p className="font-bold">
+                {lang === "hi"
+                  ? `7-दिन का मुफ़्त ट्रायल चालू है — ${trialDaysLeft} दिन शेष (${formatDate(store.trial_ends_at)} तक)`
+                  : `7-Day Free Trial Active — ${trialDaysLeft} day(s) left (ends ${formatDate(store.trial_ends_at)})`}
+              </p>
+              <p className="mt-0.5 text-xs text-amber-900/80">
+                {lang === "hi"
+                  ? "ट्रायल के बाद वेबसाइट बिना रुके चालू रखने के लिए ₹499/साल (सबडोमेन) या ₹999/साल (कस्टम डोमेन) प्लान लें।"
+                  : "Upgrade anytime to ₹499/yr (Subdomain) or ₹999/yr (Custom Domain) to keep your store live without interruption."}
+              </p>
+            </div>
+          </div>
+          <Link href="/dashboard/billing" className="btn btn-primary shrink-0">
+            <CreditCard /> {lang === "hi" ? "प्लान अपग्रेड करें" : "Upgrade Plan"}
+          </Link>
         </div>
       )}
 

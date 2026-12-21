@@ -17,6 +17,7 @@ import {
 } from "@/app/superadmin-actions";
 import { AdminTabs } from "@/components/pp/admin-tabs";
 import { ConfirmButton } from "@/components/pp/confirm-button";
+import { ExtendTrialControl } from "@/components/pp/extend-trial-control";
 
 export const metadata: Metadata = { title: "Stores" };
 
@@ -105,6 +106,15 @@ export default async function AdminStoresPage({ searchParams }: { searchParams: 
                       <h2 className="truncate font-bold">{s.name}</h2>
                       {s.is_sample === 1 && <span className="chip chip-grey">Sample</span>}
                       {s.status === "draft" && <span className="chip chip-amber">Setup not finished</span>}
+                      {s.is_sample !== 1 && (
+                        s.paid_total > 0 ? (
+                          <span className="chip chip-green">Paid ₹{s.paid_total.toLocaleString("en-IN")}</span>
+                        ) : s.trial_ends_at ? (
+                          <span className="chip chip-amber">Free Trial</span>
+                        ) : (
+                          <span className="chip chip-grey">Unpaid</span>
+                        )
+                      )}
                     </div>
                   </div>
                   <p className="text-sm text-muted-foreground">{s.type} · {s.district}, {s.state}</p>
@@ -134,8 +144,30 @@ export default async function AdminStoresPage({ searchParams }: { searchParams: 
                   </dd>
                   <dt className="text-muted-foreground">Selling prices</dt>
                   <dd className="font-semibold">{s.show_selling_price === 1 ? "Visible on website" : "Hidden"}</dd>
-                  <dt className="text-muted-foreground">Plan expires</dt>
-                  <dd className="font-semibold">{s.plan_expires_at ? formatDate(s.plan_expires_at) : "Unpaid / Pending"}</dd>
+                  <dt className="text-muted-foreground">Plan / Trial</dt>
+                  <dd className="font-semibold">
+                    {s.plan_expires_at
+                      ? `Active until ${formatDate(s.plan_expires_at)}`
+                      : s.trial_ends_at
+                        ? `Trial ends ${formatDate(s.trial_ends_at)}`
+                        : "Unpaid / Pending"}
+                  </dd>
+                  <dt className="text-muted-foreground">Payment</dt>
+                  <dd className={s.paid_total > 0 ? "font-semibold text-[oklch(0.42_0.13_145)]" : "font-semibold text-muted-foreground"}>
+                    {s.paid_total > 0 && s.latest_payment ? (
+                      <>
+                        ₹{s.paid_total.toLocaleString("en-IN")} received (
+                        {s.latest_payment.plan_type === "yearly" ? "1 Yr Custom Domain" : "1 Yr Subdomain"}
+                        {s.latest_payment.paid_at ? ` · ${formatDate(s.latest_payment.paid_at)}` : ""}
+                        {s.latest_payment.razorpay_payment_id ? ` · ${s.latest_payment.razorpay_payment_id}` : ""}
+                        )
+                      </>
+                    ) : s.plan_expires_at ? (
+                      "Active plan (no online payment record)"
+                    ) : (
+                      "₹0 (No payment yet)"
+                    )}
+                  </dd>
                   {s.custom_domain && (
                     <>
                       <dt className="text-muted-foreground">Domain</dt>
@@ -167,6 +199,7 @@ export default async function AdminStoresPage({ searchParams }: { searchParams: 
                       <Power /> {s.status === "live" ? "Unpublish" : "Publish"}
                     </button>
                   </form>
+                  <ExtendTrialControl storeId={s.id} />
                   <form action={adminToggleSellingPriceAction}>
                     <input type="hidden" name="id" value={s.id} />
                     <input type="hidden" name="show" value={s.show_selling_price === 1 ? "0" : "1"} />

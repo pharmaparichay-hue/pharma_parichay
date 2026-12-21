@@ -120,6 +120,7 @@ export async function pingIndexNowAction(urlsCsv?: string) {
     "/blog",
     "/help/store-setup",
     "/about",
+    "/contact",
     "/privacy",
     "/refund-policy",
     "/terms",

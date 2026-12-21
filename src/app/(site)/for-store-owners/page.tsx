@@ -46,7 +46,7 @@ export default async function ForStoreOwnersPage() {
         ["कौन-सा बिलिंग सॉफ्टवेयर काम करता है?", "कोई भी सॉफ्टवेयर जो Excel या CSV एक्सपोर्ट कर सके: Marg, GoFrugal, RetailGraph, Tally आदि। बस दवाई के नाम का कॉलम चाहिए; बैच, एक्सपायरी, MRP, कीमत और मात्रा अपने आप उठ जाते हैं।"],
         ["क्या मुझे अलग से डोमेन, सर्वर या SSL खरीदना होगा?", "नहीं। आपकी वेबसाइट हमारे पते पर बिना किसी अतिरिक्त खर्च के मिलती है। अगर आपके पास पहले से डोमेन है, तो बाद में उसे भी जोड़ सकते हैं।"],
         ["स्टॉक कितनी बार अपडेट करना चाहिए?", "कम से कम सप्ताह में एक बार। सप्ताह पूरा होने से पहले आपका डैशबोर्ड आपको रिमाइंडर दिखा देता है।"],
-        ["प्लान की कीमत और रिन्यूअल कैसे काम करता है?", `आप ₹${BRAND.priceHalfYearly} + GST प्रति वर्ष (सबडोमेन) या ₹${BRAND.priceYearly} + GST प्रति वर्ष (कस्टम डोमेन) देकर अपनी वेबसाइट लाइव रख सकते हैं। अगर आप रिन्यू नहीं करते हैं, तो आपका पब्लिक पेज रुक जाता है; आपका डेटा सुरक्षित रहता है।`],
+        ["मुफ़्त 7-दिन ट्रायल के बाद क्या होगा?", `आप ₹${BRAND.priceHalfYearly} + GST प्रति वर्ष (सबडोमेन) या ₹${BRAND.priceYearly} + GST प्रति वर्ष (कस्टम डोमेन · बिना ट्रायल) देकर जारी रख सकते हैं। अगर आप जारी नहीं रखते हैं, तो आपका पब्लिक पेज रुक जाता है; आपका डेटा सुरक्षित रहता है।`],
         [`क्या ${BRAND.name} कोई सरकारी पोर्टल है?`, `नहीं। ${BRAND.name} एक निजी सॉफ्टवेयर है जो दुकानों को औषधि विभाग द्वारा माँगी गई जानकारी प्रकाशित करने में मदद करता है। अपने राज्य के नवीनतम आधिकारिक आदेश हमेशा जाँचें।`],
       ]
     : [
@@ -54,7 +54,7 @@ export default async function ForStoreOwnersPage() {
         ["Which billing software works?", "Any software that can export stock to Excel or CSV: Marg, GoFrugal, RetailGraph, Tally and others. You just need a column with the medicine name; batch, expiry, MRP, price and quantity are picked up when present."],
         ["Do I need to buy a domain, server or SSL?", "No. Your website comes on our address at no extra cost. If you already own a domain, we can connect it for you later."],
         ["How often should I update the stock?", "At least once a week. Your dashboard shows a reminder when the week is about to run out."],
-        ["How do pricing and renewal work?", `You can keep your website live for ₹${BRAND.priceHalfYearly} + GST a year (Subdomain) or ₹${BRAND.priceYearly} + GST a year (Custom Domain). If you do not renew, your public page is paused; your data stays safe with you.`],
+        ["What happens after the 7-day free trial?", `You can continue for ₹${BRAND.priceHalfYearly} + GST a year (Subdomain) or ₹${BRAND.priceYearly} + GST a year (Custom Domain, no 7-day trial). If you do not continue, your public page is paused; your data stays safe with you.`],
         [`Is ${BRAND.name} a government portal?`, `No. ${BRAND.name} is private software that helps stores publish the details the drug department asks for. Always check the latest official order for your state.`],
       ];
 
@@ -177,7 +177,7 @@ export default async function ForStoreOwnersPage() {
                 <Store /> {hi ? "अपनी दुकान पंजीकृत करें" : "Register your store"} <ArrowRight />
               </Link>
               <Link
-                href="/s/sanjeevani-medical-hall"
+                href="/s/sanjeevani-care-pharmacy"
                 className="btn btn-lg border border-slate-200/90 bg-white/95 text-[#0b2351] shadow-xs hover:border-brand hover:bg-white"
               >
                 {hi ? "उदाहरण स्टोर देखें" : "See a sample store"} <ArrowRight />

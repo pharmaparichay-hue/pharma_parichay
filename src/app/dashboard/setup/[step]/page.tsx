@@ -6,9 +6,9 @@ import { AlertCircle, ArrowRight, BadgeCheck, Camera, CheckCircle2, CreditCard, 
 import { requireUser } from "@/lib/auth";
 import { BRAND, displayUrl, formatDate, SITE_URL } from "@/lib/brand";
 import { subdomainUrl } from "@/lib/domains";
-import { getLicences, getStoreByOwner, STATES, STORE_TYPES } from "@/lib/stores";
+import { getLicences, getStoreByOwner, hasActiveTrial, hasPaidPlan, STATES, STORE_TYPES } from "@/lib/stores";
 import { getStoreReferral } from "@/lib/referrals";
-import { calculatePlanQuote, isRazorpayConfigured } from "@/lib/payments";
+import { calculatePlanQuote, isRazorpayConfigured, isReferralDiscountEligible } from "@/lib/payments";
 import { LICENCE_FORMS, MAX_GALLERY, missingForPublish, SETUP_STEPS, storeHours, THEME_COLORS, type StepKey } from "@/lib/setup";
 import { fileUrl, galleryFiles } from "@/lib/uploads";
 import { continueFromLicenceAction, deleteLicenceAction } from "@/app/setup-actions";
@@ -41,9 +41,10 @@ export default async function SetupStepPage({ params, searchParams }: { params: 
   const store = await getStoreByOwner(user.id);
   if (!store && key !== "business") redirect("/dashboard/setup/business");
   if (store?.status === "live" && key === "publish") redirect("/dashboard");
-  const [licences, referral, jar] = await Promise.all([
+  const [licences, referral, hasRefEligible, jar] = await Promise.all([
     store ? getLicences(store.id) : Promise.resolve([]),
     store ? getStoreReferral(store.id) : Promise.resolve(null),
+    store ? isReferralDiscountEligible(store.id) : Promise.resolve(false),
     cookies(),
   ]);
   const cookieRef = jar.get("pp_ref")?.value ?? "";
@@ -206,14 +207,16 @@ export default async function SetupStepPage({ params, searchParams }: { params: 
             </dl>
             <Link href={`/s/${store.slug}?preview=1`} target="_blank" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"><ExternalLink className="size-4" /> {t("Preview my website", lang)}</Link>
             {(() => {
-              const planExp = (store as unknown as { plan_expires_at?: string | null }).plan_expires_at;
-              const hasPaidPlan = Boolean(planExp && new Date(planExp).getTime() > Date.now());
-              const hasRef = Boolean(referral);
+              const planExp = store.plan_expires_at;
+              const hasPaid = hasPaidPlan(store);
+              const hasTrial = hasActiveTrial(store);
+              const canStartTrial = !hasPaid && !store.trial_ends_at;
+              const hasRef = hasRefEligible;
               const halfQ = calculatePlanQuote("half_yearly", hasRef);
               const yearQ = calculatePlanQuote("yearly", hasRef);
               const rzpReady = isRazorpayConfigured();
 
-              if (hasPaidPlan) {
+              if (hasPaid) {
                 return (
                   <div className="space-y-4">
                     <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-900">
@@ -225,55 +228,98 @@ export default async function SetupStepPage({ params, searchParams }: { params: 
                 );
               }
 
+              if (hasTrial) {
+                return (
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-900">
+                      <BadgeCheck className="size-5 text-emerald-700" />
+                      {BRAND.trialDays}-Day Free Trial active until {formatDate(store.trial_ends_at)} — ready to publish your website!
+                    </div>
+                    <PublishForm blocked={missing.length > 0} lang={lang} />
+                  </div>
+                );
+              }
+
               return (
-                <div className="space-y-4 rounded-2xl border border-brand/25 bg-brand-soft/35 p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="flex items-center gap-2 text-base font-extrabold text-ink">
-                        <CreditCard className="size-5 text-brand" /> Complete Plan Payment to Publish Website
-                      </p>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        {hasRef
-                          ? `Partner code ${referral?.agent_code} applied — instant referral discount included!`
-                          : "Choose 1 Year Subdomain or 1 Year Custom Domain plan. Includes WhatsApp tech support & onboarding."}
-                      </p>
+                <div className="space-y-5">
+                  {canStartTrial && (
+                    <div className="space-y-4 rounded-2xl border border-emerald-300 bg-emerald-50/70 p-5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="flex items-center gap-2 text-base font-extrabold text-emerald-950">
+                            <CheckCircle2 className="size-5 text-emerald-700" />
+                            {lang === "hi"
+                              ? `${BRAND.trialDays}-दिन का मुफ़्त ट्रायल (सबडोमेन)`
+                              : `Start ${BRAND.trialDays}-Day Free Trial on Subdomain`}
+                          </p>
+                          <p className="mt-0.5 text-xs text-emerald-900/80">
+                            {lang === "hi"
+                              ? `बिना किसी भुगतान के ${BRAND.trialDays} दिनों के लिए yourstore.${BRAND.domain} पर लाइव करें। कस्टम डोमेन के लिए ₹${BRAND.priceYearly}/साल प्लान आवश्यक है।`
+                              : `Go live on yourstore.${BRAND.domain} for ${BRAND.trialDays} days with ₹0 upfront. Custom domain requires the ₹${BRAND.priceYearly}/year plan.`}
+                          </p>
+                        </div>
+                        <span className="chip chip-green">₹0 · {BRAND.trialDays} Days</span>
+                      </div>
+                      <PublishForm
+                        blocked={missing.length > 0}
+                        label={lang === "hi" ? `${BRAND.trialDays}-दिन फ्री ट्रायल शुरू करें और पब्लिश करें` : `Start ${BRAND.trialDays}-Day Free Trial & Publish`}
+                        lang={lang}
+                      />
                     </div>
-                    <span className={`chip ${rzpReady ? "chip-green" : "chip-amber"}`}>
-                      {rzpReady ? "Razorpay Secure" : "Local Test Checkout"}
-                    </span>
-                  </div>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="card-pp flex flex-col justify-between bg-white p-4">
+                  )}
+
+                  <div className="space-y-4 rounded-2xl border border-brand/25 bg-brand-soft/35 p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="text-xs font-bold text-brand uppercase">1 Year · Subdomain Plan</p>
-                        <p className="mt-1 text-2xl font-extrabold text-ink">
-                          ₹{halfQ.totalAmount.toLocaleString("en-IN")}
-                          <span className="ml-1 text-xs font-normal text-muted-foreground">(incl. GST)</span>
+                        <p className="flex items-center gap-2 text-base font-extrabold text-ink">
+                          <CreditCard className="size-5 text-brand" />{" "}
+                          {canStartTrial
+                            ? "Or Activate a 1-Year Paid Plan Directly"
+                            : "Trial Ended — Choose a 1-Year Plan to Publish Website"}
                         </p>
-                        {hasRef && <p className="text-xs font-semibold text-emerald-700">₹{halfQ.discountAmount} referral discount applied</p>}
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          {hasRef
+                            ? `Partner code ${referral?.agent_code} applied — instant referral discount included!`
+                            : "Choose 1 Year Subdomain or 1 Year Custom Domain plan. Includes WhatsApp tech support & onboarding."}
+                        </p>
                       </div>
-                      <div className="mt-4">
-                        <PayPlanButton planType="half_yearly" label={`Pay ₹${halfQ.totalAmount.toLocaleString("en-IN")}`} variant="outline" />
+                      <span className={`chip ${rzpReady ? "chip-green" : "chip-amber"}`}>
+                        {rzpReady ? "Razorpay Secure" : "Local Test Checkout"}
+                      </span>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="card-pp flex flex-col justify-between bg-white p-4">
+                        <div>
+                          <p className="text-xs font-bold text-brand uppercase">1 Year · Subdomain Plan</p>
+                          <p className="mt-1 text-2xl font-extrabold text-ink">
+                            ₹{halfQ.totalAmount.toLocaleString("en-IN")}
+                            <span className="ml-1 text-xs font-normal text-muted-foreground">(incl. GST · {BRAND.trialDays}-day trial)</span>
+                          </p>
+                          {hasRef && <p className="text-xs font-semibold text-emerald-700">₹{halfQ.discountAmount} referral discount applied</p>}
+                        </div>
+                        <div className="mt-4">
+                          <PayPlanButton planType="half_yearly" label={`Pay ₹${halfQ.totalAmount.toLocaleString("en-IN")}`} variant="outline" />
+                        </div>
+                      </div>
+                      <div className="card-pp flex flex-col justify-between bg-white p-4 ring-2 ring-brand">
+                        <div>
+                          <p className="text-xs font-bold text-brand uppercase">1 Year · Custom Domain Plan</p>
+                          <p className="mt-1 text-2xl font-extrabold text-ink">
+                            ₹{yearQ.totalAmount.toLocaleString("en-IN")}
+                            <span className="ml-1 text-xs font-normal text-muted-foreground">(incl. GST · No {BRAND.trialDays}-day trial)</span>
+                          </p>
+                          {hasRef && <p className="text-xs font-semibold text-emerald-700">₹{yearQ.discountAmount} referral discount applied</p>}
+                        </div>
+                        <div className="mt-4">
+                          <PayPlanButton planType="yearly" label={`Pay ₹${yearQ.totalAmount.toLocaleString("en-IN")}`} variant="primary" />
+                        </div>
                       </div>
                     </div>
-                    <div className="card-pp flex flex-col justify-between bg-white p-4 ring-2 ring-brand">
-                      <div>
-                        <p className="text-xs font-bold text-brand uppercase">1 Year · Custom Domain Plan</p>
-                        <p className="mt-1 text-2xl font-extrabold text-ink">
-                          ₹{yearQ.totalAmount.toLocaleString("en-IN")}
-                          <span className="ml-1 text-xs font-normal text-muted-foreground">(incl. GST)</span>
-                        </p>
-                        {hasRef && <p className="text-xs font-semibold text-emerald-700">₹{yearQ.discountAmount} referral discount applied</p>}
-                      </div>
-                      <div className="mt-4">
-                        <PayPlanButton planType="yearly" label={`Pay ₹${yearQ.totalAmount.toLocaleString("en-IN")}`} variant="primary" />
-                      </div>
-                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Need help? Contact {BRAND.supportEmail}. Once payment completes, click Publish below to go live.
+                    </p>
+                    {!canStartTrial && <PublishForm blocked={true} lang={lang} />}
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    Need help? Contact {BRAND.supportEmail}. Once payment completes, click Publish below to go live.
-                  </p>
-                  <PublishForm blocked={true} lang={lang} />
                 </div>
               );
             })()}

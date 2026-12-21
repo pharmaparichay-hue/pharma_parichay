@@ -347,12 +347,39 @@ export async function platformStats() {
   return { stores, districts, fresh };
 }
 
+// ---------- Plan & trial access helpers ----------
+
+export function hasPaidPlan(store: { plan_expires_at?: string | null }): boolean {
+  return Boolean(store.plan_expires_at && new Date(store.plan_expires_at).getTime() > Date.now());
+}
+
+export function hasActiveTrial(store: { trial_ends_at?: string | null }): boolean {
+  return Boolean(store.trial_ends_at && new Date(store.trial_ends_at).getTime() > Date.now());
+}
+
+export function hasActiveAccess(store: {
+  plan_expires_at?: string | null;
+  trial_ends_at?: string | null;
+}): boolean {
+  return hasPaidPlan(store) || hasActiveTrial(store);
+}
+
+export function isTrialExpired(store: {
+  plan_expires_at?: string | null;
+  trial_ends_at?: string | null;
+}): boolean {
+  return !hasPaidPlan(store) && Boolean(store.trial_ends_at && new Date(store.trial_ends_at).getTime() <= Date.now());
+}
+
 // ---------- Single store ----------
 
 export async function getStoreBySlug(slug: string): Promise<StoreListItem | undefined> {
   const db = await getDbAndEnsureSeed();
   const doc = await db.collection("stores").findOne({ slug, status: "live" } as any);
-  return doc ? enrich(doc) : undefined;
+  if (!doc) return undefined;
+  const item = await enrich(doc);
+  if (item.is_sample === 1 || hasActiveAccess(item)) return item;
+  return undefined;
 }
 
 export async function getAnyStoreBySlug(slug: string): Promise<StoreListItem | undefined> {
@@ -377,7 +404,10 @@ export async function getStoreByCustomDomain(domain: string): Promise<StoreListI
     domain_verified: 1,
     status: "live",
   } as any);
-  return doc ? enrich(doc) : undefined;
+  if (!doc) return undefined;
+  const item = await enrich(doc);
+  if (item.is_sample === 1 || hasPaidPlan(item)) return item;
+  return undefined;
 }
 
 export async function getAnyStoreByCustomDomain(domain: string): Promise<StoreListItem | undefined> {

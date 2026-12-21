@@ -9,7 +9,8 @@ import { getDbAndEnsureSeed } from "@/lib/db";
 import { nextId } from "@/lib/mongodb";
 import { requireUser } from "@/lib/auth";
 import { cleanCustomDomain, CNAME_TARGET, SERVER_IP } from "@/lib/domains";
-import { getLicences, getStoreByOwner, STATES, STORE_TYPES, type StoreListItem } from "@/lib/stores";
+import { BRAND } from "@/lib/brand";
+import { getLicences, getStoreByOwner, hasActiveTrial, hasPaidPlan, STATES, STORE_TYPES, type StoreListItem } from "@/lib/stores";
 import { deleteUpload, saveUpload } from "@/lib/uploads";
 import { getAgentByCode, linkStoreToAgentCode } from "@/lib/referrals";
 import {
@@ -595,16 +596,22 @@ export async function publishAction(_: StepState, form: FormData): Promise<StepS
   const licences = await getLicences(store.id);
   const missing = missingForPublish(store, licences.length);
   if (missing.length) return { error: `Still missing: ${missing.map((m) => m.text).join(", ")}.` };
-  const planExp = (store as unknown as { plan_expires_at?: string | null }).plan_expires_at;
-  const hasPaidPlan = Boolean(planExp && new Date(planExp).getTime() > Date.now());
-  if (!hasPaidPlan) {
-    return { error: "Please complete plan payment above to publish your website live." };
+  const hasPaid = hasPaidPlan(store);
+  const hasTrial = hasActiveTrial(store);
+  const canStartTrial = !hasPaid && !store.trial_ends_at;
+  if (!hasPaid && !hasTrial && !canStartTrial) {
+    return { error: "Your 7-day free trial has ended. Please complete plan payment above to publish your website live." };
   }
   if (form.get("declaration") !== "on") return { error: "Please tick the declaration to publish." };
   const db = await getDbAndEnsureSeed();
-  await col(db, "stores").updateOne({ _id: store.id }, {
-    $set: { status: "live", published_at: new Date().toISOString() },
-  });
+  const updateFields: Record<string, unknown> = {
+    status: "live",
+    published_at: new Date().toISOString(),
+  };
+  if (canStartTrial) {
+    updateFields.trial_ends_at = new Date(Date.now() + BRAND.trialDays * 24 * 60 * 60 * 1000).toISOString();
+  }
+  await col(db, "stores").updateOne({ _id: store.id }, { $set: updateFields });
   await markStep(store.id, "publish");
   revalidatePath("/", "layout");
   redirect("/dashboard?welcome=1");

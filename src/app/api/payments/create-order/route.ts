@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { getUser } from "@/lib/auth";
 import { getStoreByOwner } from "@/lib/stores";
-import { getStoreReferral } from "@/lib/referrals";
 import {
   calculatePlanQuote,
   createPaymentRecord,
   isRazorpayConfigured,
+  isReferralDiscountEligible,
   type PlanType,
 } from "@/lib/payments";
 
@@ -22,8 +22,8 @@ export async function POST(req: Request) {
 
   const body = (await req.json().catch(() => ({}))) as { planType?: string };
   const planType: PlanType = body.planType === "half_yearly" ? "half_yearly" : "yearly";
-  const referral = await getStoreReferral(store.id);
-  const quote = calculatePlanQuote(planType, Boolean(referral));
+  const hasRefDiscount = await isReferralDiscountEligible(store.id);
+  const quote = calculatePlanQuote(planType, hasRefDiscount);
   const amountPaise = quote.totalAmount * 100;
 
   if (isRazorpayConfigured()) {

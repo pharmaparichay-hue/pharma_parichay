@@ -49,7 +49,7 @@ export default async function UpDistrictPage({ params }: { params: Params }) {
     ? [
         [
           `${d.nameHi} ज़िले या गाँव में मेडिकल स्टोर की वेबसाइट कितने में बनती है?`,
-          `${BRAND.name} पर ${d.nameHi} के सभी शहरों, तहसीलों और गाँवों के मेडिकल स्टोर के लिए 1 साल का सबडोमेन प्लान ₹${BRAND.priceHalfYearly} (+GST) और 1 साल का कस्टम डोमेन प्लान ₹${BRAND.priceYearly} (+GST) में उपलब्ध है — जिसमें SSL, QR पोस्टर और 1 साल WhatsApp सपोर्ट शामिल है।`,
+          `${BRAND.name} पर ${d.nameHi} के सभी शहरों, तहसीलों और गाँवों के मेडिकल स्टोर के लिए 1 साल का सबडोमेन प्लान ₹${BRAND.priceHalfYearly} (+GST, 7-दिन मुफ़्त ट्रायल) और 1 साल का कस्टम डोमेन प्लान ₹${BRAND.priceYearly} (+GST, बिना ट्रायल) में उपलब्ध है — जिसमें SSL, QR पोस्टर और 1 साल WhatsApp सपोर्ट शामिल है।`,
         ],
         [
           `क्या गाँव या छोटे कस्बे के मेडिकल स्टोर बिना कंप्यूटर के इसे चला सकते हैं?`,
@@ -67,7 +67,7 @@ export default async function UpDistrictPage({ params }: { params: Params }) {
     : [
         [
           `How much does a medical store website cost in ${d.name}, Uttar Pradesh?`,
-          `With ${BRAND.name}, pharmacies across ${d.name} city, tehsils, and villages can launch their complete website for ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")}/year (+GST) on Subdomain or ₹${BRAND.priceYearly.toLocaleString("en-IN")}/year (+GST) on Custom Domain — including SSL, counter QR poster, and 1 year WhatsApp technical support.`,
+          `With ${BRAND.name}, pharmacies across ${d.name} city, tehsils, and villages can launch their complete website for ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")}/year (+GST) on Subdomain (with 7-day free trial) or ₹${BRAND.priceYearly.toLocaleString("en-IN")}/year (+GST) on Custom Domain (no 7-day trial) — including SSL, counter QR poster, and 1 year WhatsApp technical support.`,
         ],
         [
           `Can a medical store in a ${d.name} village or town run it without a computer?`,
@@ -129,7 +129,7 @@ export default async function UpDistrictPage({ params }: { params: Params }) {
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink/75 sm:text-lg">
             {hi
               ? `${label} ज़िले के हर शहर, कस्बे और गाँव के मेडिकल स्टोर के लिए सबसे सस्ता, आसान और भरोसेमंद ऑनलाइन परिचय — Form 20/21 लाइसेंस, फार्मासिस्ट विवरण, साप्ताहिक स्टॉक और काउंटर QR कोड सिर्फ 10 मिनट में लाइव करें।`
-              : `Launch your licensed medical store website in ${d.name} (cities, tehsils & villages) in 10 minutes — display Form 20/21 licence, registered pharmacist, weekly medicine stock & counter QR. Cheapest & easiest in UP: ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")} (6m) / ₹${BRAND.priceYearly.toLocaleString("en-IN")} (1y).`}
+              : `Launch your licensed medical store website in ${d.name} (cities, tehsils & villages) in 10 minutes — display Form 20/21 licence, registered pharmacist, weekly medicine stock & counter QR. Cheapest & easiest in UP: ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")}/yr (Subdomain · 7-day trial) / ₹${BRAND.priceYearly.toLocaleString("en-IN")}/yr (Custom Domain).`}
           </p>
 
           <div className="mt-7 flex flex-wrap gap-3">
@@ -151,12 +151,12 @@ export default async function UpDistrictPage({ params }: { params: Params }) {
               <CheckCircle2 className="size-5" />
             </span>
             <h2 className="mt-4 text-lg font-bold text-ink">
-              {hi ? `सबसे किफ़ायती (₹${BRAND.priceHalfYearly} / 6 माह)` : `Cheapest in UP (₹${BRAND.priceHalfYearly.toLocaleString("en-IN")} / 6m)`}
+              {hi ? `सबसे किफ़ायती (₹${BRAND.priceHalfYearly} / साल)` : `Cheapest in UP (₹${BRAND.priceHalfYearly.toLocaleString("en-IN")} / year)`}
             </h2>
             <p className="mt-1.5 text-sm text-muted-foreground">
               {hi
-                ? `${label} के स्टोर मालिकों के लिए 1 साल का प्लान सिर्फ ₹${BRAND.priceYearly} (+GST) — कोई छुपा हुआ सर्वर या डेवलपर चार्ज नहीं।`
-                : `1-Year plan just ₹${BRAND.priceYearly.toLocaleString("en-IN")} (+GST) for ${d.name} pharmacies — zero developer or server fees, with 1 year tech call support.`}
+                ? `${label} के स्टोर मालिकों के लिए 1 साल का सबडोमेन प्लान सिर्फ ₹${BRAND.priceHalfYearly} (+GST, 7-दिन ट्रायल) और कस्टम डोमेन ₹${BRAND.priceYearly} (+GST) — कोई छुपा हुआ सर्वर या डेवलपर चार्ज नहीं।`
+                : `1-Year Subdomain plan just ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")} (+GST, 7-day trial) or Custom Domain ₹${BRAND.priceYearly.toLocaleString("en-IN")} (+GST) for ${d.name} pharmacies — zero developer fees, with 1 year WhatsApp tech support.`}
             </p>
           </div>
 

@@ -32,21 +32,23 @@ export default async function PlansPage() {
     lang === "hi"
       ? [
           `मुफ़्त स्टोर सबडोमेन (yourstore.${BRAND.domain})`,
-          "1 साल की पूरी वैधता और तुरंत एक्टिवेशन",
+          `${BRAND.trialDays} दिनों का मुफ़्त ट्रायल (बिना कार्ड के शुरू करें)`,
         ]
       : [
           `Free store subdomain (yourstore.${BRAND.domain})`,
-          "Full 1-year validity with instant activation",
+          `${BRAND.trialDays}-day free trial included before billing`,
         ];
   const yearlyDomainPoints =
     lang === "hi"
       ? [
           "अपना खुद का कस्टम डोमेन जोड़ें (GoDaddy, Namecheap, Hostinger आदि से आपका खरीदा हुआ डोमेन)",
           "आपके कस्टम डोमेन को वेबसाइट से कनेक्ट और वेरीफ़ाई करने में हमारी टीम की पूरी मदद",
+          "सीधे पेड एक्टिवेशन (कस्टम डोमेन पर 7-दिन मुफ़्त ट्रायल लागू नहीं)",
         ]
       : [
           "Connect your own custom domain (purchased separately from Namecheap, GoDaddy, Hostinger, etc.)",
           "Full setup support from our team to connect & verify your domain",
+          "Direct paid activation (no 7-day free trial on Custom Domain plan)",
         ];
   return (
     <>
@@ -66,7 +68,7 @@ export default async function PlansPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           {/* 1 Year Subdomain Plan */}
           <div className="card-pp relative overflow-hidden p-8">
-            <span className="chip chip-grey absolute top-6 right-6">1 Year · Subdomain</span>
+            <span className="chip chip-grey absolute top-6 right-6">1 Year · {BRAND.trialDays}-Day Trial</span>
             <p className="text-sm font-bold text-brand">1 YEAR · SUBDOMAIN PLAN</p>
             <h2 className="mt-1 text-2xl font-extrabold">{t("Everything to publish your store", lang)}</h2>
             <p className="mt-6 flex flex-wrap items-baseline gap-2.5">
@@ -75,7 +77,7 @@ export default async function PlansPage() {
               <span className="pb-1 text-sm text-muted-foreground">+ 18% GST {lang === "hi" ? "/ साल" : "/ year"}</span>
             </p>
             <p className="text-sm text-muted-foreground">
-              ₹{halfYearlyWithGst.toLocaleString("en-IN")} {lang === "hi" ? "GST सहित · 1 साल वैधता" : "including GST · 1 year validity"}
+              ₹{halfYearlyWithGst.toLocaleString("en-IN")} {lang === "hi" ? `GST सहित · 1 साल वैधता · ${BRAND.trialDays}-दिन मुफ़्त ट्रायल` : `including GST · 1 year validity · ${BRAND.trialDays}-day free trial included`}
             </p>
             <ul className="mt-6 space-y-3 text-sm">
               {subdomainPoints.map((pt) => (
@@ -99,7 +101,7 @@ export default async function PlansPage() {
               <span className="pb-1 text-sm text-muted-foreground">+ 18% GST {lang === "hi" ? "/ साल" : "/ year"}</span>
             </p>
             <p className="text-sm text-muted-foreground">
-              ₹{yearlyWithGst.toLocaleString("en-IN")} {lang === "hi" ? "प्रति वर्ष (GST सहित) · 1 साल वैधता" : "a year including GST · 1 year validity"}
+              ₹{yearlyWithGst.toLocaleString("en-IN")} {lang === "hi" ? "प्रति वर्ष (GST सहित) · 1 साल वैधता · बिना 7-दिन ट्रायल" : "a year including GST · 1 year validity · no 7-day free trial"}
             </p>
             <ul className="mt-6 space-y-3 text-sm">
               {yearlyDomainPoints.map((pt) => (

@@ -336,8 +336,8 @@ export function CtaBand({ lang = "en" }: { lang?: Lang } = {}) {
             </h2>
             <p className="mt-3 text-base leading-relaxed text-[#465a78]">
               {hi
-                ? "10 मिनट में लाइव वेबसाइट। न कोई डेवलपर, न सर्वर, न कोई झंझट।"
-                : "Website live in 10 minutes. No developer, no server, no hassle."}
+                ? `पहले ${BRAND.trialDays} दिन सबडोमेन पर मुफ़्त। न कोई डेवलपर, न सर्वर, न कोई झंझट।`
+                : `First ${BRAND.trialDays} days free on subdomain. No developer, no server, no hassle.`}
             </p>
             <p className="mt-1.5 text-sm font-semibold text-[#0d3c91]">
               {BRAND.nameHi}: आज ही अपने मेडिकल स्टोर की वेबसाइट बनाएं

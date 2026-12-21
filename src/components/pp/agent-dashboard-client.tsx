@@ -80,7 +80,7 @@ export function AgentDashboardControls({
   const [showUpiEdit, setShowUpiEdit] = useState(false);
 
   const whatsappText = encodeURIComponent(
-    `Apne medical store ki website 10 minute me banayein Pharma Parichay par. Mera referral code use karein: ${agent.code} — ${inviteUrl}`,
+    `Apne medical store ki website 10 minute me banayein Pharma Parichay par (7 din free trial). Mera referral code use karein: ${agent.code} — ${inviteUrl}`,
   );
 
   function copy(text: string, which: "code" | "link") {

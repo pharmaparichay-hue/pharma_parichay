@@ -27,6 +27,7 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
       title: t("Company", lang),
       links: [
         { href: "/about", label: t("About us", lang) },
+        { href: "/contact", label: lang === "hi" ? "संपर्क करें" : "Contact us" },
         { href: "/blog", label: lang === "hi" ? "ब्लॉग" : "Blog" },
         { href: "/terms", label: t("Terms & Conditions", lang) },
         { href: "/privacy", label: t("Privacy Policy", lang) },

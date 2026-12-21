@@ -37,7 +37,7 @@ export default async function AdminReferralsPage({
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight">Agent Referrals &amp; Payouts</h1>
           <p className="text-sm text-muted-foreground">
-            Click any agent to view registered stores, withdrawal requests, and wallet balance (₹{BRAND.agentCommissionHalfYearly} 6m / ₹{BRAND.agentCommissionYearly} 1y).
+            Click any agent to view registered stores, withdrawal requests, and wallet balance (₹{BRAND.agentCommissionHalfYearly} Subdomain / ₹{BRAND.agentCommissionYearly} Custom Domain).
           </p>
         </div>
         <div className="flex flex-wrap gap-2 text-xs">

@@ -110,7 +110,7 @@ const CHECKLIST_GROUPS = [
       "This week's closing stock exported from billing software",
       "Accepted formats: Excel (.xlsx) or CSV (up to 8 MB)",
       "Columns: Medicine name, batch, expiry, MRP, sale rate & stock",
-      "Instant activation with 1-year Subdomain or Custom Domain plan",
+      "7-day free trial included on Subdomain — no card needed to start",
     ],
   },
 ];
@@ -551,16 +551,16 @@ export default async function StoreSetupGuide() {
               part={t("PART 7", lang)}
               Icon={BadgeCheck}
               title={t("Plans & pricing", lang)}
-              subtitle={t("Choose a transparent 1-year Subdomain or Custom Domain plan to publish your medical store.", lang)}
+              subtitle={t("Every new medical store starts with a 7-day free trial on subdomain — no credit card required.", lang)}
             />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               <div className="card-pp p-5 sm:p-6">
                 <div className="flex gap-3">
                   <StepBadge num={1} />
                   <div>
-                    <h3 className="font-bold text-ink">{t("1 Year Subdomain Plan", lang)}</h3>
+                    <h3 className="font-bold text-ink">{t("7 days free trial (Subdomain)", lang)}</h3>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      {t("Get your store website on yourstore.pharmaparichay.com with SSL, counter QR poster, weekly stock upload, and 1 year WhatsApp technical support for ₹499/year + 18% GST.", lang)}
+                      {t("Register, verify your licences, publish your store website on subdomain, print your QR poster and upload weekly stock completely free for 7 days. Custom domain plans start directly at ₹999/year with no 7-day trial.", lang)}
                     </p>
                   </div>
                 </div>
@@ -573,7 +573,7 @@ export default async function StoreSetupGuide() {
                       ₹{BRAND.priceHalfYearly} – ₹{BRAND.priceYearly}/{t("year", lang)} + 18% GST
                     </h3>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      {t("1-year Subdomain plan (₹499 + GST) or 1-year Custom Domain plan (₹999 + GST).", lang)}{" "}
+                      {t("1-year Subdomain plan (₹499 + GST) or 1-year Custom Domain plan (₹999 + GST, no 7-day trial).", lang)}{" "}
                       <Link href="/plans" className="font-semibold text-brand hover:underline">
                         {t("View full plans", lang)} →
                       </Link>
@@ -622,7 +622,7 @@ export default async function StoreSetupGuide() {
                 <h3 className="mt-3 font-bold text-ink">{t("E-mail support", lang)}</h3>
                 <p className="mt-1 text-sm font-medium text-brand">{BRAND.supportEmail}</p>
               </a>
-              <Link href="/s/sanjeevani-medical-hall" className="card-pp card-hover p-5">
+              <Link href="/s/sanjeevani-care-pharmacy" className="card-pp card-hover p-5">
                 <Store className="size-6 text-brand" />
                 <h3 className="mt-3 font-bold text-ink">{t("Sample store", lang)}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{t("See a live store website", lang)} →</p>
@@ -652,7 +652,7 @@ export default async function StoreSetupGuide() {
               <div>
                 <h2 className="text-xl font-bold text-ink">{t("Ready to put your store online?", lang)}</h2>
                 <p className="text-sm text-muted-foreground">
-                  {t("Launch your medical store website in about 10 minutes.", lang)}
+                  {t("Start free for 7 days on Subdomain — takes about 10 minutes.", lang)}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">

@@ -46,6 +46,17 @@ export function isRazorpayConfigured(): boolean {
   return Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
 }
 
+export async function isReferralDiscountEligible(storeId: number): Promise<boolean> {
+  const db = await getDbAndEnsureSeed();
+  const referral = await col(db, "referrals").findOne({ store_id: storeId });
+  if (!referral) return false;
+  if (referral.status === "rejected" || referral.status === "plan_paid" || referral.status === "paid") {
+    return false;
+  }
+  const paidCount = await col(db, "payments").countDocuments({ store_id: storeId, status: "paid" });
+  return paidCount === 0;
+}
+
 export function calculatePlanQuote(planType: PlanType, hasReferral: boolean): PriceQuote {
   const isYearly = planType === "yearly";
   const baseAmount = isYearly ? BRAND.priceYearly : BRAND.priceHalfYearly;
@@ -173,9 +184,9 @@ export async function completePaymentAndActivatePlan(input: {
     );
   }
 
-  // Automatically unlock Agent Referral commission when first plan is paid
+  // Automatically unlock Agent Referral commission once on the first paid plan only
   const referral = await col(db, "referrals").findOne({ store_id: storeId });
-  if (referral && referral.status !== "paid" && referral.status !== "rejected") {
+  if (referral && referral.status !== "plan_paid" && referral.status !== "paid" && referral.status !== "rejected") {
     const commission =
       planType === "yearly" ? BRAND.agentCommissionYearly : BRAND.agentCommissionHalfYearly;
     await col(db, "referrals").updateOne(

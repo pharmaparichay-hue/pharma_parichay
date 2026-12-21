@@ -4,9 +4,9 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, BadgeCheck, Check, CreditCard, Receipt, ShieldCheck } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { formatDate } from "@/lib/brand";
-import { getStoreByOwner } from "@/lib/stores";
+import { getStoreByOwner, hasActiveTrial, hasPaidPlan, isTrialExpired } from "@/lib/stores";
 import { getStoreReferral } from "@/lib/referrals";
-import { calculatePlanQuote, getStorePayments, isRazorpayConfigured } from "@/lib/payments";
+import { calculatePlanQuote, getStorePayments, isRazorpayConfigured, isReferralDiscountEligible } from "@/lib/payments";
 import { PayPlanButton } from "@/components/pp/razorpay-checkout";
 
 export const metadata: Metadata = { title: "Billing & Plans" };
@@ -26,12 +26,15 @@ export default async function DashboardBillingPage() {
   const store = await getStoreByOwner(user.id);
   if (!store) redirect("/dashboard/setup");
 
-  const [referral, payments] = await Promise.all([
+  const [referral, payments, hasReferral] = await Promise.all([
     getStoreReferral(store.id),
     getStorePayments(store.id),
+    isReferralDiscountEligible(store.id),
   ]);
 
-  const hasReferral = Boolean(referral);
+  const hasPaid = hasPaidPlan(store);
+  const trialActive = !hasPaid && hasActiveTrial(store);
+  const trialExpired = isTrialExpired(store);
   const halfQuote = calculatePlanQuote("half_yearly", hasReferral);
   const yearQuote = calculatePlanQuote("yearly", hasReferral);
   const razorpayReady = isRazorpayConfigured();
@@ -46,8 +49,12 @@ export default async function DashboardBillingPage() {
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Billing &amp; Subscription</h1>
           <p className="text-sm text-muted-foreground">
             {store.name} ·{" "}
-            {(store as unknown as { plan_expires_at?: string | null }).plan_expires_at ? (
-              <>Plan active until <strong className="text-ink">{formatDate((store as unknown as { plan_expires_at?: string | null }).plan_expires_at)}</strong></>
+            {hasPaid && store.plan_expires_at ? (
+              <>Plan active until <strong className="text-ink">{formatDate(store.plan_expires_at)}</strong></>
+            ) : trialActive && store.trial_ends_at ? (
+              <>7-Day Free Trial active until <strong className="text-emerald-700">{formatDate(store.trial_ends_at)}</strong></>
+            ) : trialExpired && store.trial_ends_at ? (
+              <strong className="text-red-600">7-day trial ended on {formatDate(store.trial_ends_at)} — choose a plan below</strong>
             ) : (
               <strong className="text-amber-700">No active plan — choose a plan below</strong>
             )}
@@ -71,7 +78,7 @@ export default async function DashboardBillingPage() {
           <div>
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-bold text-brand">1 YEAR · SUBDOMAIN PLAN</p>
-              <span className="chip chip-grey">365 Days · Subdomain</span>
+              <span className="chip chip-grey">365 Days · 7-Day Trial</span>
             </div>
             <p className="mt-4 flex flex-wrap items-baseline gap-2.5">
               <span className="text-lg font-bold text-muted-foreground line-through">
@@ -149,7 +156,11 @@ export default async function DashboardBillingPage() {
         {payments.length === 0 ? (
           <div className="p-8 text-center text-sm text-muted-foreground">
             <CreditCard className="mx-auto mb-2 size-7 opacity-50" />
-            No payments yet. Choose a 1-year plan above to activate your store subscription.
+            {trialActive && store.trial_ends_at
+              ? `No payments yet. Your store is currently on 7-day free trial until ${formatDate(store.trial_ends_at)}.`
+              : trialExpired && store.trial_ends_at
+                ? `No payments yet. Your 7-day free trial ended on ${formatDate(store.trial_ends_at)}. Choose a 1-year plan above to reactivate.`
+                : "No payments yet. Choose a 1-year plan above to activate your store subscription."}
           </div>
         ) : (
           <div className="overflow-x-auto">

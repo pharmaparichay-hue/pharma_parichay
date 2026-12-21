@@ -91,11 +91,28 @@ export async function districtCompliance(): Promise<DistrictRow[]> {
 
 export type AdminStoreFilter = "all" | "pending" | "overdue" | "expiring" | "draft";
 
-export async function adminStores(filter: AdminStoreFilter, q?: string): Promise<Array<StoreListItem & { owner_email: string | null; licence_expiring: number }>> {
+export type AdminStorePaymentSummary = {
+  total_amount: number;
+  plan_type: string;
+  razorpay_payment_id: string | null;
+  paid_at: string | null;
+  mode: string;
+};
+
+export type AdminStoreItem = StoreListItem & {
+  owner_email: string | null;
+  licence_expiring: number;
+  paid_total: number;
+  payment_count: number;
+  latest_payment: AdminStorePaymentSummary | null;
+};
+
+export async function adminStores(filter: AdminStoreFilter, q?: string): Promise<AdminStoreItem[]> {
   const mdb = await getDbAndEnsureSeed();
   const storesCol = mdb.collection("stores");
   const usersCol = mdb.collection("users");
   const pubsCol = mdb.collection("stock_publications");
+  const paymentsCol = mdb.collection("payments");
 
   const where: any = {};
   if (filter === "draft") where.status = "draft";
@@ -113,6 +130,21 @@ export async function adminStores(filter: AdminStoreFilter, q?: string): Promise
     const last_published = pub?.published_at ?? null;
     const item_count = pub?.item_count ?? null;
     const user = s.owner_id ? await usersCol.findOne({ _id: s.owner_id }) : null;
+    const paidPayments = await paymentsCol
+      .find({ store_id: s._id, status: "paid" })
+      .sort({ paid_at: -1, _id: -1 })
+      .toArray();
+    const paid_total = paidPayments.reduce((sum: number, p: any) => sum + (Number(p.total_amount) || 0), 0);
+    const latest = paidPayments[0];
+    const latest_payment: AdminStorePaymentSummary | null = latest
+      ? {
+          total_amount: Number(latest.total_amount) || 0,
+          plan_type: String(latest.plan_type ?? ""),
+          razorpay_payment_id: latest.razorpay_payment_id ? String(latest.razorpay_payment_id) : null,
+          paid_at: latest.paid_at ? String(latest.paid_at) : (latest.created_at ? String(latest.created_at) : null),
+          mode: String(latest.mode ?? "razorpay"),
+        }
+      : null;
     const licence_expiring = s.licence_valid_until ? (s.licence_valid_until <= new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString().split("T")[0] ? 1 : 0) : 0;
 
     let match = true;
@@ -133,10 +165,13 @@ export async function adminStores(filter: AdminStoreFilter, q?: string): Promise
       ...s, id: s._id, last_published, item_count,
       owner_email: user?.email ?? null,
       licence_expiring,
+      paid_total,
+      payment_count: paidPayments.length,
+      latest_payment,
     };
   }));
 
-  return results.filter(Boolean) as Array<StoreListItem & { owner_email: string | null; licence_expiring: number }>;
+  return results.filter(Boolean) as AdminStoreItem[];
 }
 
 export type AdminComplaint = {

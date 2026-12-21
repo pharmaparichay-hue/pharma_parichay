@@ -623,7 +623,7 @@ export function WebsiteStep({
 
 // ---------- 7. Publish ----------
 
-export function PublishForm({ blocked, lang }: { blocked: boolean; lang: Lang }) {
+export function PublishForm({ blocked, label, lang }: { blocked: boolean; label?: string; lang: Lang }) {
   const [state, action, pending] = useActionState<StepState, FormData>(publishAction, {});
   return (
     <form action={action} className="space-y-4">
@@ -634,7 +634,7 @@ export function PublishForm({ blocked, lang }: { blocked: boolean; lang: Lang })
       <FormMessage error={state.error} />
       <div className="flex items-center justify-between gap-3 border-t border-border pt-5">
         <Link href="/dashboard/setup/website" className="btn btn-outline">{t("Back", lang)}</Link>
-        <button disabled={pending || blocked} className="btn btn-lg btn-saffron">{pending ? t("Publishing…", lang) : <><Rocket /> {t("Publish my website", lang)}</>}</button>
+        <button disabled={pending || blocked} className="btn btn-lg btn-saffron">{pending ? t("Publishing…", lang) : <><Rocket /> {label ?? t("Publish my website", lang)}</>}</button>
       </div>
     </form>
   );
