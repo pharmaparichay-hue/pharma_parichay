@@ -12,7 +12,7 @@ import type { ColumnMap } from "@/lib/stock-fields";
 import { qrSvg } from "@/lib/qr";
 import { ownerResolveComplaintAction, republishAction } from "@/app/actions";
 import { QuickStockGrid } from "@/components/pp/quick-stock-grid";
-import { StockUpload } from "@/components/pp/stock-upload";
+import { MargExportGuide, StockUpload } from "@/components/pp/stock-upload";
 import { Circle, PencilLine } from "lucide-react";
 import { CopyLink } from "@/components/pp/copy-link";
 import { WhatsAppSupportLink } from "@/components/pp/whatsapp-support";
@@ -244,7 +244,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-6">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
         <section className="card-pp scroll-mt-6 p-4 sm:p-6" id="stock-upload">
           <h2 className="text-lg font-bold sm:text-xl">{t("Publish this week's stock", lang)}</h2>
           <p className="mt-1 mb-4 text-xs text-muted-foreground sm:mb-5 sm:text-sm">{t("Upload the stock file from your billing software. It goes live on your website immediately and is saved with today's date.", lang)}</p>
@@ -276,6 +276,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           )}
         </section>
       </div>
+
+      <MargExportGuide lang={lang} />
 
       <QuickStockGrid
         initialItems={currentStock}
