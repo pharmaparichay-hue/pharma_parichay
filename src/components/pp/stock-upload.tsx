@@ -56,8 +56,6 @@ export function StockUpload({ savedMap, lang = "en" }: { savedMap?: ColumnMap; l
       <FormMessage error={state.error} ok={state.ok} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-4">
-          <a href="/sample-stock.csv" download className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"><Download className="size-4" /> {t("Sample file", lang)}</a>
-          <a href="/marg-sample-stock.csv" download className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"><FileSpreadsheet className="size-4" /> {lang === "hi" ? "Marg ERP सैंपल" : "Marg ERP sample"}</a>
           {headers.length > 0 && !state.error && (
             <button type="button" onClick={() => setShowMap((v) => !v)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
               <Columns3 className="size-4" /> {showMap ? t("Hide columns", lang) : t("Columns wrong? Fix them", lang)}
@@ -77,21 +75,52 @@ export function StockUpload({ savedMap, lang = "en" }: { savedMap?: ColumnMap; l
           </span>
           <ChevronDown className="size-4 text-muted-foreground" />
         </summary>
-        <ol className="mt-3 list-decimal space-y-1.5 pl-5 leading-relaxed text-muted-foreground">
-          {lang === "hi" ? (
-            <>
-              <li>अपने <strong>Marg ERP</strong> में <strong>Reports → Inventory / Stock Statement → Closing Stock</strong> खोलें।</li>
-              <li>ऊपर <strong>Export → Excel (.xlsx) या CSV</strong> पर क्लिक करके फ़ाइल सेव करें (ऊपर स्टोर नाम की लाइनें हों तो भी चलेगा)।</li>
-              <li>यहाँ वही फ़ाइल चुनें और <strong>Upload &amp; publish</strong> दबाएँ — Marg के कॉलम (Item Description, Co.Name, Batch No., Exp. Date, M.R.P., S.Rate, Cl. Qty) अपने आप मैच हो जाएँगे!</li>
-            </>
-          ) : (
-            <>
-              <li>In <strong>Marg ERP</strong>, open <strong>Reports → Inventory / Stock Statement → Closing Stock</strong>.</li>
-              <li>Click <strong>Export → Excel (.xlsx) or CSV</strong> and save the file (title rows at the top are automatically skipped).</li>
-              <li>Select that file above and click <strong>Upload &amp; publish</strong> — Marg columns (Item Description, Co.Name, Batch No., Exp. Date, M.R.P., S.Rate, Cl. Qty) auto-match in one click!</li>
-            </>
-          )}
-        </ol>
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          <div className="overflow-hidden rounded-xl border border-border bg-white p-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/guide/marg-step-1.jpg" alt="Step 1: Open Closing Stock in Marg ERP" className="aspect-video w-full rounded-lg border border-border/60 object-cover" />
+            <p className="mt-2.5 font-bold text-ink">
+              {lang === "hi" ? "1. Closing Stock खोलें" : "1. Open Closing Stock"}
+            </p>
+            <p className="mt-1 leading-relaxed text-muted-foreground">
+              {lang === "hi"
+                ? "Marg ERP में Reports → Inventory / Stock Statement → Closing Stock खोलें।"
+                : "In Marg ERP, open Reports → Inventory / Stock Statement → Closing Stock."}
+            </p>
+          </div>
+          <div className="overflow-hidden rounded-xl border border-border bg-white p-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/guide/marg-step-2.jpg" alt="Step 2: Export Excel or CSV from Marg ERP" className="aspect-video w-full rounded-lg border border-border/60 object-cover" />
+            <p className="mt-2.5 font-bold text-ink">
+              {lang === "hi" ? "2. Excel / CSV एक्सपोर्ट करें" : "2. Export Excel or CSV"}
+            </p>
+            <p className="mt-1 leading-relaxed text-muted-foreground">
+              {lang === "hi"
+                ? "Export → Excel (.xlsx) या CSV चुनें और फ़ाइल सेव करें (शीर्ष की टाइटल लाइनें अपने आप हट जाएँगी)।"
+                : "Click Export → Excel (.xlsx) or CSV and save the file (title rows at top are auto-skipped)."}
+            </p>
+          </div>
+          <div className="overflow-hidden rounded-xl border border-border bg-white p-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/guide/marg-step-3.jpg" alt="Step 3: Upload and publish on Pharma Parichay" className="aspect-video w-full rounded-lg border border-border/60 object-cover" />
+            <p className="mt-2.5 font-bold text-ink">
+              {lang === "hi" ? "3. अपलोड व पब्लिश करें" : "3. Upload & publish"}
+            </p>
+            <p className="mt-1 leading-relaxed text-muted-foreground">
+              {lang === "hi"
+                ? "ऊपर फ़ाइल चुनकर Upload & publish दबाएँ — Marg के सभी कॉलम 1 क्लिक में ऑटो-मैच हो जाएँगे!"
+                : "Select the file above and click Upload & publish — all Marg columns auto-match in one click!"}
+            </p>
+          </div>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-border/70 pt-3">
+          <a href="/sample-stock.csv" download className="btn btn-outline px-3 py-1.5 text-xs">
+            <Download className="size-3.5" /> {t("Sample file", lang)}
+          </a>
+          <a href="/marg-sample-stock.csv" download className="btn btn-outline px-3 py-1.5 text-xs">
+            <FileSpreadsheet className="size-3.5" /> {lang === "hi" ? "Marg ERP सैंपल" : "Marg ERP sample"}
+          </a>
+        </div>
       </details>
     </form>
   );
