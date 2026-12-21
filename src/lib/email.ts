@@ -21,48 +21,44 @@ function getSmtpConfig() {
   return { host, port, user, pass, from };
 }
 
-/**
- * Sends a transactional email using Gmail SMTP (nodemailer) when configured,
- * falling back to Resend REST API when only RESEND_API_KEY is set.
- */
-export async function sendEmail(opts: {
+async function sendViaSmtp(opts: {
   to: string;
   subject: string;
   html: string;
   text: string;
-}): Promise<EmailSendResult> {
+}): Promise<EmailSendResult | null> {
   const smtp = getSmtpConfig();
-  if (smtp) {
-    try {
-      const transporter = nodemailer.createTransport({
-        host: smtp.host,
-        port: smtp.port,
-        secure: smtp.port === 465,
-        auth: { user: smtp.user, pass: smtp.pass },
-      });
-      const info = await transporter.sendMail({
-        from: smtp.from,
-        to: opts.to,
-        subject: opts.subject,
-        html: opts.html,
-        text: opts.text,
-      });
-      return { ok: true, id: info.messageId || "", provider: "smtp" };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "SMTP send failed.";
-      return { ok: false, error: msg, provider: "smtp" };
-    }
+  if (!smtp) return null;
+  try {
+    const transporter = nodemailer.createTransport({
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.port === 465,
+      auth: { user: smtp.user, pass: smtp.pass },
+    });
+    const info = await transporter.sendMail({
+      from: smtp.from,
+      to: opts.to,
+      subject: opts.subject,
+      html: opts.html,
+      text: opts.text,
+    });
+    return { ok: true, id: info.messageId || "", provider: "smtp" };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "SMTP send failed.";
+    return { ok: false, error: msg, provider: "smtp" };
   }
+}
 
+async function sendViaResend(opts: {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+}): Promise<EmailSendResult | null> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from = process.env.RESEND_FROM_EMAIL?.trim() || `${BRAND.name} <onboarding@resend.dev>`;
-  if (!apiKey) {
-    return {
-      ok: false,
-      error: "Email not configured (set SMTP_USER & SMTP_PASS for Gmail SMTP, or RESEND_API_KEY).",
-      provider: "none",
-    };
-  }
+  if (!apiKey) return null;
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -95,7 +91,32 @@ export async function sendEmail(opts: {
   }
 }
 
-/** Send a 6-digit login OTP email. */
+/**
+ * Sends a transactional email.
+ * - `prefer: "smtp"` (default): Gmail SMTP first, Resend fallback.
+ * - `prefer: "resend"`: Resend first (used for Login OTPs), Gmail SMTP fallback.
+ */
+export async function sendEmail(opts: {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  prefer?: "smtp" | "resend";
+}): Promise<EmailSendResult> {
+  const first = opts.prefer === "resend" ? await sendViaResend(opts) : await sendViaSmtp(opts);
+  if (first) return first;
+
+  const second = opts.prefer === "resend" ? await sendViaSmtp(opts) : await sendViaResend(opts);
+  if (second) return second;
+
+  return {
+    ok: false,
+    error: "Email not configured (set SMTP_USER & SMTP_PASS for Gmail SMTP, or RESEND_API_KEY).",
+    provider: "none",
+  };
+}
+
+/** Send a 6-digit login OTP email via Resend (with SMTP fallback if Resend is unset). */
 export async function sendOtpEmail(to: string, code: string): Promise<EmailSendResult> {
   const safeCode = escapeHtml(code);
   const html = `
@@ -119,5 +140,6 @@ export async function sendOtpEmail(to: string, code: string): Promise<EmailSendR
     subject: `${code} is your ${BRAND.name} login OTP`,
     html,
     text: `Your ${BRAND.name} login OTP is ${code}. It expires in 10 minutes. Never share this code with anyone.`,
+    prefer: "resend",
   });
 }
