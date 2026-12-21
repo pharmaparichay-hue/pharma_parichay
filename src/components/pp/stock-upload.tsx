@@ -75,38 +75,38 @@ export function StockUpload({ savedMap, lang = "en" }: { savedMap?: ColumnMap; l
           </span>
           <ChevronDown className="size-4 text-muted-foreground" />
         </summary>
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
-          <div className="overflow-hidden rounded-xl border border-border bg-white p-3">
+        <div className="mt-4 grid grid-cols-1 gap-4">
+          <div className="overflow-hidden rounded-xl border border-border bg-white p-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/guide/marg-step-1.jpg" alt="Step 1: Open Closing Stock in Marg ERP" className="aspect-video w-full rounded-lg border border-border/60 object-cover" />
-            <p className="mt-2.5 font-bold text-ink">
+            <img src="/guide/marg-step-1.jpg" alt="Step 1: Open Closing Stock in Marg ERP" className="aspect-video w-full rounded-lg border border-border/60 bg-white object-contain" />
+            <p className="mt-3 text-sm font-bold text-ink">
               {lang === "hi" ? "1. Closing Stock खोलें" : "1. Open Closing Stock"}
             </p>
-            <p className="mt-1 leading-relaxed text-muted-foreground">
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
               {lang === "hi"
                 ? "Marg ERP में Reports → Inventory / Stock Statement → Closing Stock खोलें।"
                 : "In Marg ERP, open Reports → Inventory / Stock Statement → Closing Stock."}
             </p>
           </div>
-          <div className="overflow-hidden rounded-xl border border-border bg-white p-3">
+          <div className="overflow-hidden rounded-xl border border-border bg-white p-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/guide/marg-step-2.jpg" alt="Step 2: Export Excel or CSV from Marg ERP" className="aspect-video w-full rounded-lg border border-border/60 object-cover" />
-            <p className="mt-2.5 font-bold text-ink">
+            <img src="/guide/marg-step-2.jpg" alt="Step 2: Export Excel or CSV from Marg ERP" className="aspect-video w-full rounded-lg border border-border/60 bg-white object-contain" />
+            <p className="mt-3 text-sm font-bold text-ink">
               {lang === "hi" ? "2. Excel / CSV एक्सपोर्ट करें" : "2. Export Excel or CSV"}
             </p>
-            <p className="mt-1 leading-relaxed text-muted-foreground">
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
               {lang === "hi"
                 ? "Export → Excel (.xlsx) या CSV चुनें और फ़ाइल सेव करें (शीर्ष की टाइटल लाइनें अपने आप हट जाएँगी)।"
                 : "Click Export → Excel (.xlsx) or CSV and save the file (title rows at top are auto-skipped)."}
             </p>
           </div>
-          <div className="overflow-hidden rounded-xl border border-border bg-white p-3">
+          <div className="overflow-hidden rounded-xl border border-border bg-white p-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/guide/marg-step-3.jpg" alt="Step 3: Upload and publish on Pharma Parichay" className="aspect-video w-full rounded-lg border border-border/60 object-cover" />
-            <p className="mt-2.5 font-bold text-ink">
+            <img src="/guide/marg-step-3.jpg" alt="Step 3: Upload and publish on Pharma Parichay" className="aspect-video w-full rounded-lg border border-border/60 bg-white object-contain" />
+            <p className="mt-3 text-sm font-bold text-ink">
               {lang === "hi" ? "3. अपलोड व पब्लिश करें" : "3. Upload & publish"}
             </p>
-            <p className="mt-1 leading-relaxed text-muted-foreground">
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
               {lang === "hi"
                 ? "ऊपर फ़ाइल चुनकर Upload & publish दबाएँ — Marg के सभी कॉलम 1 क्लिक में ऑटो-मैच हो जाएँगे!"
                 : "Select the file above and click Upload & publish — all Marg columns auto-match in one click!"}
