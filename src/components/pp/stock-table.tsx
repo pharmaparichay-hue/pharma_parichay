@@ -22,7 +22,7 @@ export type StockRow = {
   quantity: number | null;
 };
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 6;
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const rs = (n: number | null | undefined) => (n === null || n === undefined ? "—" : "₹" + n.toFixed(2));
 

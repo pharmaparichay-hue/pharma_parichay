@@ -7,7 +7,7 @@ import { DEFAULT_STOCK_COL_ORDER, DEFAULT_VISIBLE_STOCK_COLS, type StockTableCol
 import { cn } from "@/lib/utils";
 import { useLang } from "@/components/pp/language-provider";
 
-const PAGE_SIZE = 9;
+const PAGE_SIZE = 6;
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const rs = (n: number | null | undefined) => (n === null || n === undefined ? "—" : "₹" + n.toFixed(2));
 
