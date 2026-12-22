@@ -84,6 +84,8 @@ export type StockItem = {
   id: number;
   medicine: string;
   form?: string | null;
+  strength?: string | null;
+  pack?: string | null;
   generic_name: string | null;
   manufacturer: string | null;
   batch: string | null;
@@ -471,6 +473,8 @@ export async function getLatestStock(storeId: number): Promise<StockItem[]> {
     id: typeof d._id === "number" ? d._id : idx + 1,
     medicine: d.medicine,
     form: d.form ?? null,
+    strength: d.strength ?? null,
+    pack: d.pack ?? null,
     generic_name: d.generic_name ?? null,
     manufacturer: d.manufacturer ?? null,
     batch: d.batch ?? null,

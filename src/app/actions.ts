@@ -101,6 +101,8 @@ async function publishStock(db: Db, storeId: number, rows: ParsedStockRow[]) {
       store_id: storeId,
       medicine: r.medicine,
       form: r.form ?? null,
+      strength: r.strength ?? null,
+      pack: r.pack ?? null,
       generic_name: r.generic_name ?? null,
       manufacturer: r.manufacturer ?? null,
       batch: r.batch ?? null,
@@ -171,7 +173,7 @@ export async function republishAction() {
     .sort({ medicine: 1, expiry: 1 })
     .toArray();
   const rows: ParsedStockRow[] = items.map((i: any) => ({
-    medicine: i.medicine, form: i.form ?? null, generic_name: i.generic_name, manufacturer: i.manufacturer,
+    medicine: i.medicine, form: i.form ?? null, strength: i.strength ?? null, pack: i.pack ?? null, generic_name: i.generic_name, manufacturer: i.manufacturer,
     batch: i.batch, expiry: i.expiry, mrp: i.mrp, ptr: i.ptr, price: i.price, quantity: i.quantity,
   }));
   await publishStock(db, store.id, rows);
@@ -221,6 +223,8 @@ export async function saveQuickStockAction(_: FormState, form: FormData): Promis
     rows.push({
       medicine,
       form: String(rec.form ?? "").trim().slice(0, 40) || null,
+      strength: String(rec.strength ?? "").trim().slice(0, 40) || null,
+      pack: String(rec.pack ?? "").trim().slice(0, 40) || null,
       generic_name: String(rec.generic_name ?? "").trim().slice(0, 140) || null,
       manufacturer: String(rec.manufacturer ?? "").trim().slice(0, 100) || null,
       batch: String(rec.batch ?? "").trim().slice(0, 120) || null,

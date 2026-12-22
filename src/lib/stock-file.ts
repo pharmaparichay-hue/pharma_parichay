@@ -4,6 +4,8 @@ import { readSheet } from "read-excel-file/node";
 export type ParsedStockRow = {
   medicine: string;
   form?: string | null;
+  strength?: string | null;
+  pack?: string | null;
   generic_name: string | null;
   manufacturer: string | null;
   batch: string | null;

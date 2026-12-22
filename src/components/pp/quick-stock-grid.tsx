@@ -28,6 +28,8 @@ type EditableRow = {
   key: string;
   medicine: string;
   form: string | null;
+  strength: string | null;
+  pack: string | null;
   generic_name: string | null;
   manufacturer: string | null;
   batch: string | null;
@@ -62,6 +64,8 @@ function toEditable(items: StockItem[]): EditableRow[] {
     key: `${it.id}-${idx}`,
     medicine: it.medicine,
     form: it.form ?? null,
+    strength: it.strength ?? null,
+    pack: it.pack ?? null,
     generic_name: it.generic_name ?? null,
     manufacturer: it.manufacturer ?? null,
     batch: it.batch ?? null,
@@ -96,6 +100,8 @@ export function QuickStockGrid({
   // Add 1 medicine quick state
   const [newMed, setNewMed] = useState("");
   const [newForm, setNewForm] = useState("");
+  const [newStrength, setNewStrength] = useState("");
+  const [newPack, setNewPack] = useState("");
   const [newSalt, setNewSalt] = useState("");
   const [newField3Type, setNewField3Type] = useState<"manufacturer" | "brand">("manufacturer");
   const [newField3Val, setNewField3Val] = useState("");
@@ -210,6 +216,8 @@ export function QuickStockGrid({
       ...editDraft,
       medicine: editDraft.medicine.trim(),
       form: editDraft.form?.trim() || null,
+      strength: editDraft.strength?.trim() || null,
+      pack: editDraft.pack?.trim() || null,
       generic_name: editDraft.generic_name?.trim() || null,
       manufacturer: editDraft.manufacturer?.trim() || null,
       batch: editDraft.batch?.trim() || null,
@@ -224,6 +232,8 @@ export function QuickStockGrid({
     const medicine = newMed.trim();
     if (!medicine) return;
     const formName = newForm.trim() || null;
+    const strength = newStrength.trim() || null;
+    const pack = newPack.trim() || null;
     const salt = newSalt.trim() || null;
     const manufacturer = newField3Val.trim() || null;
 
@@ -237,6 +247,8 @@ export function QuickStockGrid({
         key: newKey,
         medicine,
         form: formName,
+        strength,
+        pack,
         generic_name: salt,
         manufacturer,
         batch: newBatch.trim() || null,
@@ -250,6 +262,8 @@ export function QuickStockGrid({
     ]);
     setNewMed("");
     setNewForm("");
+    setNewStrength("");
+    setNewPack("");
     setNewSalt("");
     setNewField3Val("");
     setNewBatch("");
@@ -270,6 +284,8 @@ export function QuickStockGrid({
         rows.map((r) => ({
           medicine: r.medicine,
           form: r.form,
+          strength: r.strength,
+          pack: r.pack,
           generic_name: r.generic_name,
           manufacturer: r.manufacturer,
           batch: r.batch,
@@ -514,6 +530,24 @@ export function QuickStockGrid({
               className="input-pp mt-1 py-2 text-sm"
             />
           </div>
+          <div>
+            <label className="text-xs font-semibold text-ink">Strength</label>
+            <input
+              value={newStrength}
+              onChange={(e) => setNewStrength(e.target.value)}
+              placeholder="650 mg"
+              className="input-pp mt-1 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-ink">Pack</label>
+            <input
+              value={newPack}
+              onChange={(e) => setNewPack(e.target.value)}
+              placeholder="15s / 100 ml"
+              className="input-pp mt-1 py-2 text-sm"
+            />
+          </div>
           <div className="sm:col-span-2">
             <label className="text-xs font-semibold text-ink">Batch (multiple allowed)</label>
             <input
@@ -703,6 +737,8 @@ export function QuickStockGrid({
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {[
                         r.form,
+                        r.strength,
+                        r.pack,
                         r.generic_name,
                         r.manufacturer,
                         r.batch && `Batch: ${r.batch}`,
@@ -809,6 +845,25 @@ export function QuickStockGrid({
                       <input
                         value={editDraft.manufacturer ?? ""}
                         onChange={(e) => setEditDraft({ ...editDraft, manufacturer: e.target.value })}
+                        className="input-pp mt-1 py-1.5 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-semibold text-ink">Strength</label>
+                      <input
+                        value={editDraft.strength ?? ""}
+                        onChange={(e) => setEditDraft({ ...editDraft, strength: e.target.value })}
+                        placeholder="650 mg"
+                        className="input-pp mt-1 py-1.5 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-ink">Pack</label>
+                      <input
+                        value={editDraft.pack ?? ""}
+                        onChange={(e) => setEditDraft({ ...editDraft, pack: e.target.value })}
+                        placeholder="15s / 100 ml"
                         className="input-pp mt-1 py-1.5 text-sm"
                       />
                     </div>
