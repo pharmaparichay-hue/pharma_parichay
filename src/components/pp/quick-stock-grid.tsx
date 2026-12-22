@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 type EditableRow = {
   key: string;
   medicine: string;
+  form: string | null;
   generic_name: string | null;
   manufacturer: string | null;
   batch: string | null;
@@ -42,11 +43,25 @@ type StockFilter = "all" | "low" | "out";
 const LOW_STOCK_LIMIT = 10;
 const PAGE_SIZE = 10;
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const FORM_OPTIONS = [
+  "Tablet",
+  "Capsule",
+  "Syrup",
+  "Injection",
+  "Drops",
+  "Cream",
+  "Gel",
+  "Ointment",
+  "Powder",
+  "Inhaler",
+  "Suspension",
+];
 
 function toEditable(items: StockItem[]): EditableRow[] {
   return items.map((it, idx) => ({
     key: `${it.id}-${idx}`,
     medicine: it.medicine,
+    form: it.form ?? null,
     generic_name: it.generic_name ?? null,
     manufacturer: it.manufacturer ?? null,
     batch: it.batch ?? null,
@@ -76,12 +91,13 @@ export function QuickStockGrid({
   const [showAdd, setShowAdd] = useState(false);
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<EditableRow | null>(null);
-  const [editMfrType, setEditMfrType] = useState<"manufacturer" | "brand" | "generic">("manufacturer");
+  const [editMfrType, setEditMfrType] = useState<"manufacturer" | "brand">("manufacturer");
 
   // Add 1 medicine quick state
   const [newMed, setNewMed] = useState("");
+  const [newForm, setNewForm] = useState("");
   const [newSalt, setNewSalt] = useState("");
-  const [newField3Type, setNewField3Type] = useState<"manufacturer" | "brand" | "generic">("manufacturer");
+  const [newField3Type, setNewField3Type] = useState<"manufacturer" | "brand">("manufacturer");
   const [newField3Val, setNewField3Val] = useState("");
   const [newBatch, setNewBatch] = useState("");
   const [newExpiry, setNewExpiry] = useState("");
@@ -120,13 +136,8 @@ export function QuickStockGrid({
   function pickSuggestion(s: { medicine: string; generic_name: string; manufacturer: string; mrp: number }) {
     setNewMed(s.medicine);
     setNewSalt(s.generic_name);
-    if (s.manufacturer === "Generic") {
-      setNewField3Type("generic");
-      setNewField3Val("Generic");
-    } else {
-      setNewField3Type("manufacturer");
-      setNewField3Val(s.manufacturer);
-    }
+    setNewField3Type("manufacturer");
+    setNewField3Val(s.manufacturer === "Generic" ? "" : s.manufacturer);
     setNewMrp(String(s.mrp));
     setNewPrice(String(Math.round(s.mrp * 0.9 * 100) / 100));
     setSuggestions([]);
@@ -185,7 +196,7 @@ export function QuickStockGrid({
   function startEdit(r: EditableRow) {
     setEditingKey(r.key);
     setEditDraft({ ...r });
-    setEditMfrType(r.manufacturer === "Generic" ? "generic" : "manufacturer");
+    setEditMfrType("manufacturer");
   }
 
   function cancelEdit() {
@@ -198,8 +209,9 @@ export function QuickStockGrid({
     updateRow(editDraft.key, {
       ...editDraft,
       medicine: editDraft.medicine.trim(),
+      form: editDraft.form?.trim() || null,
       generic_name: editDraft.generic_name?.trim() || null,
-      manufacturer: editMfrType === "generic" ? "Generic" : editDraft.manufacturer?.trim() || null,
+      manufacturer: editDraft.manufacturer?.trim() || null,
       batch: editDraft.batch?.trim() || null,
       expiry: editDraft.expiry?.trim() || null,
     });
@@ -211,12 +223,9 @@ export function QuickStockGrid({
     e.preventDefault();
     const medicine = newMed.trim();
     if (!medicine) return;
+    const formName = newForm.trim() || null;
     const salt = newSalt.trim() || null;
-    const v3 = newField3Val.trim();
-    const manufacturer =
-      newField3Type === "generic"
-        ? v3 || "Generic"
-        : v3 || null;
+    const manufacturer = newField3Val.trim() || null;
 
     const mrpVal = newMrp ? Number(newMrp) : null;
     const ptrVal = newPtr ? Number(newPtr) : null;
@@ -227,6 +236,7 @@ export function QuickStockGrid({
       {
         key: newKey,
         medicine,
+        form: formName,
         generic_name: salt,
         manufacturer,
         batch: newBatch.trim() || null,
@@ -239,6 +249,7 @@ export function QuickStockGrid({
       ...prev,
     ]);
     setNewMed("");
+    setNewForm("");
     setNewSalt("");
     setNewField3Val("");
     setNewBatch("");
@@ -258,6 +269,7 @@ export function QuickStockGrid({
       JSON.stringify(
         rows.map((r) => ({
           medicine: r.medicine,
+          form: r.form,
           generic_name: r.generic_name,
           manufacturer: r.manufacturer,
           batch: r.batch,
@@ -388,6 +400,11 @@ export function QuickStockGrid({
       </div>
 
       {/* Add 1 medicine quick form */}
+      <datalist id="pp-form-options">
+        {FORM_OPTIONS.map((f) => (
+          <option key={f} value={f} />
+        ))}
+      </datalist>
       {showAdd && (
         <form onSubmit={addMedicine} className="mt-4 grid gap-3 rounded-2xl border border-brand/25 bg-brand-soft/40 p-4 sm:grid-cols-6">
           <div className="relative sm:col-span-2">
@@ -429,8 +446,18 @@ export function QuickStockGrid({
               </ul>
             )}
           </div>
+          <div>
+            <label className="text-xs font-semibold text-ink">Form name</label>
+            <input
+              list="pp-form-options"
+              value={newForm}
+              onChange={(e) => setNewForm(e.target.value)}
+              placeholder="Tablet / Syrup…"
+              className="input-pp mt-1 py-2 text-sm"
+            />
+          </div>
           <div className="relative sm:col-span-2">
-            <label className="text-xs font-semibold text-ink">Salt name</label>
+            <label className="text-xs font-semibold text-ink">Salt / Generic</label>
             <input
               value={newSalt}
               onFocus={() => setActiveSuggestField("salt")}
@@ -467,48 +494,32 @@ export function QuickStockGrid({
               </ul>
             )}
           </div>
-          <div className="sm:col-span-2">
-            <div className="flex items-center justify-between gap-2">
-              <label className="text-xs font-semibold text-ink">Brand / Company</label>
+          <div className="sm:col-span-1">
+            <div className="flex items-center justify-between gap-1">
+              <label className="truncate text-xs font-semibold text-ink">Brand / Company</label>
               <select
-                aria-label="Brand, company or generic type"
+                aria-label="Brand or company type"
                 value={newField3Type}
-                onChange={(e) => {
-                  const next = e.target.value as "manufacturer" | "brand" | "generic";
-                  setNewField3Type(next);
-                  if (next === "generic") {
-                    setNewField3Val("Generic");
-                  } else if (newField3Val === "Generic") {
-                    setNewField3Val("");
-                  }
-                }}
-                className="rounded-lg border border-border bg-white px-2 py-0.5 text-[11px] font-semibold text-ink focus:border-brand focus:outline-none"
+                onChange={(e) => setNewField3Type(e.target.value as "manufacturer" | "brand")}
+                className="rounded-lg border border-border bg-white px-1.5 py-0.5 text-[10px] font-semibold text-ink focus:border-brand focus:outline-none"
               >
-                <option value="manufacturer">Company / Manufacturer</option>
+                <option value="manufacturer">Company</option>
                 <option value="brand">Brand</option>
-                <option value="generic">Generic</option>
               </select>
             </div>
             <input
-              value={newField3Type === "generic" ? "Generic" : newField3Val}
-              disabled={newField3Type === "generic"}
+              value={newField3Val}
               onChange={(e) => setNewField3Val(e.target.value)}
-              placeholder={
-                newField3Type === "manufacturer"
-                  ? "e.g. Micro Labs"
-                  : newField3Type === "brand"
-                    ? "e.g. Dolo"
-                    : "Generic"
-              }
-              className="input-pp mt-1 py-2 text-sm disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+              placeholder={newField3Type === "manufacturer" ? "Micro Labs" : "Dolo"}
+              className="input-pp mt-1 py-2 text-sm"
             />
           </div>
-          <div>
-            <label className="text-xs font-semibold text-ink">Batch</label>
+          <div className="sm:col-span-2">
+            <label className="text-xs font-semibold text-ink">Batch (multiple allowed)</label>
             <input
               value={newBatch}
               onChange={(e) => setNewBatch(e.target.value)}
-              placeholder="B1024"
+              placeholder="B1024, B1025"
               className="input-pp mt-1 py-2 text-sm"
             />
           </div>
@@ -521,7 +532,7 @@ export function QuickStockGrid({
               className="input-pp mt-1 py-2 text-sm"
             />
           </div>
-          <div className={cn("grid gap-2", showPtr ? "grid-cols-3 sm:col-span-3" : "grid-cols-2 sm:col-span-3")}>
+          <div className={cn("grid gap-2", showPtr ? "grid-cols-3 sm:col-span-2" : "grid-cols-2 sm:col-span-2")}>
             <div>
               <label className="text-xs font-semibold text-ink">MRP (₹)</label>
               <input
@@ -549,7 +560,7 @@ export function QuickStockGrid({
               </div>
             )}
             <div>
-              <label className="text-xs font-semibold text-ink">Sale (₹)</label>
+              <label className="text-xs font-semibold text-ink">PTC (₹)</label>
               <input
                 type="number"
                 step="0.01"
@@ -691,12 +702,13 @@ export function QuickStockGrid({
                     </div>
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {[
+                        r.form,
                         r.generic_name,
                         r.manufacturer,
                         r.batch && `Batch: ${r.batch}`,
                         r.expiry && `Exp: ${r.expiry}`,
                         r.mrp !== null && `MRP ₹${r.mrp}`,
-                        r.price !== null && `Price ₹${r.price}`,
+                        r.price !== null && `PTC ₹${r.price}`,
                         showPtr && r.ptr !== null && `PTR ₹${r.ptr}`,
                       ]
                         .filter(Boolean)
@@ -763,49 +775,50 @@ export function QuickStockGrid({
                         className="input-pp mt-1 py-1.5 text-sm"
                       />
                     </div>
+                    <div>
+                      <label className="text-xs font-semibold text-ink">Form name</label>
+                      <input
+                        list="pp-form-options"
+                        value={editDraft.form ?? ""}
+                        onChange={(e) => setEditDraft({ ...editDraft, form: e.target.value })}
+                        placeholder="Tablet / Syrup…"
+                        className="input-pp mt-1 py-1.5 text-sm"
+                      />
+                    </div>
                     <div className="sm:col-span-2">
-                      <label className="text-xs font-semibold text-ink">Salt name</label>
+                      <label className="text-xs font-semibold text-ink">Salt / Generic</label>
                       <input
                         value={editDraft.generic_name ?? ""}
                         onChange={(e) => setEditDraft({ ...editDraft, generic_name: e.target.value })}
                         className="input-pp mt-1 py-1.5 text-sm"
                       />
                     </div>
-                    <div className="sm:col-span-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <label className="text-xs font-semibold text-ink">Brand / Company</label>
+                    <div className="sm:col-span-1">
+                      <div className="flex items-center justify-between gap-1">
+                        <label className="truncate text-xs font-semibold text-ink">Brand / Company</label>
                         <select
-                          aria-label="Edit brand, company or generic type"
+                          aria-label="Edit brand or company type"
                           value={editMfrType}
-                          onChange={(e) => {
-                            const next = e.target.value as "manufacturer" | "brand" | "generic";
-                            setEditMfrType(next);
-                            if (next === "generic") {
-                              setEditDraft({ ...editDraft, manufacturer: "Generic" });
-                            } else if (editDraft.manufacturer === "Generic") {
-                              setEditDraft({ ...editDraft, manufacturer: "" });
-                            }
-                          }}
-                          className="rounded-lg border border-border bg-white px-2 py-0.5 text-[11px] font-semibold text-ink focus:border-brand focus:outline-none"
+                          onChange={(e) => setEditMfrType(e.target.value as "manufacturer" | "brand")}
+                          className="rounded-lg border border-border bg-white px-1.5 py-0.5 text-[10px] font-semibold text-ink focus:border-brand focus:outline-none"
                         >
-                          <option value="manufacturer">Company / Manufacturer</option>
+                          <option value="manufacturer">Company</option>
                           <option value="brand">Brand</option>
-                          <option value="generic">Generic</option>
                         </select>
                       </div>
                       <input
-                        value={editMfrType === "generic" ? "Generic" : (editDraft.manufacturer ?? "")}
-                        disabled={editMfrType === "generic"}
+                        value={editDraft.manufacturer ?? ""}
                         onChange={(e) => setEditDraft({ ...editDraft, manufacturer: e.target.value })}
-                        className="input-pp mt-1 py-1.5 text-sm disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+                        className="input-pp mt-1 py-1.5 text-sm"
                       />
                     </div>
 
-                    <div>
-                      <label className="text-xs font-semibold text-ink">Batch</label>
+                    <div className="sm:col-span-2">
+                      <label className="text-xs font-semibold text-ink">Batch (multiple allowed)</label>
                       <input
                         value={editDraft.batch ?? ""}
                         onChange={(e) => setEditDraft({ ...editDraft, batch: e.target.value })}
+                        placeholder="B1024, B1025"
                         className="input-pp mt-1 py-1.5 text-sm"
                       />
                     </div>
@@ -854,7 +867,7 @@ export function QuickStockGrid({
                         </div>
                       )}
                       <div>
-                        <label className="text-xs font-semibold text-ink">Sale (₹)</label>
+                        <label className="text-xs font-semibold text-ink">PTC (₹)</label>
                         <input
                           type="number"
                           step="0.01"
