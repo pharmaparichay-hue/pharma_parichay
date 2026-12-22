@@ -16,7 +16,7 @@ import type { StoreTemplateProps } from "./types";
  * interactive Cards/Table Medicine Catalogue, and full statutory compliance disclosures.
  */
 export function Template02View({
-  store, preview, licences, hours, logo, photo, showcasePhoto, status, stock, fresh, qr, mapUrl, batches, medicines,
+  store, preview, licences, hours, logo, photo, showcasePhoto, heroBg, status, stock, fresh, qr, mapUrl, batches, medicines,
 }: StoreTemplateProps) {
   const words = store.name.trim().split(/\s+/).filter(Boolean);
   const lead = words.length > 1 ? words.slice(0, -1).join(" ") : store.name;
@@ -120,6 +120,13 @@ export function Template02View({
 
       {/* Clean Minimalist Light-Luxury Hero */}
       <section className="relative overflow-hidden border-b border-[#DCECED] bg-linear-to-b from-white via-[#F6FAFA] to-[#EFF7F7]">
+        {heroBg && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={heroBg} alt="" className="pointer-events-none absolute inset-0 size-full object-cover opacity-25" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-r from-[#F6FAFA]/90 via-[#F6FAFA]/75 to-[#EFF7F7]/65" />
+          </>
+        )}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 right-0 size-[30rem] rounded-full bg-[#087E83]/[0.06] blur-3xl"

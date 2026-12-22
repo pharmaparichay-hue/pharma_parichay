@@ -570,8 +570,15 @@ export function BrandingStep({ s, colors, maxGallery: _maxGallery, lang }: { s: 
       {/* Live preview, switches dynamically based on selected website template */}
       <div className="overflow-hidden rounded-2xl ring-1 ring-border">
         {template === "modern" ? (
-          <div className="border-b border-[#DCECED] bg-[#F6FAFA] p-5 sm:p-6">
-            <div className="grid items-center gap-5 sm:grid-cols-[1.2fr_0.9fr]">
+          <div className="relative overflow-hidden border-b border-[#DCECED] bg-[#F6FAFA] p-5 sm:p-6">
+            {shownHeroBg && (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={shownHeroBg} alt="" className="pointer-events-none absolute inset-0 size-full object-cover opacity-25" />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-r from-[#F6FAFA]/90 via-[#F6FAFA]/75 to-[#EFF7F7]/65" />
+              </>
+            )}
+            <div className="relative grid items-center gap-5 sm:grid-cols-[1.2fr_0.9fr]">
               <div className="min-w-0">
                 <div className="flex items-center gap-3">
                   {shownLogo ? (
@@ -614,8 +621,15 @@ export function BrandingStep({ s, colors, maxGallery: _maxGallery, lang }: { s: 
             </div>
           </div>
         ) : template === "clinical" ? (
-          <div className="border-b border-[#cfe2fa] bg-linear-to-br from-[#eef6ff] via-white to-[#ecfdf5] p-5 sm:p-6">
-            <div className="grid items-center gap-5 sm:grid-cols-[1.2fr_0.9fr]">
+          <div className="relative overflow-hidden border-b border-[#cfe2fa] bg-linear-to-br from-[#eef6ff] via-white to-[#ecfdf5] p-5 sm:p-6">
+            {shownHeroBg && (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={shownHeroBg} alt="" className="pointer-events-none absolute inset-0 size-full object-cover opacity-25" />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-r from-[#eef6ff]/85 via-white/75 to-[#ecfdf5]/65" />
+              </>
+            )}
+            <div className="relative grid items-center gap-5 sm:grid-cols-[1.2fr_0.9fr]">
               <div className="min-w-0">
                 <div className="flex items-center gap-3">
                   {shownLogo ? (
