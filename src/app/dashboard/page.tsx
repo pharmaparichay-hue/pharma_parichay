@@ -297,7 +297,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <QuickStockGrid
         initialItems={currentStock}
         lang={lang}
-        showPtr={store.type === "Hospital / In-patient Pharmacy"}
+        showPtr
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">

@@ -80,7 +80,7 @@ function toEditable(items: StockItem[]): EditableRow[] {
 export function QuickStockGrid({
   initialItems,
   lang = "en",
-  showPtr = false,
+  showPtr = true,
 }: {
   initialItems: StockItem[];
   lang?: Lang;
