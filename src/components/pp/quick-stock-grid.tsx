@@ -428,6 +428,10 @@ export function QuickStockGrid({
             <input
               value={newMed}
               onFocus={() => setActiveSuggestField("medicine")}
+              onBlur={() => setTimeout(() => setActiveSuggestField((f) => (f === "medicine" ? null : f)), 150)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setActiveSuggestField(null);
+              }}
               onChange={(e) => {
                 setNewMed(e.target.value);
                 setActiveSuggestField("medicine");
@@ -444,7 +448,10 @@ export function QuickStockGrid({
                   <li key={`${s.medicine}-${idx}`}>
                     <button
                       type="button"
-                      onClick={() => pickSuggestion(s)}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        pickSuggestion(s);
+                      }}
                       className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition hover:bg-brand-soft"
                     >
                       <span className="min-w-0">
@@ -467,6 +474,10 @@ export function QuickStockGrid({
             <input
               value={newSalt}
               onFocus={() => setActiveSuggestField("salt")}
+              onBlur={() => setTimeout(() => setActiveSuggestField((f) => (f === "salt" ? null : f)), 150)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setActiveSuggestField(null);
+              }}
               onChange={(e) => {
                 setNewSalt(e.target.value);
                 setActiveSuggestField("salt");
@@ -482,7 +493,10 @@ export function QuickStockGrid({
                   <li key={`${s.medicine}-salt-${idx}`}>
                     <button
                       type="button"
-                      onClick={() => pickSuggestion(s)}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        pickSuggestion(s);
+                      }}
                       className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition hover:bg-brand-soft"
                     >
                       <span className="min-w-0">
