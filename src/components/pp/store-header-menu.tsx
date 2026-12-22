@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Menu, MessageCircle, Navigation, Phone, X } from "lucide-react";
+import { useLang } from "./language-provider";
 
 /**
  * Top-right header actions for the public store page:
@@ -18,6 +19,7 @@ export function StoreHeaderMenu({
   mapUrl: string;
 }) {
   const [open, setOpen] = useState(false);
+  const { t } = useLang();
 
   return (
     <div className="relative">
@@ -27,7 +29,7 @@ export function StoreHeaderMenu({
           href={`tel:${phone}`}
           className="btn rounded-full bg-white px-5 py-2 text-sm font-bold text-[#091c47] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 hover:bg-[#eef5ff]"
         >
-          <Phone className="size-4 text-[#1772d4]" /> Call store
+          <Phone className="size-4 text-[#1772d4]" /> {t("Call store", "स्टोर को कॉल करें", "स्टोअरला कॉल करा")}
         </a>
         {whatsapp && (
           <a
@@ -45,7 +47,7 @@ export function StoreHeaderMenu({
           rel="noopener noreferrer"
           className="btn rounded-full border border-white/30 bg-white/10 px-5 py-2 text-sm font-semibold text-white backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white/20"
         >
-          <Navigation className="size-4 text-[#7dd3fc]" /> Directions
+          <Navigation className="size-4 text-[#7dd3fc]" /> {t("Directions", "रास्ता देखें", "दिशा पहा")}
         </a>
       </div>
 
@@ -54,7 +56,7 @@ export function StoreHeaderMenu({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label={open ? "Close menu" : "Open store actions menu"}
+        aria-label={open ? t("Close menu", "मेनू बंद करें", "मेनू बंद करा") : t("Open store actions menu", "स्टोर मेनू खोलें", "स्टोअर मेनू उघडा")}
         className="flex size-11 items-center justify-center rounded-2xl border border-white/30 bg-white/12 text-white shadow-[0_12px_28px_-10px_rgba(3,14,40,0.55)] backdrop-blur-xl transition hover:bg-white/20 sm:hidden"
       >
         {open ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -70,7 +72,7 @@ export function StoreHeaderMenu({
           />
           <div className="absolute right-0 z-40 mt-2.5 w-60 rounded-2xl border border-white/25 bg-[#071f52]/95 p-2.5 text-white shadow-[0_24px_54px_-12px_rgba(3,12,38,0.85)] backdrop-blur-2xl sm:hidden">
             <p className="px-2.5 pt-1 pb-2 text-[10px] font-bold tracking-wider text-white/60 uppercase">
-              Quick actions
+              {t("Quick actions", "त्वरित विकल्प", "त्वरित पर्याय")}
             </p>
             <div className="flex flex-col gap-2">
               <a
@@ -81,7 +83,7 @@ export function StoreHeaderMenu({
                 <span className="flex size-8 items-center justify-center rounded-lg bg-[#e6f0ff] text-[#1772d4]">
                   <Phone className="size-4" />
                 </span>
-                <span>Call store</span>
+                <span>{t("Call store", "स्टोर को कॉल करें", "स्टोअरला कॉल करा")}</span>
               </a>
               {whatsapp && (
                 <a
@@ -107,7 +109,7 @@ export function StoreHeaderMenu({
                 <span className="flex size-8 items-center justify-center rounded-lg bg-[#7dd3fc]/20 text-[#7dd3fc]">
                   <Navigation className="size-4" />
                 </span>
-                <span>Directions</span>
+                <span>{t("Directions", "रास्ता देखें", "दिशा पहा")}</span>
               </a>
             </div>
           </div>

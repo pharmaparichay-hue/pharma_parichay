@@ -1,4 +1,5 @@
 import { Cross, MapPin, Plus } from "lucide-react";
+import { pickLang, type Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /**
@@ -7,7 +8,7 @@ import { cn } from "@/lib/utils";
  * Shared by `/s/[slug]`, subdomain/custom-domain `/d/[domain]`, and setup preview.
  */
 export function StoreHero({
-  name, type, address, theme, logoUrl, photoUrl, heroBgUrl, badges, topActions, actions, photoNote, compact = false,
+  name, type, address, theme, logoUrl, photoUrl, heroBgUrl, badges, topActions, actions, photoNote, compact = false, lang = "en",
 }: {
   name: string;
   type?: string;
@@ -22,6 +23,7 @@ export function StoreHero({
   /** Pill card inside bottom-left of the showcase frame (e.g. registered pharmacist). */
   photoNote?: React.ReactNode;
   compact?: boolean;
+  lang?: Lang;
 }) {
   const words = name.trim().split(/\s+/).filter(Boolean);
   const hasMultiWord = words.length > 1;
@@ -215,7 +217,7 @@ export function StoreHero({
             {!compact && (
               <div className="mt-4 hidden items-center gap-3 text-xs font-medium text-white/85 sm:mt-6 sm:flex">
                 <span className="h-4 w-0.5 rounded-full bg-[#3ee984]" />
-                <span>Your Health. Our Priority.</span>
+                <span>{pickLang(lang, { en: "Your Health. Our Priority.", hi: "आपकी सेहत, हमारी प्राथमिकता।", mr: "तुमचे आरोग्य, आमची प्राथमिकता." })}</span>
                 <svg aria-hidden="true" viewBox="0 0 110 22" className="h-4 w-24 text-[#93c5fd]/85">
                   <path
                     d="M2 12h24l6-8 7 15 6-11 4 4h59"
@@ -298,7 +300,7 @@ export function StoreHero({
                     </span>
                     <div className="relative">
                       <span className={cn("font-semibold text-white drop-shadow-xs", compact ? "text-[11px]" : "text-sm sm:text-base")}>
-                        Licensed medical store
+                        {pickLang(lang, { en: "Licensed medical store", hi: "लाइसेंस प्राप्त मेडिकल स्टोर", mr: "परवानाधारक मेडिकल स्टोअर" })}
                       </span>
                       <div className="mx-auto mt-1.5 h-px w-20 bg-linear-to-r from-transparent via-white/55 to-transparent" />
                     </div>

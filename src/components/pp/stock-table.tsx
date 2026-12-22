@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ClipboardList, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLang } from "./language-provider";
 
 export type StockRow = {
   id: number;
@@ -33,6 +34,7 @@ export function StockTable({
   showPrice?: boolean;
   showPtr?: boolean;
 }) {
+  const { t } = useLang();
   const [q, setQ] = useState("");
   const [letter, setLetter] = useState<string>("ALL");
   const [inStockOnly, setInStockOnly] = useState(false);
@@ -96,10 +98,14 @@ export function StockTable({
           <ClipboardList className="size-5" />
         </span>
         <p className="mt-3 text-sm font-extrabold text-[#091c47]">
-          No stock list published yet
+          {t("No stock list published yet", "अभी तक स्टॉक सूची प्रकाशित नहीं हुई है", "अद्याप स्टॉक यादी प्रकाशित केलेली नाही")}
         </p>
         <p className="mt-1 max-w-xs text-xs leading-relaxed font-medium text-[#556987]">
-          This store has not published its weekly medicine list yet. Use Call or WhatsApp above to check availability.
+          {t(
+            "This store has not published its weekly medicine list yet. Use Call or WhatsApp above to check availability.",
+            "इस स्टोर ने अभी अपनी साप्ताहिक दवा सूची प्रकाशित नहीं की है। उपलब्धता जानने के लिए ऊपर कॉल या WhatsApp का उपयोग करें।",
+            "या स्टोअरने अद्याप आपली साप्ताहिक औषध यादी प्रकाशित केलेली नाही. उपलब्धता तपासण्यासाठी वरील कॉल किंवा WhatsApp वापरा.",
+          )}
         </p>
       </div>
     );
@@ -108,7 +114,7 @@ export function StockTable({
   return (
     <div ref={tableTopRef} className="scroll-mt-4">
       <div className="relative">
-        <label className="sr-only" htmlFor="stock-search">Search medicine</label>
+        <label className="sr-only" htmlFor="stock-search">{t("Search medicine", "दवा खोजें", "औषध शोधा")}</label>
         <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#6b7f9e]" />
         <input
           id="stock-search"
@@ -117,7 +123,7 @@ export function StockTable({
             setQ(e.target.value);
             setPage(1);
           }}
-          placeholder="Search medicine or salt…"
+          placeholder={t("Search medicine or salt…", "दवा या सॉल्ट खोजें…", "औषध किंवा सॉल्ट शोधा…")}
           className="w-full rounded-xl border border-[#dce8f7] bg-[#f8fbff] py-2.5 pr-28 pl-10 text-sm text-[#091c47] placeholder:text-[#7c90ad] transition focus:border-[#1772d4] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#1772d4]/15 sm:pr-36"
         />
         <div className="absolute top-1/2 right-2.5 flex -translate-y-1/2 items-center gap-1.5">
@@ -136,8 +142,8 @@ export function StockTable({
           )}
           <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#4b607e] ring-1 ring-[#e2ecf8] tabular-nums">
             {filtered.length === 0
-              ? "0 shown"
-              : `${startIdx + 1}–${Math.min(startIdx + PAGE_SIZE, filtered.length)} of ${filtered.length}`}
+              ? t("0 shown", "0 दिखे", "0 दिसले")
+              : `${startIdx + 1}–${Math.min(startIdx + PAGE_SIZE, filtered.length)} / ${filtered.length}`}
           </span>
         </div>
       </div>
@@ -159,7 +165,7 @@ export function StockTable({
                   : "bg-white text-[#091c47] ring-1 ring-[#e2ecf8] hover:bg-[#e8f1ff]",
               )}
             >
-              All <span className="opacity-75">({inStockOnly ? rows.filter((r) => (r.quantity ?? 0) > 0).length : rows.length})</span>
+              {t("All", "सभी", "सर्व")} <span className="opacity-75">({inStockOnly ? rows.filter((r) => (r.quantity ?? 0) > 0).length : rows.length})</span>
             </button>
             <button
               type="button"
@@ -174,7 +180,7 @@ export function StockTable({
                   : "bg-white text-[#15803d] ring-1 ring-[#bbf7d0] hover:bg-[#f0fdf4]",
               )}
             >
-              In stock only
+              {t("In stock only", "केवल उपलब्ध", "फक्त उपलब्ध")}
             </button>
           </div>
           <div className="grid grid-cols-9 gap-1 sm:contents">
@@ -213,10 +219,10 @@ export function StockTable({
         <table className="w-full table-auto border-collapse text-left">
           <thead className="border-b border-[#e2ecf8] bg-[#f3f7ff] text-[9.5px] tracking-wider text-[#4b607e] uppercase">
             <tr>
-              <th className="py-2.5 pr-1.5 pl-3 font-bold">Medicine</th>
-              <th className="px-1.5 py-2.5 font-bold whitespace-nowrap">Batch / Exp</th>
-              <th className="px-1.5 py-2.5 text-right font-bold whitespace-nowrap">Qty</th>
-              <th className="py-2.5 pr-3 pl-1.5 text-right font-bold whitespace-nowrap">MRP / PTC</th>
+              <th className="py-2.5 pr-1.5 pl-3 font-bold">{t("Medicine", "दवा", "औषध")}</th>
+              <th className="px-1.5 py-2.5 font-bold whitespace-nowrap">{t("Batch / Exp", "बैच / एक्सपायरी", "बॅच / एक्सपायरी")}</th>
+              <th className="px-1.5 py-2.5 text-right font-bold whitespace-nowrap">{t("Qty", "मात्रा", "प्रमाण")}</th>
+              <th className="py-2.5 pr-3 pl-1.5 text-right font-bold whitespace-nowrap">{t("MRP / PTC", "MRP / PTC", "MRP / PTC")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#edf3fb]">
@@ -244,7 +250,7 @@ export function StockTable({
                   <td className="px-1.5 py-2.5 text-right align-top whitespace-nowrap">
                     {r.quantity === 0 ? (
                       <span className="inline-flex items-center justify-center rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-700 ring-1 ring-red-200">
-                        Out
+                        {t("Out", "समाप्त", "संपले")}
                       </span>
                     ) : (
                       <span className="inline-flex min-w-7 items-center justify-center rounded-full bg-[#eef4ff] px-2 py-0.5 text-[11px] font-bold text-[#091c47] tabular-nums">
@@ -283,7 +289,7 @@ export function StockTable({
         </table>
         {filtered.length === 0 && (
           <p className="p-6 text-center text-xs font-medium text-[#556987]">
-            No medicine matches {q ? <>&ldquo;{q}&rdquo;</> : `letter "${letter}"`}.
+            {t("No medicine matches", "कोई दवा नहीं मिली", "कोणतेही औषध सापडले नाही")} {q ? <>&ldquo;{q}&rdquo;</> : `"${letter}"`}.
           </p>
         )}
       </div>
@@ -293,13 +299,13 @@ export function StockTable({
         <table className="w-full border-collapse text-xs lg:text-[13px]">
           <thead className="border-b border-[#e2ecf8] bg-[#f3f7ff] text-left text-[10.5px] tracking-wider text-[#4b607e] uppercase">
             <tr>
-              <th className="py-3 pr-2 pl-4 font-bold">Medicine</th>
-              <th className="px-2 py-3 font-bold whitespace-nowrap">Batch no.</th>
-              <th className="px-2 py-3 font-bold whitespace-nowrap">Expiry</th>
-              <th className="px-2 py-3 text-right font-bold whitespace-nowrap">Quantity</th>
+              <th className="py-3 pr-2 pl-4 font-bold">{t("Medicine", "दवा", "औषध")}</th>
+              <th className="px-2 py-3 font-bold whitespace-nowrap">{t("Batch no.", "बैच नं.", "बॅच क्र.")}</th>
+              <th className="px-2 py-3 font-bold whitespace-nowrap">{t("Expiry", "एक्सपायरी", "एक्सपायरी")}</th>
+              <th className="px-2 py-3 text-right font-bold whitespace-nowrap">{t("Quantity", "मात्रा", "प्रमाण")}</th>
               <th className="px-2 py-3 text-right font-bold whitespace-nowrap">MRP</th>
               {hasPtr && <th className="px-2 py-3 text-right font-bold whitespace-nowrap">PTR</th>}
-              {showPrice && <th className="py-3 pr-4 pl-2 text-right font-bold whitespace-nowrap">Selling price (PTC)</th>}
+              {showPrice && <th className="py-3 pr-4 pl-2 text-right font-bold whitespace-nowrap">{t("Selling price (PTC)", "बिक्री मूल्य (PTC)", "विक्री किंमत (PTC)")}</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-[#edf3fb]">
@@ -327,7 +333,7 @@ export function StockTable({
                   <td className="px-2 py-3 text-right align-middle whitespace-nowrap">
                     {r.quantity === 0 ? (
                       <span className="inline-flex items-center justify-center rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-700 ring-1 ring-red-200 whitespace-nowrap">
-                        Out of stock
+                        {t("Out of stock", "स्टॉक समाप्त", "स्टॉक संपला")}
                       </span>
                     ) : (
                       <span className="inline-flex min-w-8 items-center justify-center rounded-full bg-[#eef4ff] px-2.5 py-0.5 text-xs font-bold text-[#091c47] tabular-nums">
@@ -362,7 +368,7 @@ export function StockTable({
         </table>
         {filtered.length === 0 && (
           <p className="p-8 text-center text-sm font-medium text-[#556987]">
-            No medicine matches {q ? <>&ldquo;{q}&rdquo;</> : `letter "${letter}"`}.
+            {t("No medicine matches", "कोई दवा नहीं मिली", "कोणतेही औषध सापडले नाही")} {q ? <>&ldquo;{q}&rdquo;</> : `"${letter}"`}.
           </p>
         )}
       </div>
@@ -371,7 +377,7 @@ export function StockTable({
       {totalPages > 1 && (
         <div className="mt-4 flex flex-col items-center justify-between gap-2.5 sm:flex-row sm:gap-3">
           <p className="text-xs font-semibold text-[#556987] tabular-nums">
-            Page {safePage} of {totalPages}
+            {t("Page", "पृष्ठ", "पान")} {safePage} / {totalPages}
           </p>
           <div className="flex flex-wrap items-center gap-1.5">
             <button
@@ -380,7 +386,7 @@ export function StockTable({
               onClick={() => goToPage(Math.max(1, safePage - 1))}
               className="inline-flex touch-manipulation items-center gap-1 rounded-xl border border-[#dce8f7] bg-white px-3 py-2 text-xs font-bold text-[#091c47] transition hover:bg-[#f4f8ff] disabled:cursor-not-allowed disabled:opacity-45 sm:py-1.5"
             >
-              <ChevronLeft className="size-3.5" /> Prev
+              <ChevronLeft className="size-3.5" /> {t("Prev", "पिछला", "मागील")}
             </button>
             {pageNumbers.map((n, idx) =>
               n === "..." ? (
@@ -407,7 +413,7 @@ export function StockTable({
               onClick={() => goToPage(Math.min(totalPages, safePage + 1))}
               className="inline-flex touch-manipulation items-center gap-1 rounded-xl border border-[#dce8f7] bg-white px-3 py-2 text-xs font-bold text-[#091c47] transition hover:bg-[#f4f8ff] disabled:cursor-not-allowed disabled:opacity-45 sm:py-1.5"
             >
-              Next <ChevronRight className="size-3.5" />
+              {t("Next", "अगला", "पुढील")} <ChevronRight className="size-3.5" />
             </button>
           </div>
         </div>

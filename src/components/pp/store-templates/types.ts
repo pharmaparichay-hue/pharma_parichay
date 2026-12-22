@@ -1,3 +1,4 @@
+import type { Lang } from "@/lib/i18n";
 import type { DayHours } from "@/lib/setup";
 import type { Licence, StockItem, StoreListItem } from "@/lib/stores";
 
@@ -5,6 +6,7 @@ import type { Licence, StockItem, StoreListItem } from "@/lib/stores";
 export type StoreTemplateProps = {
   store: StoreListItem;
   preview: boolean;
+  lang: Lang;
   licences: Licence[];
   hours: DayHours[];
   logo: string | null;

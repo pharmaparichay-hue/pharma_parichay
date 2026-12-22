@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ClipboardList, LayoutGrid, Search, Table2, X } from "lucide-react";
 import type { StockItem } from "@/lib/stores";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/components/pp/language-provider";
 
 const PAGE_SIZE = 9;
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
@@ -24,6 +25,7 @@ export function Template02Catalog({
   showPtr?: boolean;
   storeName: string;
 }) {
+  const { t } = useLang();
   const [q, setQ] = useState("");
   const [letter, setLetter] = useState<string>("ALL");
   const [inStockOnly, setInStockOnly] = useState(false);
@@ -87,9 +89,15 @@ export function Template02Catalog({
         <span className="flex size-12 items-center justify-center rounded-2xl bg-[#E6F4F4] text-[#087E83]">
           <ClipboardList className="size-6" />
         </span>
-        <p className="mt-3 text-base font-bold text-[#123B46]">No medicines published yet</p>
+        <p className="mt-3 text-base font-bold text-[#123B46]">
+          {t("No medicines published yet", "अभी तक दवाइयां प्रकाशित नहीं हुई हैं", "अद्याप औषधे प्रकाशित केलेली नाहीत")}
+        </p>
         <p className="mt-1 max-w-sm text-xs leading-relaxed text-[#4E6E76]">
-          Weekly inventory is updated shortly. Please call or WhatsApp {storeName} for immediate medicine availability.
+          {t(
+            `Weekly inventory is updated shortly. Please call or WhatsApp ${storeName} for immediate medicine availability.`,
+            `साप्ताहिक स्टॉक जल्द अपडेट होगा। तुरंत उपलब्धता जानने के लिए ${storeName} को कॉल या WhatsApp करें।`,
+            `साप्ताहिक साठा लवकरच अपडेट होईल. तात्काळ उपलब्धतेसाठी ${storeName} ला कॉल किंवा WhatsApp करा.`,
+          )}
         </p>
       </div>
     );
@@ -100,7 +108,7 @@ export function Template02Catalog({
       {/* Search + View Switcher Bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <label className="sr-only" htmlFor="t2-stock-search">Search medicine</label>
+          <label className="sr-only" htmlFor="t2-stock-search">{t("Search medicine", "दवा खोजें", "औषध शोधा")}</label>
           <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#087E83]" />
           <input
             id="t2-stock-search"
@@ -109,7 +117,7 @@ export function Template02Catalog({
               setQ(e.target.value);
               setPage(1);
             }}
-            placeholder="Search medicine, generic salt, or brand…"
+            placeholder={t("Search medicine, generic salt, or brand…", "दवा, सॉल्ट या कंपनी खोजें…", "औषध, सॉल्ट किंवा कंपनी शोधा…")}
             className="w-full rounded-2xl border border-[#D4E8EA] bg-[#F7FBFB] py-3 pr-28 pl-11 text-sm text-[#123B46] placeholder:text-[#6D8B92] transition focus:border-[#087E83] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#087E83]/15"
           />
           <div className="absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-1.5">
@@ -128,8 +136,8 @@ export function Template02Catalog({
             )}
             <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#123B46] ring-1 ring-[#D4E8EA] tabular-nums">
               {filtered.length === 0
-                ? "0 shown"
-                : `${startIdx + 1}–${Math.min(startIdx + PAGE_SIZE, filtered.length)} of ${filtered.length}`}
+                ? t("0 shown", "0 दिखे", "0 दिसले")
+                : `${startIdx + 1}–${Math.min(startIdx + PAGE_SIZE, filtered.length)} / ${filtered.length}`}
             </span>
           </div>
         </div>
@@ -146,7 +154,7 @@ export function Template02Catalog({
                 : "text-[#4E6E76] hover:text-[#123B46]",
             )}
           >
-            <LayoutGrid className="size-3.5" /> Cards
+            <LayoutGrid className="size-3.5" /> {t("Cards", "कार्ड्स", "कार्ड्स")}
           </button>
           <button
             type="button"
@@ -158,7 +166,7 @@ export function Template02Catalog({
                 : "text-[#4E6E76] hover:text-[#123B46]",
             )}
           >
-            <Table2 className="size-3.5" /> Table
+            <Table2 className="size-3.5" /> {t("Table", "तालिका", "तक्ता")}
           </button>
         </div>
       </div>
@@ -180,7 +188,7 @@ export function Template02Catalog({
                   : "bg-white text-[#123B46] ring-1 ring-[#D4E8EA] hover:border-[#087E83]",
               )}
             >
-              All ({inStockOnly ? rows.filter((r) => (r.quantity ?? 0) > 0).length : rows.length})
+              {t("All", "सभी", "सर्व")} ({inStockOnly ? rows.filter((r) => (r.quantity ?? 0) > 0).length : rows.length})
             </button>
             <button
               type="button"
@@ -195,7 +203,7 @@ export function Template02Catalog({
                   : "bg-white text-[#087E83] ring-1 ring-[#BFE2E4] hover:bg-[#E6F4F4]",
               )}
             >
-              In stock only
+              {t("In stock only", "केवल उपलब्ध", "फक्त उपलब्ध")}
             </button>
           </div>
           <div className="grid grid-cols-9 gap-1 sm:contents">
@@ -251,11 +259,11 @@ export function Template02Catalog({
                       )}
                     >
                       <span className={cn("size-1.5 rounded-full", outOfStock ? "bg-red-500" : "bg-[#087E83]")} />
-                      {outOfStock ? "Out of stock" : `${r.quantity ?? "—"} in stock`}
+                      {outOfStock ? t("Out of stock", "स्टॉक समाप्त", "स्टॉक संपला") : `${r.quantity ?? "—"} ${t("in stock", "उपलब्ध", "उपलब्ध")}`}
                     </span>
                     {off > 0 && (
                       <span className="rounded-full bg-[#123B46] px-2.5 py-0.5 text-[10px] font-extrabold text-white">
-                        Save {off}%
+                        {t("Save", "बचत", "बचत")} {off}%
                       </span>
                     )}
                   </div>
@@ -271,9 +279,9 @@ export function Template02Catalog({
 
                   <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-[#4E6E76]">
                     <span className="rounded-md bg-[#F4FAFA] px-2 py-0.5 font-mono font-semibold text-[#123B46] ring-1 ring-[#DCECED]">
-                      Batch: {r.batch ?? "—"}
+                      {t("Batch:", "बैच:", "बॅच:")} {r.batch ?? "—"}
                     </span>
-                    <span className="tabular-nums">Exp: {r.expiry ?? "—"}</span>
+                    <span className="tabular-nums">{t("Exp:", "एक्सपायरी:", "एक्सपायरी:")} {r.expiry ?? "—"}</span>
                   </div>
                 </div>
 
@@ -304,10 +312,10 @@ export function Template02Catalog({
           <table className="w-full border-collapse text-left text-xs sm:text-sm">
             <thead className="border-b border-[#DCECED] bg-[#F4FAFA] text-[10px] tracking-wider text-[#4E6E76] uppercase sm:text-[11px]">
               <tr>
-                <th className="py-3 pr-2 pl-3.5 font-bold sm:pl-5">Medicine</th>
-                <th className="px-2 py-3 font-bold whitespace-nowrap">Batch no.</th>
-                <th className="hidden px-2 py-3 font-bold whitespace-nowrap md:table-cell">Expiry</th>
-                <th className="px-2 py-3 text-right font-bold whitespace-nowrap">Qty</th>
+                <th className="py-3 pr-2 pl-3.5 font-bold sm:pl-5">{t("Medicine", "दवा", "औषध")}</th>
+                <th className="px-2 py-3 font-bold whitespace-nowrap">{t("Batch no.", "बैच नं.", "बॅच क्र.")}</th>
+                <th className="hidden px-2 py-3 font-bold whitespace-nowrap md:table-cell">{t("Expiry", "एक्सपायरी", "एक्सपायरी")}</th>
+                <th className="px-2 py-3 text-right font-bold whitespace-nowrap">{t("Qty", "मात्रा", "प्रमाण")}</th>
                 <th className="py-3 pr-3.5 pl-2 text-right font-bold whitespace-nowrap sm:pr-5">MRP / PTC</th>
               </tr>
             </thead>
@@ -337,7 +345,7 @@ export function Template02Catalog({
                     <td className="px-2 py-3 text-right align-top whitespace-nowrap">
                       {r.quantity === 0 ? (
                         <span className="inline-flex rounded-full bg-red-50 px-2.5 py-0.5 text-[10.5px] font-bold text-red-700 ring-1 ring-red-200">
-                          Out
+                          {t("Out", "समाप्त", "संपले")}
                         </span>
                       ) : (
                         <span className="inline-flex min-w-8 items-center justify-center rounded-full bg-[#E6F4F4] px-2.5 py-0.5 text-xs font-bold text-[#087E83] tabular-nums">
@@ -366,7 +374,7 @@ export function Template02Catalog({
 
       {filtered.length === 0 && (
         <p className="mt-5 rounded-2xl border border-[#DCECED] bg-[#F7FBFB] p-8 text-center text-sm font-medium text-[#4E6E76]">
-          No medicine matches {q ? <>&ldquo;{q}&rdquo;</> : `letter "${letter}"`}.
+          {t("No medicine matches", "कोई दवा नहीं मिली", "कोणतेही औषध सापडले नाही")} {q ? <>&ldquo;{q}&rdquo;</> : `"${letter}"`}.
         </p>
       )}
 
@@ -374,7 +382,7 @@ export function Template02Catalog({
       {totalPages > 1 && (
         <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-[#EBF4F5] pt-4 sm:flex-row">
           <p className="text-xs font-semibold text-[#4E6E76] tabular-nums">
-            Page {safePage} of {totalPages}
+            {t("Page", "पृष्ठ", "पान")} {safePage} / {totalPages}
           </p>
           <div className="flex flex-wrap items-center gap-1.5">
             <button
@@ -383,7 +391,7 @@ export function Template02Catalog({
               onClick={() => goToPage(Math.max(1, safePage - 1))}
               className="inline-flex touch-manipulation items-center gap-1 rounded-xl border border-[#D4E8EA] bg-white px-3 py-2 text-xs font-bold text-[#123B46] transition hover:border-[#087E83] disabled:cursor-not-allowed disabled:opacity-45 sm:py-1.5"
             >
-              <ChevronLeft className="size-3.5" /> Prev
+              <ChevronLeft className="size-3.5" /> {t("Prev", "पिछला", "मागील")}
             </button>
             {pageNumbers.map((n, idx) =>
               n === "..." ? (
@@ -410,7 +418,7 @@ export function Template02Catalog({
               onClick={() => goToPage(Math.min(totalPages, safePage + 1))}
               className="inline-flex touch-manipulation items-center gap-1 rounded-xl border border-[#D4E8EA] bg-white px-3 py-2 text-xs font-bold text-[#123B46] transition hover:border-[#087E83] disabled:cursor-not-allowed disabled:opacity-45 sm:py-1.5"
             >
-              Next <ChevronRight className="size-3.5" />
+              {t("Next", "अगला", "पुढील")} <ChevronRight className="size-3.5" />
             </button>
           </div>
         </div>
