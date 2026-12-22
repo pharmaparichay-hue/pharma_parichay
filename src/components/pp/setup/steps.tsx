@@ -533,6 +533,9 @@ export function BrandingStep({ s, colors, maxGallery: _maxGallery, lang }: { s: 
                     </span>
                   </div>
 
+                  <p className="mt-1.5 inline-block rounded-full bg-brand-soft/80 px-2.5 py-0.5 text-[10.5px] font-bold text-brand">
+                    {hi ? `उपयुक्त: ${tpl.hiBestFor}` : `Best for: ${tpl.bestFor}`}
+                  </p>
                   <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
                     {hi ? tpl.hiDesc : tpl.desc}
                   </p>
