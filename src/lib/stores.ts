@@ -600,4 +600,11 @@ export async function searchMedicine(q: string, district?: string): Promise<Medi
   return hits;
 }
 
+export async function getStoreOwnerEmail(ownerId: number | null | undefined): Promise<string | null> {
+  if (!ownerId) return null;
+  const db = await getDbAndEnsureSeed();
+  const user = await db.collection("users").findOne<{ email?: string }>({ _id: ownerId as any });
+  return user?.email ?? null;
+}
+
 export { nextId };
