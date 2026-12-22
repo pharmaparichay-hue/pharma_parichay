@@ -119,7 +119,20 @@ export function QuickStockGrid({
   const [newPrice, setNewPrice] = useState("");
   const [newQty, setNewQty] = useState("10");
   const [activeSuggestField, setActiveSuggestField] = useState<"medicine" | "salt" | null>(null);
-  const [suggestions, setSuggestions] = useState<Array<{ medicine: string; generic_name: string; manufacturer: string; mrp: number }>>([]);
+  const [suggestions, setSuggestions] = useState<Array<{
+    medicine: string;
+    generic_name: string;
+    manufacturer: string;
+    form?: string;
+    strength?: string;
+    pack?: string;
+    batch?: string;
+    expiry?: string;
+    quantity?: number;
+    mrp: number;
+    ptr?: number;
+    price?: number;
+  }>>([]);
 
   useEffect(() => {
     if (!showAdd || !activeSuggestField) {
@@ -146,13 +159,20 @@ export function QuickStockGrid({
     };
   }, [showAdd, activeSuggestField, newMed, newSalt]);
 
-  function pickSuggestion(s: { medicine: string; generic_name: string; manufacturer: string; mrp: number }) {
+  function pickSuggestion(s: (typeof suggestions)[number]) {
     setNewMed(s.medicine);
     setNewSalt(s.generic_name);
     setNewField3Type("manufacturer");
     setNewField3Val(s.manufacturer === "Generic" ? "" : s.manufacturer);
+    if (s.form) setNewForm(s.form);
+    if (s.strength) setNewStrength(s.strength);
+    if (s.pack) setNewPack(s.pack);
+    if (s.batch) setNewBatch(s.batch);
+    if (s.expiry) setNewExpiry(s.expiry);
+    if (s.quantity !== undefined) setNewQty(String(s.quantity));
     setNewMrp(String(s.mrp));
-    setNewPrice(String(Math.round(s.mrp * 0.9 * 100) / 100));
+    setNewPtr(String(s.ptr ?? Math.round(s.mrp * 0.72 * 100) / 100));
+    setNewPrice(String(s.price ?? Math.round(s.mrp * 0.9 * 100) / 100));
     setSuggestions([]);
     setActiveSuggestField(null);
   }

@@ -4,10 +4,86 @@ export type StarterMedicine = {
   medicine: string;
   generic_name: string;
   manufacturer: string;
+  form: string;
+  strength: string;
+  pack: string;
+  batch: string;
+  expiry: string;
   mrp: number;
+  ptr: number;
   price: number;
   quantity: number;
 };
+
+const FORM_PATTERNS: Array<[RegExp, string]> = [
+  [/\bTablet/i, "Tablet"],
+  [/\bCapsule/i, "Capsule"],
+  [/\bSyrup/i, "Syrup"],
+  [/\bSuspension/i, "Suspension"],
+  [/\bInjection/i, "Injection"],
+  [/\bDrops?/i, "Drops"],
+  [/\bCream/i, "Cream"],
+  [/\bOintment/i, "Ointment"],
+  [/\bGel\b/i, "Gel"],
+  [/\bPowder|Sachet|ORS\b/i, "Powder"],
+  [/\bInhaler|Rotacap/i, "Inhaler"],
+  [/\bRespules?/i, "Respules"],
+  [/\bSolution/i, "Solution"],
+  [/\bLotion/i, "Lotion"],
+  [/\bSpray/i, "Spray"],
+  [/\bPen\b/i, "Pen"],
+];
+
+export function extractMedicineFields(medicine: string, mrp: number, seedIdx = 0) {
+  let form = "Tablet";
+  for (const [re, label] of FORM_PATTERNS) {
+    if (re.test(medicine)) {
+      form = label;
+      break;
+    }
+  }
+
+  const strengthMatch =
+    medicine.match(/\b(\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?\s*(?:mg\/ml|mcg|mg|IU|ml|g|%))\b/i) ??
+    medicine.match(/\b(\d+(?:\.\d+)?\/\d+(?:\.\d+)?)\b/) ??
+    medicine.match(/\b(60K|625|500|650|400|250|150|100|80|50|40|25|20|10|5)\b/);
+  const strength = strengthMatch ? strengthMatch[1].replace(/\s+/g, "") : "Standard";
+
+  const countMatch = medicine.match(/\((\d+)s\)/i);
+  const volMatch = medicine.match(/\b(\d+(?:\.\d+)?\s*(?:ml|g))\b/i);
+  let pack = "10 Tablets";
+  if (countMatch) {
+    const unit = form === "Capsule" ? "Capsules" : "Tablets";
+    pack = `${countMatch[1]} ${unit}`;
+  } else if (volMatch && ["Syrup", "Suspension", "Drops", "Cream", "Ointment", "Gel", "Powder", "Solution", "Lotion", "Spray", "Injection"].includes(form)) {
+    const suffix = ["Syrup", "Suspension", "Drops", "Solution", "Spray"].includes(form) ? "Bottle" : form === "Injection" ? "Vial" : "Pack";
+    pack = `${volMatch[1].replace(/\s+/g, " ")} ${suffix}`;
+  } else if (form === "Capsule") {
+    pack = "10 Capsules";
+  } else if (form === "Injection") {
+    pack = "1 Vial";
+  } else if (form === "Inhaler") {
+    pack = "1 Inhaler";
+  } else if (form === "Respules") {
+    pack = "5 Respules";
+  } else if (form === "Pen") {
+    pack = "1 Pen";
+  }
+
+  const prefix = medicine.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase().padEnd(2, "P");
+  const batchNum = 1100 + ((seedIdx * 137 + medicine.length * 53) % 8800);
+  const batch = `${prefix}${batchNum}`;
+
+  const month = String(1 + ((seedIdx * 5 + medicine.length) % 12)).padStart(2, "0");
+  const year = String(27 + ((seedIdx + medicine.length) % 2));
+  const expiry = `${month}/${year}`;
+
+  const ptr = Math.round(mrp * 0.72 * 100) / 100;
+  const price = Math.round(mrp * 0.9 * 100) / 100;
+  const quantity = seedIdx % 19 === 0 ? 5 : seedIdx % 13 === 0 ? 8 : 20 + ((seedIdx * 7 + medicine.length * 3) % 45);
+
+  return { form, strength, pack, batch, expiry, ptr, price, quantity };
+}
 
 // 300+ common Indian pharmacy medicines covering every letter A-Z.
 // Used as the default starter stock for every store owner (editable & deletable).
@@ -1254,7 +1330,15 @@ export type CatalogSuggestion = {
   medicine: string;
   generic_name: string;
   manufacturer: string;
+  form: string;
+  strength: string;
+  pack: string;
+  batch: string;
+  expiry: string;
+  quantity: number;
   mrp: number;
+  ptr: number;
+  price: number;
 };
 
 /** Searches the 3,500+ Indian & UP medicine catalog by brand/medicine name or salt/generic name. */
@@ -1265,14 +1349,15 @@ export function searchMedicineCatalog(query: string, limit = 12): CatalogSuggest
   const startsWith: CatalogSuggestion[] = [];
   const contains: CatalogSuggestion[] = [];
 
-  for (const [medicine, generic_name, manufacturer, mrp] of FULL_CATALOG) {
+  for (let i = 0; i < FULL_CATALOG.length; i++) {
+    const [medicine, generic_name, manufacturer, mrp] = FULL_CATALOG[i];
     const mLow = medicine.toLowerCase();
     const gLow = generic_name.toLowerCase();
     if (mLow.startsWith(q) || gLow.startsWith(q)) {
-      startsWith.push({ medicine, generic_name, manufacturer, mrp });
+      startsWith.push({ medicine, generic_name, manufacturer, mrp, ...extractMedicineFields(medicine, mrp, i) });
       if (startsWith.length >= limit) return startsWith;
     } else if (mLow.includes(q) || gLow.includes(q)) {
-      contains.push({ medicine, generic_name, manufacturer, mrp });
+      contains.push({ medicine, generic_name, manufacturer, mrp, ...extractMedicineFields(medicine, mrp, i) });
     }
   }
 
@@ -1281,17 +1366,13 @@ export function searchMedicineCatalog(query: string, limit = 12): CatalogSuggest
 
 export function buildStarterMedicines(): StarterMedicine[] {
   return CATALOG.map(([medicine, generic_name, manufacturer, mrp], idx) => {
-    const discount = 0.1; // 10% below MRP default
-    const price = Math.round(mrp * (1 - discount) * 100) / 100;
-    // Give realistic varied quantities (including a few low-stock items so filters show immediately)
-    const quantity = idx % 19 === 0 ? 5 : idx % 13 === 0 ? 8 : 20 + ((idx * 7) % 45);
+    const meta = extractMedicineFields(medicine, mrp, idx);
     return {
       medicine,
       generic_name,
       manufacturer,
       mrp,
-      price,
-      quantity,
+      ...meta,
     };
   });
 }

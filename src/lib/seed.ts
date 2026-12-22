@@ -1,6 +1,7 @@
 import "server-only";
 import type { Db } from "mongodb";
 import { nextId } from "./mongodb";
+import { extractMedicineFields } from "./default-medicines";
 
 // A small set of realistic demo stores + their weekly stock, inserted the first
 // time the database is opened so the directory, search and store pages have
@@ -149,9 +150,9 @@ export async function seedDatabase(db: Db, force = false) {
     };
     await pubsCol.insertOne(pubDoc);
 
-    for (const m of picks) {
-      const discount = 0.05 + Math.floor(r() * 4) * 0.05;
-      const month = String(1 + Math.floor(r() * 12)).padStart(2, "0");
+    for (let j = 0; j < picks.length; j++) {
+      const m = picks[j];
+      const meta = extractMedicineFields(m.medicine, m.mrp, i * 31 + j);
       const itemId = await nextId("stock_items");
       const itemDoc: any = {
         _id: itemId,
@@ -160,11 +161,15 @@ export async function seedDatabase(db: Db, force = false) {
         medicine: m.medicine,
         generic_name: m.generic,
         manufacturer: m.manufacturer,
-        batch: `B${Math.floor(1000 + r() * 8999)}`,
-        expiry: `20${27 + Math.floor(r() * 2)}-${month}`,
+        form: meta.form,
+        strength: meta.strength,
+        pack: meta.pack,
+        batch: meta.batch,
+        expiry: meta.expiry,
         mrp: m.mrp,
-        price: Math.round(m.mrp * (1 - discount) * 100) / 100,
-        quantity: Math.floor(5 + r() * 120),
+        ptr: meta.ptr,
+        price: meta.price,
+        quantity: meta.quantity,
       };
       await itemsCol.insertOne(itemDoc);
     }
