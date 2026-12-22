@@ -462,18 +462,8 @@ export function QuickStockGrid({
               </ul>
             )}
           </div>
-          <div>
-            <label className="text-xs font-semibold text-ink">Form name</label>
-            <input
-              list="pp-form-options"
-              value={newForm}
-              onChange={(e) => setNewForm(e.target.value)}
-              placeholder="Tablet / Syrup…"
-              className="input-pp mt-1 py-2 text-sm"
-            />
-          </div>
           <div className="relative sm:col-span-2">
-            <label className="text-xs font-semibold text-ink">Salt / Generic</label>
+            <label className="text-xs font-semibold text-ink">Generic / salt</label>
             <input
               value={newSalt}
               onFocus={() => setActiveSuggestField("salt")}
@@ -483,7 +473,7 @@ export function QuickStockGrid({
                 if (e.target.value.trim().length < 2) setSuggestions([]);
               }}
               autoComplete="off"
-              placeholder="Type salt / generic name…"
+              placeholder="Type generic / salt…"
               className="input-pp mt-1 py-2 text-sm"
             />
             {activeSuggestField === "salt" && newSalt.trim().length >= 2 && suggestions.length > 0 && (
@@ -510,11 +500,11 @@ export function QuickStockGrid({
               </ul>
             )}
           </div>
-          <div className="sm:col-span-1">
+          <div className="sm:col-span-2">
             <div className="flex items-center justify-between gap-1">
-              <label className="truncate text-xs font-semibold text-ink">Brand / Company</label>
+              <label className="truncate text-xs font-semibold text-ink">Manufacturer</label>
               <select
-                aria-label="Brand or company type"
+                aria-label="Manufacturer or brand type"
                 value={newField3Type}
                 onChange={(e) => setNewField3Type(e.target.value as "manufacturer" | "brand")}
                 className="rounded-lg border border-border bg-white px-1.5 py-0.5 text-[10px] font-semibold text-ink focus:border-brand focus:outline-none"
@@ -530,12 +520,23 @@ export function QuickStockGrid({
               className="input-pp mt-1 py-2 text-sm"
             />
           </div>
+
           <div>
             <label className="text-xs font-semibold text-ink">Strength</label>
             <input
               value={newStrength}
               onChange={(e) => setNewStrength(e.target.value)}
               placeholder="650 mg"
+              className="input-pp mt-1 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-ink">Form</label>
+            <input
+              list="pp-form-options"
+              value={newForm}
+              onChange={(e) => setNewForm(e.target.value)}
+              placeholder="Tablet / Syrup…"
               className="input-pp mt-1 py-2 text-sm"
             />
           </div>
@@ -549,7 +550,7 @@ export function QuickStockGrid({
             />
           </div>
           <div className="sm:col-span-2">
-            <label className="text-xs font-semibold text-ink">Batch (multiple allowed)</label>
+            <label className="text-xs font-semibold text-ink">Batch no.</label>
             <input
               value={newBatch}
               onChange={(e) => setNewBatch(e.target.value)}
@@ -558,43 +559,54 @@ export function QuickStockGrid({
             />
           </div>
           <div>
-            <label className="text-xs font-semibold text-ink">Expiry</label>
+            <label className="text-xs font-semibold text-ink">Expiry (MM/YY)</label>
             <input
               value={newExpiry}
               onChange={(e) => setNewExpiry(e.target.value)}
-              placeholder="2027-08"
+              placeholder="08/27"
               className="input-pp mt-1 py-2 text-sm"
             />
           </div>
-          <div className={cn("grid gap-2", showPtr ? "grid-cols-3 sm:col-span-2" : "grid-cols-2 sm:col-span-2")}>
+
+          <div>
+            <label className="text-xs font-semibold text-ink">Quantity</label>
+            <input
+              type="number"
+              min="0"
+              value={newQty}
+              onChange={(e) => setNewQty(e.target.value)}
+              className="input-pp mt-1 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-ink">MRP (₹)</label>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              value={newMrp}
+              onChange={(e) => setNewMrp(e.target.value)}
+              placeholder="35"
+              className="input-pp mt-1 py-2 text-sm"
+            />
+          </div>
+          {showPtr && (
             <div>
-              <label className="text-xs font-semibold text-ink">MRP (₹)</label>
+              <label className="text-xs font-semibold text-ink">PTR (₹)</label>
               <input
                 type="number"
                 step="0.01"
                 min="0"
-                value={newMrp}
-                onChange={(e) => setNewMrp(e.target.value)}
-                placeholder="35"
+                value={newPtr}
+                onChange={(e) => setNewPtr(e.target.value)}
+                placeholder="24"
                 className="input-pp mt-1 py-2 text-sm"
               />
             </div>
-            {showPtr && (
-              <div>
-                <label className="text-xs font-semibold text-ink">PTR (₹)</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  value={newPtr}
-                  onChange={(e) => setNewPtr(e.target.value)}
-                  placeholder="24"
-                  className="input-pp mt-1 py-2 text-sm"
-                />
-              </div>
-            )}
-            <div>
-              <label className="text-xs font-semibold text-ink">PTC (₹)</label>
+          )}
+          <div className={cn("flex items-end gap-2", showPtr ? "sm:col-span-3" : "sm:col-span-4")}>
+            <div className="flex-1">
+              <label className="text-xs font-semibold text-ink">Selling price (PTC) (₹)</label>
               <input
                 type="number"
                 step="0.01"
@@ -605,19 +617,7 @@ export function QuickStockGrid({
                 className="input-pp mt-1 py-2 text-sm"
               />
             </div>
-          </div>
-          <div className="flex items-end gap-2">
-            <div className="w-20">
-              <label className="text-xs font-semibold text-ink">Qty</label>
-              <input
-                type="number"
-                min="0"
-                value={newQty}
-                onChange={(e) => setNewQty(e.target.value)}
-                className="input-pp mt-1 py-2 text-sm"
-              />
-            </div>
-            <button type="submit" className="btn btn-primary flex-1 py-2 text-xs">
+            <button type="submit" className="btn btn-primary px-5 py-2 text-xs">
               Add
             </button>
           </div>
@@ -736,13 +736,14 @@ export function QuickStockGrid({
                     </div>
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {[
-                        r.form,
-                        r.strength,
-                        r.pack,
                         r.generic_name,
                         r.manufacturer,
+                        r.strength,
+                        r.form,
+                        r.pack,
                         r.batch && `Batch: ${r.batch}`,
                         r.expiry && `Exp: ${r.expiry}`,
+                        `Qty: ${r.quantity}`,
                         r.mrp !== null && `MRP ₹${r.mrp}`,
                         r.price !== null && `PTC ₹${r.price}`,
                         showPtr && r.ptr !== null && `PTR ₹${r.ptr}`,
@@ -811,29 +812,19 @@ export function QuickStockGrid({
                         className="input-pp mt-1 py-1.5 text-sm"
                       />
                     </div>
-                    <div>
-                      <label className="text-xs font-semibold text-ink">Form name</label>
-                      <input
-                        list="pp-form-options"
-                        value={editDraft.form ?? ""}
-                        onChange={(e) => setEditDraft({ ...editDraft, form: e.target.value })}
-                        placeholder="Tablet / Syrup…"
-                        className="input-pp mt-1 py-1.5 text-sm"
-                      />
-                    </div>
                     <div className="sm:col-span-2">
-                      <label className="text-xs font-semibold text-ink">Salt / Generic</label>
+                      <label className="text-xs font-semibold text-ink">Generic / salt</label>
                       <input
                         value={editDraft.generic_name ?? ""}
                         onChange={(e) => setEditDraft({ ...editDraft, generic_name: e.target.value })}
                         className="input-pp mt-1 py-1.5 text-sm"
                       />
                     </div>
-                    <div className="sm:col-span-1">
+                    <div className="sm:col-span-2">
                       <div className="flex items-center justify-between gap-1">
-                        <label className="truncate text-xs font-semibold text-ink">Brand / Company</label>
+                        <label className="truncate text-xs font-semibold text-ink">Manufacturer</label>
                         <select
-                          aria-label="Edit brand or company type"
+                          aria-label="Edit manufacturer or brand type"
                           value={editMfrType}
                           onChange={(e) => setEditMfrType(e.target.value as "manufacturer" | "brand")}
                           className="rounded-lg border border-border bg-white px-1.5 py-0.5 text-[10px] font-semibold text-ink focus:border-brand focus:outline-none"
@@ -859,6 +850,16 @@ export function QuickStockGrid({
                       />
                     </div>
                     <div>
+                      <label className="text-xs font-semibold text-ink">Form</label>
+                      <input
+                        list="pp-form-options"
+                        value={editDraft.form ?? ""}
+                        onChange={(e) => setEditDraft({ ...editDraft, form: e.target.value })}
+                        placeholder="Tablet / Syrup…"
+                        className="input-pp mt-1 py-1.5 text-sm"
+                      />
+                    </div>
+                    <div>
                       <label className="text-xs font-semibold text-ink">Pack</label>
                       <input
                         value={editDraft.pack ?? ""}
@@ -869,7 +870,7 @@ export function QuickStockGrid({
                     </div>
 
                     <div className="sm:col-span-2">
-                      <label className="text-xs font-semibold text-ink">Batch (multiple allowed)</label>
+                      <label className="text-xs font-semibold text-ink">Batch no.</label>
                       <input
                         value={editDraft.batch ?? ""}
                         onChange={(e) => setEditDraft({ ...editDraft, batch: e.target.value })}
@@ -878,69 +879,17 @@ export function QuickStockGrid({
                       />
                     </div>
                     <div>
-                      <label className="text-xs font-semibold text-ink">Expiry</label>
+                      <label className="text-xs font-semibold text-ink">Expiry (MM/YY)</label>
                       <input
                         value={editDraft.expiry ?? ""}
                         onChange={(e) => setEditDraft({ ...editDraft, expiry: e.target.value })}
+                        placeholder="08/27"
                         className="input-pp mt-1 py-1.5 text-sm"
                       />
                     </div>
 
-                    <div className={cn("grid gap-2", showPtr ? "grid-cols-3 sm:col-span-2" : "grid-cols-2 sm:col-span-2")}>
-                      <div>
-                        <label className="text-xs font-semibold text-ink">MRP (₹)</label>
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          value={editDraft.mrp ?? ""}
-                          onChange={(e) =>
-                            setEditDraft({
-                              ...editDraft,
-                              mrp: e.target.value === "" ? null : Math.max(0, Number(e.target.value)),
-                            })
-                          }
-                          className="input-pp mt-1 py-1.5 text-sm"
-                        />
-                      </div>
-                      {showPtr && (
-                        <div>
-                          <label className="text-xs font-semibold text-ink">PTR (₹)</label>
-                          <input
-                            type="number"
-                            step="0.01"
-                            min="0"
-                            value={editDraft.ptr ?? ""}
-                            onChange={(e) =>
-                              setEditDraft({
-                                ...editDraft,
-                                ptr: e.target.value === "" ? null : Math.max(0, Number(e.target.value)),
-                              })
-                            }
-                            className="input-pp mt-1 py-1.5 text-sm"
-                          />
-                        </div>
-                      )}
-                      <div>
-                        <label className="text-xs font-semibold text-ink">PTC (₹)</label>
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          value={editDraft.price ?? ""}
-                          onChange={(e) =>
-                            setEditDraft({
-                              ...editDraft,
-                              price: e.target.value === "" ? null : Math.max(0, Number(e.target.value)),
-                            })
-                          }
-                          className="input-pp mt-1 py-1.5 text-sm"
-                        />
-                      </div>
-                    </div>
-
                     <div className="sm:col-span-2">
-                      <label className="text-xs font-semibold text-ink">Quantity (Increase / Decrease)</label>
+                      <label className="text-xs font-semibold text-ink">Quantity</label>
                       <div className="mt-1 flex items-center gap-2">
                         <div className="flex items-center rounded-xl border border-input bg-white">
                           <button
@@ -987,6 +936,59 @@ export function QuickStockGrid({
                         >
                           Cancel
                         </button>
+                      </div>
+                    </div>
+
+                    <div className={cn("grid gap-2", showPtr ? "grid-cols-3 sm:col-span-4" : "grid-cols-2 sm:col-span-4")}>
+                      <div>
+                        <label className="text-xs font-semibold text-ink">MRP (₹)</label>
+                        <input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          value={editDraft.mrp ?? ""}
+                          onChange={(e) =>
+                            setEditDraft({
+                              ...editDraft,
+                              mrp: e.target.value === "" ? null : Math.max(0, Number(e.target.value)),
+                            })
+                          }
+                          className="input-pp mt-1 py-1.5 text-sm"
+                        />
+                      </div>
+                      {showPtr && (
+                        <div>
+                          <label className="text-xs font-semibold text-ink">PTR (₹)</label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            value={editDraft.ptr ?? ""}
+                            onChange={(e) =>
+                              setEditDraft({
+                                ...editDraft,
+                                ptr: e.target.value === "" ? null : Math.max(0, Number(e.target.value)),
+                              })
+                            }
+                            className="input-pp mt-1 py-1.5 text-sm"
+                          />
+                        </div>
+                      )}
+                      <div>
+                        <label className="text-xs font-semibold text-ink">Selling price (PTC) (₹)</label>
+                        <input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          value={editDraft.price ?? ""}
+                          onChange={(e) =>
+                            setEditDraft({
+                              ...editDraft,
+                              price: e.target.value === "" ? null : Math.max(0, Number(e.target.value)),
+                            })
+                          }
+                          className="input-pp mt-1 py-1.5 text-sm"
+                        />
                       </div>
                     </div>
                   </div>

@@ -7,6 +7,9 @@ import { cn } from "@/lib/utils";
 export type StockRow = {
   id: number;
   medicine: string;
+  form?: string | null;
+  strength?: string | null;
+  pack?: string | null;
   generic_name: string | null;
   manufacturer: string | null;
   batch: string | null;
@@ -211,21 +214,22 @@ export function StockTable({
           <thead className="border-b border-[#e2ecf8] bg-[#f3f7ff] text-[9.5px] tracking-wider text-[#4b607e] uppercase">
             <tr>
               <th className="py-2.5 pr-1.5 pl-3 font-bold">Medicine</th>
-              <th className="px-1.5 py-2.5 font-bold whitespace-nowrap">Batch</th>
-              <th className="px-1.5 py-2.5 text-right font-bold whitespace-nowrap">Price</th>
-              <th className="py-2.5 pr-3 pl-1.5 text-right font-bold whitespace-nowrap">Stock</th>
+              <th className="px-1.5 py-2.5 font-bold whitespace-nowrap">Batch / Exp</th>
+              <th className="px-1.5 py-2.5 text-right font-bold whitespace-nowrap">Qty</th>
+              <th className="py-2.5 pr-3 pl-1.5 text-right font-bold whitespace-nowrap">MRP / PTC</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#edf3fb]">
             {pageItems.map((r) => {
               const off = r.mrp && r.price && r.price < r.mrp ? Math.round((1 - r.price / r.mrp) * 100) : 0;
+              const meta = [r.generic_name, r.manufacturer, r.strength, r.form, r.pack].filter(Boolean).join(" · ");
               return (
                 <tr key={r.id} className="odd:bg-white even:bg-[#fafcff]/70">
                   <td className="py-2.5 pr-1.5 pl-3 align-top">
                     <p className="text-[11.5px] leading-snug font-bold text-[#091c47]">{r.medicine}</p>
-                    {(r.generic_name || r.manufacturer) && (
+                    {meta && (
                       <p className="mt-0.5 text-[10px] leading-tight text-[#556987]">
-                        {[r.generic_name, r.manufacturer].filter(Boolean).join(" · ")}
+                        {meta}
                       </p>
                     )}
                   </td>
@@ -238,13 +242,24 @@ export function StockTable({
                     </p>
                   </td>
                   <td className="px-1.5 py-2.5 text-right align-top whitespace-nowrap">
+                    {r.quantity === 0 ? (
+                      <span className="inline-flex items-center justify-center rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-700 ring-1 ring-red-200">
+                        Out
+                      </span>
+                    ) : (
+                      <span className="inline-flex min-w-7 items-center justify-center rounded-full bg-[#eef4ff] px-2 py-0.5 text-[11px] font-bold text-[#091c47] tabular-nums">
+                        {r.quantity ?? "—"}
+                      </span>
+                    )}
+                  </td>
+                  <td className="py-2.5 pr-3 pl-1.5 text-right align-top whitespace-nowrap">
                     {showPrice ? (
                       <div className="inline-flex flex-col items-end">
-                        <span className="text-xs font-extrabold text-[#091c47] tabular-nums">
-                          {rs(r.price)}
-                        </span>
-                        <span className="mt-0.5 text-[10px] text-[#7c90ad] line-through tabular-nums">
+                        <span className="text-[10px] text-[#7c90ad] line-through tabular-nums">
                           {rs(r.mrp)}
+                        </span>
+                        <span className="mt-0.5 text-xs font-extrabold text-[#091c47] tabular-nums">
+                          {rs(r.price)}
                         </span>
                         {off > 0 && (
                           <span className="mt-0.5 rounded-full bg-[#e6f7ec] px-1.5 py-0.5 text-[9px] font-bold leading-none text-[#1e8842]">
@@ -259,17 +274,6 @@ export function StockTable({
                       <p className="mt-0.5 text-[9.5px] font-medium text-[#556987] tabular-nums">
                         PTR {rs(r.ptr)}
                       </p>
-                    )}
-                  </td>
-                  <td className="py-2.5 pr-3 pl-1.5 text-right align-top whitespace-nowrap">
-                    {r.quantity === 0 ? (
-                      <span className="inline-flex items-center justify-center rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-700 ring-1 ring-red-200">
-                        Out
-                      </span>
-                    ) : (
-                      <span className="inline-flex min-w-7 items-center justify-center rounded-full bg-[#eef4ff] px-2 py-0.5 text-[11px] font-bold text-[#091c47] tabular-nums">
-                        {r.quantity ?? "—"}
-                      </span>
                     )}
                   </td>
                 </tr>
@@ -290,24 +294,25 @@ export function StockTable({
           <thead className="border-b border-[#e2ecf8] bg-[#f3f7ff] text-left text-[10.5px] tracking-wider text-[#4b607e] uppercase">
             <tr>
               <th className="py-3 pr-2 pl-4 font-bold">Medicine</th>
-              <th className="px-2 py-3 font-bold whitespace-nowrap">Batch</th>
+              <th className="px-2 py-3 font-bold whitespace-nowrap">Batch no.</th>
               <th className="px-2 py-3 font-bold whitespace-nowrap">Expiry</th>
+              <th className="px-2 py-3 text-right font-bold whitespace-nowrap">Quantity</th>
               <th className="px-2 py-3 text-right font-bold whitespace-nowrap">MRP</th>
               {hasPtr && <th className="px-2 py-3 text-right font-bold whitespace-nowrap">PTR</th>}
-              {showPrice && <th className="px-2 py-3 text-right font-bold whitespace-nowrap">Our price</th>}
-              <th className="py-3 pr-4 pl-2 text-right font-bold whitespace-nowrap">In stock</th>
+              {showPrice && <th className="py-3 pr-4 pl-2 text-right font-bold whitespace-nowrap">Selling price (PTC)</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-[#edf3fb]">
             {pageItems.map((r) => {
               const off = r.mrp && r.price && r.price < r.mrp ? Math.round((1 - r.price / r.mrp) * 100) : 0;
+              const meta = [r.generic_name, r.manufacturer, r.strength, r.form, r.pack].filter(Boolean).join(" · ");
               return (
                 <tr key={r.id} className="transition-colors odd:bg-white even:bg-[#fafcff]/70 hover:bg-[#f1f6ff]">
                   <td className="py-3 pr-2 pl-4 align-top">
                     <p className="font-bold leading-snug text-[#091c47] break-words">{r.medicine}</p>
-                    {(r.generic_name || r.manufacturer) && (
+                    {meta && (
                       <p className="mt-0.5 text-[11px] leading-snug text-[#556987] break-words">
-                        {[r.generic_name, r.manufacturer].filter(Boolean).join(" · ")}
+                        {meta}
                       </p>
                     )}
                   </td>
@@ -319,27 +324,7 @@ export function StockTable({
                   <td className="px-2 py-3 align-middle text-xs font-medium whitespace-nowrap text-[#4b607e] tabular-nums">
                     {r.expiry ?? "—"}
                   </td>
-                  <td className={`px-2 py-3 text-right align-middle text-xs whitespace-nowrap tabular-nums ${off > 0 ? "text-[#7c90ad] line-through" : "text-[#4b607e]"}`}>
-                    {rs(r.mrp)}
-                  </td>
-                  {hasPtr && (
-                    <td className="px-2 py-3 text-right align-middle text-xs font-medium whitespace-nowrap text-[#4b607e] tabular-nums">
-                      {rs(r.ptr)}
-                    </td>
-                  )}
-                  {showPrice && (
-                    <td className="px-2 py-3 text-right align-middle whitespace-nowrap">
-                      <div className="inline-flex flex-col items-end gap-0.5">
-                        <span className="font-extrabold text-[#091c47] tabular-nums">{rs(r.price)}</span>
-                        {off > 0 && (
-                          <span className="rounded-full bg-[#e6f7ec] px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#1e8842]">
-                            {off}% off
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                  )}
-                  <td className="py-3 pr-4 pl-2 text-right align-middle whitespace-nowrap">
+                  <td className="px-2 py-3 text-right align-middle whitespace-nowrap">
                     {r.quantity === 0 ? (
                       <span className="inline-flex items-center justify-center rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-700 ring-1 ring-red-200 whitespace-nowrap">
                         Out of stock
@@ -350,6 +335,26 @@ export function StockTable({
                       </span>
                     )}
                   </td>
+                  <td className={`px-2 py-3 text-right align-middle text-xs whitespace-nowrap tabular-nums ${off > 0 ? "text-[#7c90ad] line-through" : "text-[#4b607e]"}`}>
+                    {rs(r.mrp)}
+                  </td>
+                  {hasPtr && (
+                    <td className="px-2 py-3 text-right align-middle text-xs font-medium whitespace-nowrap text-[#4b607e] tabular-nums">
+                      {rs(r.ptr)}
+                    </td>
+                  )}
+                  {showPrice && (
+                    <td className="py-3 pr-4 pl-2 text-right align-middle whitespace-nowrap">
+                      <div className="inline-flex flex-col items-end gap-0.5">
+                        <span className="font-extrabold text-[#091c47] tabular-nums">{rs(r.price)}</span>
+                        {off > 0 && (
+                          <span className="rounded-full bg-[#e6f7ec] px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#1e8842]">
+                            {off}% off
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                  )}
                 </tr>
               );
             })}

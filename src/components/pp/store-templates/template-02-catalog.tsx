@@ -263,9 +263,9 @@ export function Template02Catalog({
                   <h3 className="mt-3 text-[15px] leading-snug font-extrabold text-[#123B46] group-hover:text-[#087E83]">
                     {r.medicine}
                   </h3>
-                  {(r.generic_name || r.manufacturer) && (
+                  {(r.generic_name || r.manufacturer || r.strength || r.form || r.pack) && (
                     <p className="mt-1 text-xs font-medium text-[#4E6E76]">
-                      {[r.generic_name, r.manufacturer].filter(Boolean).join(" · ")}
+                      {[r.generic_name, r.manufacturer, r.strength, r.form, r.pack].filter(Boolean).join(" · ")}
                     </p>
                   )}
 
@@ -305,22 +305,23 @@ export function Template02Catalog({
             <thead className="border-b border-[#DCECED] bg-[#F4FAFA] text-[10px] tracking-wider text-[#4E6E76] uppercase sm:text-[11px]">
               <tr>
                 <th className="py-3 pr-2 pl-3.5 font-bold sm:pl-5">Medicine</th>
-                <th className="px-2 py-3 font-bold whitespace-nowrap">Batch</th>
+                <th className="px-2 py-3 font-bold whitespace-nowrap">Batch no.</th>
                 <th className="hidden px-2 py-3 font-bold whitespace-nowrap md:table-cell">Expiry</th>
-                <th className="px-2 py-3 text-right font-bold whitespace-nowrap">Price</th>
-                <th className="py-3 pr-3.5 pl-2 text-right font-bold whitespace-nowrap sm:pr-5">Stock</th>
+                <th className="px-2 py-3 text-right font-bold whitespace-nowrap">Qty</th>
+                <th className="py-3 pr-3.5 pl-2 text-right font-bold whitespace-nowrap sm:pr-5">MRP / PTC</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EBF4F5]">
               {pageItems.map((r) => {
                 const off = r.mrp && r.price && r.price < r.mrp ? Math.round((1 - r.price / r.mrp) * 100) : 0;
+                const meta = [r.generic_name, r.manufacturer, r.strength, r.form, r.pack].filter(Boolean).join(" · ");
                 return (
                   <tr key={r.id} className="transition-colors hover:bg-[#F7FBFB]">
                     <td className="py-3 pr-2 pl-3.5 align-top sm:pl-5">
                       <p className="font-bold text-[#123B46]">{r.medicine}</p>
-                      {(r.generic_name || r.manufacturer) && (
+                      {meta && (
                         <p className="mt-0.5 text-[11px] text-[#4E6E76]">
-                          {[r.generic_name, r.manufacturer].filter(Boolean).join(" · ")}
+                          {meta}
                         </p>
                       )}
                     </td>
@@ -334,17 +335,6 @@ export function Template02Catalog({
                       {r.expiry ?? "—"}
                     </td>
                     <td className="px-2 py-3 text-right align-top whitespace-nowrap">
-                      <span className="font-extrabold text-[#123B46] tabular-nums">
-                        {showPrice ? rs(r.price) : rs(r.mrp)}
-                      </span>
-                      {showPrice && off > 0 && (
-                        <p className="mt-0.5 text-[10.5px] text-[#7D99A0] line-through tabular-nums">{rs(r.mrp)}</p>
-                      )}
-                      {hasPtr && (
-                        <p className="mt-0.5 text-[10px] font-semibold text-[#4E6E76] tabular-nums">PTR {rs(r.ptr)}</p>
-                      )}
-                    </td>
-                    <td className="py-3 pr-3.5 pl-2 text-right align-top whitespace-nowrap sm:pr-5">
                       {r.quantity === 0 ? (
                         <span className="inline-flex rounded-full bg-red-50 px-2.5 py-0.5 text-[10.5px] font-bold text-red-700 ring-1 ring-red-200">
                           Out
@@ -353,6 +343,17 @@ export function Template02Catalog({
                         <span className="inline-flex min-w-8 items-center justify-center rounded-full bg-[#E6F4F4] px-2.5 py-0.5 text-xs font-bold text-[#087E83] tabular-nums">
                           {r.quantity ?? "—"}
                         </span>
+                      )}
+                    </td>
+                    <td className="py-3 pr-3.5 pl-2 text-right align-top whitespace-nowrap sm:pr-5">
+                      {showPrice && off > 0 && (
+                        <p className="text-[10.5px] text-[#7D99A0] line-through tabular-nums">{rs(r.mrp)}</p>
+                      )}
+                      <span className="font-extrabold text-[#123B46] tabular-nums">
+                        {showPrice ? rs(r.price) : rs(r.mrp)}
+                      </span>
+                      {hasPtr && (
+                        <p className="mt-0.5 text-[10px] font-semibold text-[#4E6E76] tabular-nums">PTR {rs(r.ptr)}</p>
                       )}
                     </td>
                   </tr>
