@@ -564,20 +564,110 @@ export function BrandingStep({ s, colors, maxGallery: _maxGallery, lang }: { s: 
         </div>
       </div>
 
-      {/* Live preview, the same component as the real website */}
+      {/* Live preview, switches dynamically based on selected website template */}
       <div className="overflow-hidden rounded-2xl ring-1 ring-border">
-        <StoreHero
-          compact
-          name={s.name || "Your store"}
-          type={s.type || "Retail Medical Store"}
-          address={[s.district, s.state].filter(Boolean).join(", ") || "Your address"}
-          theme={color}
-          logoUrl={shownLogo}
-          photoUrl={shownHeroCard}
-          heroBgUrl={shownHeroBg}
-          badges={<span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold">{t("Stock updated this week", lang)}</span>}
-        />
-        <div className="bg-white px-4 py-2.5 text-xs text-muted-foreground">{t("Live preview of the top of your website.", lang)}</div>
+        {template === "modern" ? (
+          <div className="border-b border-[#DCECED] bg-[#F6FAFA] p-5 sm:p-6">
+            <div className="grid items-center gap-5 sm:grid-cols-[1.2fr_0.9fr]">
+              <div className="min-w-0">
+                <div className="flex items-center gap-3">
+                  {shownLogo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={shownLogo} alt="" className="size-11 shrink-0 rounded-xl border border-[#DCECED] bg-white object-contain p-1" />
+                  ) : (
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#087E83] text-sm font-extrabold text-white">
+                      {(s.name || "S").slice(0, 1).toUpperCase()}
+                    </span>
+                  )}
+                  <span className="rounded-full border border-[#087E83]/25 bg-[#E6F4F4] px-2.5 py-0.5 text-[11px] font-bold text-[#087E83]">
+                    {t("Stock updated this week", lang)}
+                  </span>
+                </div>
+                <h3 className="mt-3 text-xl font-extrabold tracking-tight text-[#123B46] sm:text-2xl">
+                  {s.name || "Your store"}
+                </h3>
+                <p className="mt-1 text-xs font-medium text-[#476770]">
+                  {s.type || "Retail Medical Store"} · {[s.district, s.state].filter(Boolean).join(", ") || "Your address"}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <span className="rounded-full bg-[#087E83] px-3 py-1 text-[11px] font-bold text-white">
+                    {hi ? "दवाई कैटलॉग" : "Medicine Catalogue"}
+                  </span>
+                  <span className="rounded-full border border-[#DCECED] bg-white px-3 py-1 text-[11px] font-semibold text-[#123B46]">
+                    {hi ? "लाइसेंस व फ़ार्मासिस्ट" : "Licence & Pharmacist"}
+                  </span>
+                </div>
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-[#DCECED] bg-white p-1.5 shadow-xs">
+                {shownHeroCard ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={shownHeroCard} alt="" className="aspect-[16/10] w-full rounded-xl object-cover" />
+                ) : (
+                  <div className="flex aspect-[16/10] w-full items-center justify-center rounded-xl bg-[#E6F4F4] text-xs font-bold text-[#087E83]">
+                    {s.name || "Storefront Photo"}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        ) : template === "clinical" ? (
+          <div className="border-b border-[#cfe2fa] bg-linear-to-br from-[#eef6ff] via-white to-[#ecfdf5] p-5 sm:p-6">
+            <div className="grid items-center gap-5 sm:grid-cols-[1.2fr_0.9fr]">
+              <div className="min-w-0">
+                <div className="flex items-center gap-3">
+                  {shownLogo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={shownLogo} alt="" className="size-11 shrink-0 rounded-xl border border-[#cfe2fa] bg-white object-contain p-1" />
+                  ) : (
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#1772d4] text-sm font-extrabold text-white">
+                      {(s.name || "S").slice(0, 1).toUpperCase()}
+                    </span>
+                  )}
+                  <span className="rounded-full border border-[#bbf7d0] bg-[#e6f7ec] px-2.5 py-0.5 text-[11px] font-bold text-[#15803d]">
+                    {t("Stock updated this week", lang)}
+                  </span>
+                </div>
+                <h3 className="mt-3 text-xl font-extrabold tracking-tight text-[#091c47] sm:text-2xl">
+                  {s.name || "Your store"}
+                </h3>
+                <p className="mt-1 text-xs font-medium text-[#465a78]">
+                  {s.type || "Hospital / Retail Pharmacy"} · {[s.district, s.state].filter(Boolean).join(", ") || "Your address"}
+                </p>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  <div className="rounded-lg border border-[#d6e4f7] bg-white px-2.5 py-1.5 text-[10px] font-bold text-[#0d3c91]">Form 20/21</div>
+                  <div className="rounded-lg border border-[#d6e4f7] bg-white px-2.5 py-1.5 text-[10px] font-bold text-[#15803d]">Pharmacist</div>
+                  <div className="rounded-lg border border-[#d6e4f7] bg-white px-2.5 py-1.5 text-[10px] font-bold text-[#1772d4]">PTR &amp; MRP</div>
+                </div>
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-[#cfe2fa] bg-white p-1.5 shadow-xs">
+                {shownHeroCard ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={shownHeroCard} alt="" className="aspect-[16/10] w-full rounded-xl object-cover" />
+                ) : (
+                  <div className="flex aspect-[16/10] w-full items-center justify-center rounded-xl bg-[#eef6ff] text-xs font-bold text-[#1772d4]">
+                    {s.name || "Clinical Portal"}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <StoreHero
+            compact
+            name={s.name || "Your store"}
+            type={s.type || "Retail Medical Store"}
+            address={[s.district, s.state].filter(Boolean).join(", ") || "Your address"}
+            theme={color}
+            logoUrl={shownLogo}
+            photoUrl={shownHeroCard}
+            heroBgUrl={shownHeroBg}
+            badges={<span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold">{t("Stock updated this week", lang)}</span>}
+          />
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-2.5 text-xs text-muted-foreground">
+          <span>{t("Live preview of the top of your website.", lang)}</span>
+          <span className="font-bold text-brand">{activeTemplate.badge}: {hi ? activeTemplate.hiName : activeTemplate.name}</span>
+        </div>
       </div>
 
       {/* Hero background image (replaces the default blue hero template) */}
