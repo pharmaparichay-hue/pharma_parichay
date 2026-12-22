@@ -120,13 +120,13 @@ export function Template02View({
 
       {/* Clean Minimalist Light-Luxury Hero */}
       <section className="relative overflow-hidden border-b border-[#DCECED] bg-linear-to-b from-white via-[#F6FAFA] to-[#EFF7F7]">
-        {heroBg && (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={heroBg} alt="" className="pointer-events-none absolute inset-0 size-full object-cover opacity-25" />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-r from-[#F6FAFA]/90 via-[#F6FAFA]/75 to-[#EFF7F7]/65" />
-          </>
-        )}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={heroBg || "/images/store-hero-bg.jpg"}
+          alt=""
+          className="pointer-events-none absolute inset-0 size-full object-cover opacity-22"
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-r from-[#F6FAFA]/90 via-[#F6FAFA]/78 to-[#EFF7F7]/65" />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 right-0 size-[30rem] rounded-full bg-[#087E83]/[0.06] blur-3xl"

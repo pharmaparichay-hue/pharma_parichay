@@ -83,13 +83,13 @@ export function StoreHospitalView({
 
       {/* Website-Themed Clinical Hospital Hero (Ice-Blue + Royal Blue + Soft Emerald) */}
       <header className="relative overflow-hidden border-b border-[#dbe9fb] bg-linear-to-br from-[#f8fbff] via-[#eef6ff] to-[#dceeff] text-[#091c47]">
-        {heroBg && (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={heroBg} alt="" className="pointer-events-none absolute inset-0 size-full object-cover opacity-25" />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-r from-[#f8fbff]/85 via-[#eef6ff]/75 to-[#dceeff]/60" />
-          </>
-        )}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={heroBg || "/images/store-hero-bg.jpg"}
+          alt=""
+          className="pointer-events-none absolute inset-0 size-full object-cover opacity-22"
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-r from-[#f8fbff]/88 via-[#eef6ff]/76 to-[#dceeff]/62" />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-[0.35]"
