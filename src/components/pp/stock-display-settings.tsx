@@ -122,7 +122,7 @@ export function StockDisplaySettings({
       >
         <input type="hidden" name="col_order" value={JSON.stringify(order)} />
 
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {order.map((key, idx) => {
             const meta = COL_META.get(key);
             if (!meta) return null;
@@ -154,7 +154,7 @@ export function StockDisplaySettings({
                   {isRequired ? (
                     <div className="flex min-w-0 items-center gap-1.5 text-xs font-bold text-brand-deep">
                       <Lock className="size-3.5 shrink-0 text-brand" />
-                      <span className="truncate">{pickLang(lang, meta)}</span>
+                      <span className="truncate" title={pickLang(lang, meta)}>{pickLang(lang, meta)}</span>
                     </div>
                   ) : (
                     <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-xs font-semibold select-none">
@@ -172,7 +172,7 @@ export function StockDisplaySettings({
                       >
                         {checked && <Check className="size-3 stroke-[3]" />}
                       </span>
-                      <span className="truncate">{pickLang(lang, meta)}</span>
+                      <span className="truncate" title={pickLang(lang, meta)}>{pickLang(lang, meta)}</span>
                     </label>
                   )}
                 </div>
