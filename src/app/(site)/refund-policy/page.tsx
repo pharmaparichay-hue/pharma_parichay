@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { pickLang } from "@/lib/i18n";
 import { BRAND } from "@/lib/brand";
 import { getLang } from "@/app/get-lang";
 import { SociallyOwnedNotice } from "@/components/pp/socially-owned";
@@ -12,19 +13,22 @@ export const metadata: Metadata = {
 export default async function RefundPolicyPage() {
   const lang = await getLang();
   const hi = lang === "hi";
+  const mr = lang === "mr";
 
   return (
     <div className="container-pp max-w-3xl py-14">
       <p className="text-xs font-bold tracking-widest text-brand uppercase">
-        {hi ? "कानूनी नीति" : "Legal"}
+        {pickLang(lang, { en: "Legal", hi: "कानूनी नीति", mr: "कायदेशीर धोरण" })}
       </p>
       <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-        {hi ? "रिफंड और रद्दीकरण नीति" : "Refund & Cancellation Policy"}
+        {pickLang(lang, { en: "Refund & Cancellation Policy", hi: "रिफंड और रद्दीकरण नीति", mr: "परतावा आणि रद्दीकरण धोरण" })}
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        {hi
-          ? `प्रभावी तिथि: दिसंबर 2026 · ${BRAND.nameHi}`
-          : `Effective Date: December 2026 · ${BRAND.name}`}
+        {pickLang(lang, {
+          en: `Effective Date: December 2026 · ${BRAND.name}`,
+          hi: `प्रभावी तिथि: दिसंबर 2026 · ${BRAND.nameHi}`,
+          mr: `प्रभावी तारीख: डिसेंबर २०२६ · ${BRAND.nameMr}`,
+        })}
       </p>
 
       <div className="mt-4 rounded-2xl border border-brand/20 bg-brand-soft/40 p-4">
@@ -34,10 +38,14 @@ export default async function RefundPolicyPage() {
       <div className="mt-8 space-y-6 text-sm leading-relaxed text-ink/85">
         <section>
           <h2 className="text-lg font-bold text-ink">
-            {hi ? "1. दायरा और प्लेटफ़ॉर्म की भूमिका" : "1. Scope & Platform Role"}
+            {pickLang(lang, { en: "1. Scope & Platform Role", hi: "1. दायरा और प्लेटफ़ॉर्म की भूमिका", mr: "१. व्याप्ती आणि प्लॅटफॉर्मची भूमिका" })}
           </h2>
           <p className="mt-2">
-            {hi ? (
+            {mr ? (
+              <>
+                {BRAND.nameMr} ({BRAND.domain}) परवानाधारक मेडिकल स्टोअर्सना ऑनलाइन स्टोअरफ्रंट, परवाना/फार्मासिस्ट माहिती आणि साप्ताहिक औषध स्टॉक प्रकाशनासाठी सॉफ्टवेअर सब्सक्रिप्शन (SaaS) प्रदान करते. आम्ही ऑनलाइन औषधे विकत नाही किंवा पोहोचवत नाही — कोणत्याही मेडिकल स्टोअरमधून खरेदी केलेल्या औषधाचा परतावा त्या संबंधित स्टोअरच्या धोरणानुसार आणि औषध नियमांनुसार राहील.
+              </>
+            ) : hi ? (
               <>
                 {BRAND.nameHi} ({BRAND.domain}) लाइसेंस प्राप्त मेडिकल स्टोर्स को ऑनलाइन स्टोरफ्रंट, लाइसेंस/फार्मासिस्ट डिस्क्लोज़र और साप्ताहिक दवा स्टॉक प्रकाशन के लिए सॉफ्टवेयर सब्सक्रिप्शन (SaaS) प्रदान करता है। हम ऑनलाइन दवाइयाँ नहीं बेचते या डिलीवर नहीं करते — किसी मेडिकल स्टोर से खरीदी गई दवा की वापसी या रिफंड उस संबंधित स्टोर की अपनी नीति और ड्रग नियमों के अधीन होता है।
               </>
@@ -51,10 +59,16 @@ export default async function RefundPolicyPage() {
 
         <section>
           <h2 className="text-lg font-bold text-ink">
-            {hi ? "2. 7 दिनों की रिफंड पॉलिसी (सब्सक्रिप्शन प्लान)" : "2. 7-Day Subscription Refund Window"}
+            {pickLang(lang, { en: "2. 7-Day Subscription Refund Window", hi: "2. 7 दिनों की रिफंड पॉलिसी (सब्सक्रिप्शन प्लान)", mr: "२. ७ दिवसांचे परतावा धोरण (सब्सक्रिप्शन प्लॅन)" })}
           </h2>
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
-            {hi ? (
+            {mr ? (
+              <>
+                <li><strong>७ दिवसांच्या आत पूर्ण परतावा:</strong> कोणत्याही मेडिकल स्टोअरने १-वर्षाचा सबडोमेन (₹{BRAND.priceHalfYearly}) किंवा कस्टम डोमेन (₹{BRAND.priceYearly}) पेड प्लॅन घेतल्यास, पेमेंटच्या तारखेपासून <strong>७ कॅलेंडर दिवसांच्या आत</strong> १००% परतावा मागू शकता.</li>
+                <li><strong>पात्रता अट:</strong> परताव्याची विनंती पेमेंटनंतर ७ दिवसांच्या आत स्टोअरच्या नोंदणीकृत मालकाच्या ई-मेल पत्त्यावरून पाठवली पाहिजे.</li>
+                <li><strong>दुहेरी किंवा अयशस्वी व्यवहार:</strong> तांत्रिक कारणामुळे दोनदा पैसे कापले गेल्यास किंवा सेवा सुरू न झाल्यास अतिरिक्त रक्कम नेहमी १००% परत केली जाते.</li>
+              </>
+            ) : hi ? (
               <>
                 <li><strong>7 दिनों के अंदर पूरा रिफंड:</strong> यदि किसी मेडिकल स्टोर ने 1-साल का सबडोमेन (₹{BRAND.priceHalfYearly}) या कस्टम डोमेन (₹{BRAND.priceYearly}) पेड सब्सक्रिप्शन प्लान लिया है, तो वह भुगतान की तारीख़ से <strong>7 कैलेंडर दिनों के भीतर</strong> पूरा रिफंड ले सकता है।</li>
                 <li><strong>सत्यापित अनुरोध:</strong> रिफंड का अनुरोध स्टोर के पंजीकृत ई-मेल से भुगतान के 7 दिनों के अंदर भेजा जाना चाहिए।</li>
@@ -72,10 +86,17 @@ export default async function RefundPolicyPage() {
 
         <section>
           <h2 className="text-lg font-bold text-ink">
-            {hi ? "3. अपवाद और गैर-वापसी योग्य मामले" : "3. Exceptions & Non-Refundable Cases"}
+            {pickLang(lang, { en: "3. Exceptions & Non-Refundable Cases", hi: "3. अपवाद और गैर-वापसी योग्य मामले", mr: "३. अपवाद आणि परतावा न मिळणारी प्रकरणे" })}
           </h2>
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
-            {hi ? (
+            {mr ? (
+              <>
+                <li>पेमेंटच्या तारखेपासून <strong>७ दिवसांनंतर</strong> केलेल्या परतावा विनंतीवर पूर्ण किंवा आंशिक परतावा लागू होणार नाही.</li>
+                <li>बनावट किंवा मुदत संपलेला औषध परवाना, चुकीची फार्मासिस्ट कागदपत्रे किंवा नियमांचे उल्लंघन केल्यास खाते निलंबित केले जाऊ शकते आणि परतावा दिला जाणार नाही.</li>
+                <li>सबडोमेन प्लॅनवर मिळणाऱ्या ७-दिवसांच्या मोफत ट्रायलवर (₹० शुल्क) कोणतेही पेमेंट घेतले जात नाही; कस्टम डोमेन प्लॅन ७-दिवसांच्या ट्रायलशिवाय थेट पेड अ‍ॅक्टिव्हेशनने सुरू होतो.</li>
+                <li>थर्ड-पार्टी डोमेन रजिस्ट्रारला (उदा. Cloudflare, Hostinger किंवा GoDaddy) थेट भरलेले कस्टम डोमेन शुल्क या धोरणाबाहेर आहे.</li>
+              </>
+            ) : hi ? (
               <>
                 <li>भुगतान की तारीख़ से <strong>7 दिनों के बाद</strong> किए गए रिफंड अनुरोधों पर कोई आंशिक (pro-rata) या पूर्ण रिफंड लागू नहीं होगा।</li>
                 <li>यदि किसी स्टोर ने फर्जी/अमान्य ड्रग लाइसेंस, गलत फार्मासिस्ट दस्तावेज़ या दुरुपयोग किया है, तो खाता निलंबित किया जा सकता है और रिफंड देय नहीं होगा।</li>
@@ -95,10 +116,18 @@ export default async function RefundPolicyPage() {
 
         <section>
           <h2 className="text-lg font-bold text-ink">
-            {hi ? "4. रिफंड का अनुरोध कैसे करें" : "4. How to Request a Refund"}
+            {pickLang(lang, { en: "4. How to Request a Refund", hi: "4. रिफंड का अनुरोध कैसे करें", mr: "४. परताव्याची विनंती कशी करावी" })}
           </h2>
           <p className="mt-2">
-            {hi ? (
+            {mr ? (
+              <>
+                पेमेंटनंतर ७ दिवसांच्या आत तुमच्या नोंदणीकृत ई-मेलवरून{" "}
+                <a href={`mailto:${BRAND.supportEmail}`} className="font-semibold text-brand underline">
+                  {BRAND.supportEmail}
+                </a>{" "}
+                वर ई-मेल पाठवा आणि खालील तपशील द्या:
+              </>
+            ) : hi ? (
               <>
                 भुगतान के 7 दिनों के भीतर अपने पंजीकृत ई-मेल से{" "}
                 <a href={`mailto:${BRAND.supportEmail}`} className="font-semibold text-brand underline">
@@ -117,41 +146,43 @@ export default async function RefundPolicyPage() {
             )}
           </p>
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
-            <li>{hi ? "मेडिकल स्टोर का नाम और सबडोमेन/लिंक" : "Registered store name and store link / slug"}</li>
-            <li>{hi ? "Razorpay Payment ID या Order ID और भुगतान की तारीख़" : "Razorpay Payment ID or Order ID and date of transaction"}</li>
-            <li>{hi ? "रद्दीकरण या रिफंड का संक्षिप्त कारण" : "Brief reason for requesting the cancellation or refund"}</li>
+            <li>{pickLang(lang, { en: "Registered store name and store link / slug", hi: "मेडिकल स्टोर का नाम और सबडोमेन/लिंक", mr: "नोंदणीकृत स्टोअरचे नाव आणि लिंक / स्लग" })}</li>
+            <li>{pickLang(lang, { en: "Razorpay Payment ID or Order ID and date of transaction", hi: "Razorpay Payment ID या Order ID और भुगतान की तारीख़", mr: "Razorpay Payment ID किंवा Order ID आणि पेमेंटची तारीख" })}</li>
+            <li>{pickLang(lang, { en: "Brief reason for requesting the cancellation or refund", hi: "रद्दीकरण या रिफंड का संक्षिप्त कारण", mr: "रद्दीकरण किंवा परताव्याचे थोडक्यात कारण" })}</li>
           </ul>
         </section>
 
         <section>
           <h2 className="text-lg font-bold text-ink">
-            {hi ? "5. रिफंड प्रक्रिया और समय-सीमा" : "5. Refund Processing & Account Status"}
+            {pickLang(lang, { en: "5. Refund Processing & Account Status", hi: "5. रिफंड प्रक्रिया और समय-सीमा", mr: "५. परतावा प्रक्रिया आणि कालावधी" })}
           </h2>
           <p className="mt-2">
-            {hi
-              ? "अनुरोध सत्यापित होने के 24–48 घंटों के भीतर रिफंड इनिशिएट कर दिया जाता है। Razorpay और आपके बैंक की प्रक्रिया के अनुसार राशि 5 से 7 कार्य दिवसों (business days) में आपके मूल भुगतान माध्यम (UPI, डेबिट/क्रेडिट कार्ड या नेटबैंकिंग) में वापस आ जाएगी। रिफंड के बाद संबंधित पेड प्लान और एजेंट रेफ़रल कमीशन स्वतः रद्द हो जाएगा।"
-              : "Once verified, approved refunds are initiated within 24–48 hours and credited back to your original payment method (UPI, debit/credit card, or netbanking via Razorpay) within 5–7 business days depending on your bank. Upon refund approval, the active paid subscription plan and any associated agent referral commission for that order are cancelled."}
+            {pickLang(lang, {
+              en: "Once verified, approved refunds are initiated within 24–48 hours and credited back to your original payment method (UPI, debit/credit card, or netbanking via Razorpay) within 5–7 business days depending on your bank. Upon refund approval, the active paid subscription plan and any associated agent referral commission for that order are cancelled.",
+              hi: "अनुरोध सत्यापित होने के 24–48 घंटों के भीतर रिफंड इनिशिएट कर दिया जाता है। Razorpay और आपके बैंक की प्रक्रिया के अनुसार राशि 5 से 7 कार्य दिवसों (business days) में आपके मूल भुगतान माध्यम (UPI, डेबिट/क्रेडिट कार्ड या नेटबैंकिंग) में वापस आ जाएगी। रिफंड के बाद संबंधित पेड प्लान और एजेंट रेफ़रल कमीशन स्वतः रद्द हो जाएगा।",
+              mr: "पडताळणी झाल्यानंतर मंजूर परतावा २४–४८ तासांत सुरू केला जातो आणि तुमच्या बँकेनुसार ५ ते ७ कामकाजाच्या दिवसांत मूळ पेमेंट पद्धतीवर (UPI, कार्ड किंवा नेटबँकिंग) जमा होतो. परतावा मंजूर होताच संबंधित पेड प्लॅन आणि एजंट रेफरल कमिशन रद्द होते.",
+            })}
           </p>
         </section>
 
         <section>
           <h2 className="text-lg font-bold text-ink">
-            {hi ? "6. संपर्क और संबंधित नीतियाँ" : "6. Contact & Related Policies"}
+            {pickLang(lang, { en: "6. Contact & Related Policies", hi: "6. संपर्क और संबंधित नीतियाँ", mr: "६. संपर्क आणि संबंधित धोरणे" })}
           </h2>
           <p className="mt-2">
-            {hi ? "किसी भी प्रश्न के लिए लिखें: " : "For billing or refund queries, contact "}
+            {pickLang(lang, { en: "For billing or refund queries, contact ", hi: "किसी भी प्रश्न के लिए लिखें: ", mr: "बिलिंग किंवा परताव्याच्या चौकशीसाठी संपर्क साधा: " })}
             <a href={`mailto:${BRAND.supportEmail}`} className="font-semibold text-brand underline">
               {BRAND.supportEmail}
             </a>
-            {hi ? "। हमारी " : ". Please also read our "}
+            {pickLang(lang, { en: ". Please also read our ", hi: "। हमारी ", mr: ". कृपया आमच्या " })}
             <Link href="/terms" className="font-semibold text-brand underline">
-              {hi ? "नियम और शर्तें" : "Terms & Conditions"}
+              {pickLang(lang, { en: "Terms & Conditions", hi: "नियम और शर्तें", mr: "नियम आणि अटी" })}
             </Link>
-            {hi ? " और " : " and "}
+            {pickLang(lang, { en: " and ", hi: " और ", mr: " आणि " })}
             <Link href="/privacy" className="font-semibold text-brand underline">
-              {hi ? "गोपनीयता नीति" : "Privacy Policy"}
+              {pickLang(lang, { en: "Privacy Policy", hi: "गोपनीयता नीति", mr: "गोपनीयता धोरण" })}
             </Link>
-            {hi ? " भी देखें।" : "."}
+            {pickLang(lang, { en: ".", hi: " भी देखें।", mr: " देखील वाचा." })}
           </p>
         </section>
       </div>

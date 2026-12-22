@@ -4,7 +4,7 @@ import { MapPin, Phone, Pill } from "lucide-react";
 import { formatDate, rupees } from "@/lib/brand";
 import { facetCounts, searchMedicine } from "@/lib/stores";
 import { getLang } from "@/app/get-lang";
-import { t } from "@/lib/i18n";
+import { pickLang, t } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { MedicineSearchBar } from "@/components/pp/medicine-search-bar";
 
@@ -63,7 +63,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
         ) : (
           <div className="mt-8 space-y-6">
             <p className="text-sm font-semibold text-muted-foreground">
-              {hits.length} {t("results in", lang)} {groups.size} {groups.size === 1 ? (lang === "hi" ? "दवाई" : "medicine") : t("medicines", lang)}
+              {hits.length} {t("results in", lang)} {groups.size} {groups.size === 1 ? pickLang(lang, { en: "medicine", hi: "दवाई", mr: "औषध" }) : t("medicines", lang)}
             </p>
             {[...groups.entries()].map(([medicine, rows]) => {
               const sorted = [...rows].sort((a, b) => (a.price ?? Number.POSITIVE_INFINITY) - (b.price ?? Number.POSITIVE_INFINITY));

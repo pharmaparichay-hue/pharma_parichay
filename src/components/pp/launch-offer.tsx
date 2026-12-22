@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Globe, ShieldCheck, Store, Timer, Users, Zap } from "lucide-react";
 import { BRAND } from "@/lib/brand";
-import type { Lang } from "@/lib/i18n";
+import { pickLang, type Lang } from "@/lib/i18n";
 
 /**
  * High-craft "First 100 Founding Stores" launch offer showcase matching the exact
@@ -20,7 +20,6 @@ export function LaunchOfferBanner({
 }) {
   if (!BRAND.offerActive) return null;
 
-  const hi = lang === "hi";
   const claimed = Math.max(0, Math.min(BRAND.offerLimit, liveStores));
   const left = Math.max(0, BRAND.offerLimit - claimed);
   const pct = Math.round((claimed / BRAND.offerLimit) * 100);
@@ -45,16 +44,29 @@ export function LaunchOfferBanner({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="inline-flex items-center rounded-full bg-[#0d3c91] bg-linear-to-r from-[#1d75db] to-[#0b3888] px-4 py-1 text-[11px] font-extrabold tracking-wider text-white uppercase shadow-[0_6px_16px_-6px_rgba(13,60,145,0.55)]">
-              {hi ? `फर्स्ट ${BRAND.offerLimit} फ़ाउंडिंग ऑफर` : `First ${BRAND.offerLimit} Founding Offer`}
+              {pickLang(lang, {
+                en: `First ${BRAND.offerLimit} Founding Offer`,
+                hi: `फर्स्ट ${BRAND.offerLimit} फ़ाउंडिंग ऑफर`,
+                mr: `पहिले ${BRAND.offerLimit} फाउंडिंग ऑफर`,
+              })}
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#bbf7d0] bg-[#e6f7ec] px-3.5 py-1 text-[11px] font-bold text-[#15803d]">
               <Zap className="size-3.5 fill-[#16a34a] text-[#16a34a]" />
-              {hi ? `जल्दी करें — सिर्फ़ ${left} स्लॉट शेष!` : `Hurry — Only ${left} spots left!`}
+              {pickLang(lang, {
+                en: `Hurry — Only ${left} spots left!`,
+                hi: `जल्दी करें — सिर्फ़ ${left} स्लॉट शेष!`,
+                mr: `लवकर करा — फक्त ${left} जागा शिल्लक!`,
+              })}
             </span>
           </div>
 
           <h3 className="mt-3.5 text-2xl leading-[1.15] font-extrabold tracking-[-0.025em] text-[#091c47] sm:text-[1.8rem]">
-            {hi ? (
+            {lang === "mr" ? (
+              <>
+                पहिल्या {BRAND.offerLimit} मेडिकल स्टोअर्ससाठी{" "}
+                <span className="text-[#1772d4]">फाउंडिंग लॉन्च दर</span>
+              </>
+            ) : lang === "hi" ? (
               <>
                 पहले {BRAND.offerLimit} मेडिकल स्टोर्स के लिए{" "}
                 <span className="text-[#1772d4]">फ़ाउंडिंग लॉन्च रेट</span>
@@ -68,9 +80,11 @@ export function LaunchOfferBanner({
           </h3>
 
           <p className="mt-2 max-w-2xl text-xs leading-relaxed font-medium text-[#465a78] sm:text-[13.5px]">
-            {hi
-              ? `${BRAND.offerLimit} स्टोर पूरे होते ही सामान्य कीमतें लागू हो जाएँगी। अभी अपनी वेबसाइट, QR पोस्टर और लाइसेंस पेज को लॉन्च रेट पर लॉक करें।`
-              : `Strictly limited to the first ${BRAND.offerLimit} pharmacies — standard pricing resumes once these ${BRAND.offerLimit} founding spots are claimed.`}
+            {pickLang(lang, {
+              en: `Strictly limited to the first ${BRAND.offerLimit} pharmacies — standard pricing resumes once these ${BRAND.offerLimit} founding spots are claimed.`,
+              hi: `${BRAND.offerLimit} स्टोर पूरे होते ही सामान्य कीमतें लागू हो जाएँगी। अभी अपनी वेबसाइट, QR पोस्टर और लाइसेंस पेज को लॉन्च रेट पर लॉक करें।`,
+              mr: `${BRAND.offerLimit} स्टोअर्स पूर्ण होताच नियमित दर लागू होतील. आत्ताच तुमची वेबसाइट, QR पोस्टर आणि परवाना पेज लॉन्च दरावर लॉक करा.`,
+            })}
           </p>
 
           {/* Dual Founding Rate Pills */}
@@ -79,11 +93,11 @@ export function LaunchOfferBanner({
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold tracking-wider text-[#091c47] uppercase">
                   <Store className="size-3.5 text-[#1772d4]" />
-                  {hi ? "1 साल · सबडोमेन" : "1 Year · Subdomain"}
+                  {pickLang(lang, { en: "1 Year · Subdomain", hi: "1 साल · सबडोमेन", mr: "१ वर्ष · सबडोमेन" })}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f7ec] px-2 py-0.5 text-[10px] font-bold text-[#15803d]">
                   <Zap className="size-2.5 fill-[#16a34a] text-[#16a34a]" />
-                  {hi ? `${BRAND.trialDays}-दिन ट्रायल` : `${BRAND.trialDays}-Day Trial`}
+                  {pickLang(lang, { en: `${BRAND.trialDays}-Day Trial`, hi: `${BRAND.trialDays}-दिन ट्रायल`, mr: `${BRAND.trialDays}-दिवस ट्रायल` })}
                 </span>
               </div>
               <div className="mt-2 flex flex-wrap items-baseline gap-1.5">
@@ -92,7 +106,7 @@ export function LaunchOfferBanner({
                 </span>
                 <span className="text-[11px] font-bold text-[#5b708f]">+ 18% GST</span>
                 <span className="ml-auto rounded-md bg-[#eef5ff] px-2 py-0.5 text-[11px] font-bold text-[#0d3c91] tabular-nums">
-                  ₹{subdomainWithGst.toLocaleString("en-IN")} {hi ? "कुल" : "incl. GST"}
+                  ₹{subdomainWithGst.toLocaleString("en-IN")} {pickLang(lang, { en: "incl. GST", hi: "कुल", mr: "एकूण" })}
                 </span>
               </div>
             </div>
@@ -101,10 +115,10 @@ export function LaunchOfferBanner({
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold tracking-wider text-[#0d3c91] uppercase">
                   <Globe className="size-3.5 text-[#1772d4]" />
-                  {hi ? "1 साल · कस्टम डोमेन" : "1 Year · Custom Domain"}
+                  {pickLang(lang, { en: "1 Year · Custom Domain", hi: "1 साल · कस्टम डोमेन", mr: "१ वर्ष · कस्टम डोमेन" })}
                 </span>
                 <span className="rounded-full bg-[#e3eeff] px-2 py-0.5 text-[10px] font-bold text-[#0d3c91]">
-                  {hi ? "प्रो डोमेन" : "Pro Domain"}
+                  {pickLang(lang, { en: "Pro Domain", hi: "प्रो डोमेन", mr: "प्रो डोमेन" })}
                 </span>
               </div>
               <div className="mt-2 flex flex-wrap items-baseline gap-1.5">
@@ -113,7 +127,7 @@ export function LaunchOfferBanner({
                 </span>
                 <span className="text-[11px] font-bold text-[#35558a]">+ 18% GST</span>
                 <span className="ml-auto rounded-md bg-white px-2 py-0.5 text-[11px] font-bold text-[#0d3c91] ring-1 ring-[#d6e6fa] tabular-nums">
-                  ₹{customWithGst.toLocaleString("en-IN")} {hi ? "कुल" : "incl. GST"}
+                  ₹{customWithGst.toLocaleString("en-IN")} {pickLang(lang, { en: "incl. GST", hi: "कुल", mr: "एकूण" })}
                 </span>
               </div>
             </div>
@@ -125,11 +139,11 @@ export function LaunchOfferBanner({
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10.5px] font-extrabold tracking-wider text-[#4b607e] uppercase">
-                {hi ? "फ़ाउंडिंग बैच · 01" : "Founding Batch · 01"}
+                {pickLang(lang, { en: "Founding Batch · 01", hi: "फ़ाउंडिंग बैच · 01", mr: "फाउंडिंग बॅच · ०१" })}
               </span>
               <span className="inline-flex items-center gap-1 rounded-full border border-[#d6e6fa] bg-[#f4f8ff] px-2.5 py-0.5 font-mono text-[11px] font-extrabold text-[#0d3c91] tabular-nums">
                 <Users className="size-3 text-[#1772d4]" />
-                {claimed} / {BRAND.offerLimit} {hi ? "भरे" : "Claimed"}
+                {claimed} / {BRAND.offerLimit} {pickLang(lang, { en: "Claimed", hi: "भरे", mr: "नोंदवले" })}
               </span>
             </div>
 
@@ -137,7 +151,7 @@ export function LaunchOfferBanner({
               <p className="text-2xl font-extrabold tracking-tight text-[#091c47] tabular-nums">
                 {left}{" "}
                 <span className="text-sm font-bold text-[#465a78]">
-                  {hi ? "स्लॉट बाकी" : "spots remaining"}
+                  {pickLang(lang, { en: "spots remaining", hi: "स्लॉट बाकी", mr: "जागा शिल्लक" })}
                 </span>
               </p>
               <span className="rounded-full bg-[#e6f7ec] px-2.5 py-0.5 text-[11px] font-extrabold text-[#15803d] tabular-nums">
@@ -160,9 +174,11 @@ export function LaunchOfferBanner({
             </div>
 
             <p className="mt-2 text-[11px] font-medium text-[#5b708f]">
-              {hi
-                ? `${BRAND.offerLimit} मेडिकल स्टोर भरते ही यह ऑफर बंद हो जाएगा।`
-                : `Offer closes once ${BRAND.offerLimit} medical stores register.`}
+              {pickLang(lang, {
+                en: `Offer closes once ${BRAND.offerLimit} medical stores register.`,
+                hi: `${BRAND.offerLimit} मेडिकल स्टोर भरते ही यह ऑफर बंद हो जाएगा।`,
+                mr: `${BRAND.offerLimit} मेडिकल स्टोअर्स नोंदणी होताच ही ऑफर बंद होईल.`,
+              })}
             </p>
           </div>
 
@@ -171,7 +187,7 @@ export function LaunchOfferBanner({
               href={ctaHref}
               className="btn mt-4 w-full justify-center rounded-full bg-[#0d3c91] bg-linear-to-r from-[#1d75db] to-[#0b3888] px-5 py-3 text-sm font-bold text-white shadow-[0_12px_28px_-8px_rgba(13,60,145,0.58)] hover:brightness-105"
             >
-              {hi ? "फ़ाउंडिंग ऑफर अभी बुक करें" : "Claim First 100 Offer"}
+              {pickLang(lang, { en: "Claim First 100 Offer", hi: "फ़ाउंडिंग ऑफर अभी बुक करें", mr: "पहिले १०० ऑफर बुक करा" })}
               <span className="flex size-5 items-center justify-center rounded-full bg-white text-[#0d3c91]">
                 <ArrowRight className="size-3.5" />
               </span>
@@ -181,15 +197,15 @@ export function LaunchOfferBanner({
           <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#edf3fb] pt-3 text-[11px] font-semibold text-[#4b607e]">
             <span className="inline-flex items-center gap-1">
               <Timer className="size-3.5 text-[#1772d4]" />
-              {hi ? "10-मिनट सेटअप" : "10-min setup"}
+              {pickLang(lang, { en: "10-min setup", hi: "10-मिनट सेटअप", mr: "१०-मिनिटांचा सेटअप" })}
             </span>
             <span className="inline-flex items-center gap-1">
               <CheckCircle2 className="size-3.5 text-[#16a34a]" />
-              {hi ? "फ्री टीम हेल्प" : "Free team setup"}
+              {pickLang(lang, { en: "Free team setup", hi: "फ्री टीम हेल्प", mr: "मोफत टीम मदत" })}
             </span>
             <span className="inline-flex items-center gap-1">
               <ShieldCheck className="size-3.5 text-[#0d3c91]" />
-              {hi ? "7-दिन रिफंड" : "7-day refund"}
+              {pickLang(lang, { en: "7-day refund", hi: "7-दिन रिफंड", mr: "७-दिवस परतावा" })}
             </span>
           </div>
         </div>

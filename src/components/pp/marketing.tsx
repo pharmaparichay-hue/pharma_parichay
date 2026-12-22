@@ -3,7 +3,7 @@ import {
   ArrowRight, BadgeCheck, Check, CheckCircle2, Clock, FileSpreadsheet, KeyRound, Lock, MailCheck, QrCode, Rocket, Search, ShieldCheck, Smartphone, Store,
 } from "lucide-react";
 import { BRAND } from "@/lib/brand";
-import type { Lang } from "@/lib/i18n";
+import { pickLang, type Lang } from "@/lib/i18n";
 
 /** Tilted 3D-styled phone preview with floating Counter QR & Stock published badges matching the hero reference. */
 export function PhoneMockup() {
@@ -194,14 +194,22 @@ export const STEPS = [
 ];
 
 export function StepsStrip({ lang = "en" }: { lang?: Lang } = {}) {
-  const steps = lang === "hi"
-    ? [
-        { ...STEPS[0], pill: "सुरक्षित और आसान", title: "OTP से लॉग इन करें", text: "बस अपना ई-मेल डालें। 6-अंकों का कोड दर्ज करें और तुरंत शुरू करें।" },
-        { ...STEPS[1], pill: "तेज़ सेटअप", title: "दुकान की जानकारी भरें", text: "नाम, पता, ड्रग लाइसेंस और फार्मासिस्ट की जानकारी आसान स्क्रीन में भरें।" },
-        { ...STEPS[2], pill: "ऑटो सिंक", title: "स्टॉक अपलोड करें", text: "अपने बिलिंग सॉफ्टवेयर से Excel या CSV अपलोड करें — कॉलम अपने आप मैच होंगे।" },
-        { ...STEPS[3], pill: "लाइव हों", title: "आपकी वेबसाइट लाइव है", text: "लिंक शेयर करें, काउंटर QR पोस्टर प्रिंट करें, और पब्लिक सर्च में दिखें।" },
-      ]
-    : STEPS;
+  const steps =
+    lang === "mr"
+      ? [
+          { ...STEPS[0], pill: "सुरक्षित आणि सोपे", title: "OTP ने लॉग इन करा", text: "फक्त तुमचा ई-मेल टाका. ६-अंकी कोड प्रविष्ट करा आणि लगेच सुरू करा." },
+          { ...STEPS[1], pill: "जलद सेटअप", title: "स्टोअर माहिती भरा", text: "नाव, पत्ता, औषध परवाना आणि फार्मासिस्ट तपशील सोप्या फॉर्ममध्ये भरा." },
+          { ...STEPS[2], pill: "ऑटो सिंक", title: "स्टॉक अपलोड करा", text: "तुमच्या बिलिंग सॉफ्टवेअरमधून Excel किंवा CSV अपलोड करा — कॉलम आपोआप जुळतील." },
+          { ...STEPS[3], pill: "लाइव्ह व्हा", title: "तुमची वेबसाइट लाइव्ह आहे", text: "लिंक शेअर करा, काउंटर QR पोस्टर प्रिंट करा आणि सार्वजनिक शोधात दिसा." },
+        ]
+      : lang === "hi"
+        ? [
+            { ...STEPS[0], pill: "सुरक्षित और आसान", title: "OTP से लॉग इन करें", text: "बस अपना ई-मेल डालें। 6-अंकों का कोड दर्ज करें और तुरंत शुरू करें।" },
+            { ...STEPS[1], pill: "तेज़ सेटअप", title: "दुकान की जानकारी भरें", text: "नाम, पता, ड्रग लाइसेंस और फार्मासिस्ट की जानकारी आसान स्क्रीन में भरें।" },
+            { ...STEPS[2], pill: "ऑटो सिंक", title: "स्टॉक अपलोड करें", text: "अपने बिलिंग सॉफ्टवेयर से Excel या CSV अपलोड करें — कॉलम अपने आप मैच होंगे।" },
+            { ...STEPS[3], pill: "लाइव हों", title: "आपकी वेबसाइट लाइव है", text: "लिंक शेयर करें, काउंटर QR पोस्टर प्रिंट करें, और पब्लिक सर्च में दिखें।" },
+          ]
+        : STEPS;
 
   return (
     <div className="relative pt-5">
@@ -302,7 +310,6 @@ export function SectionHeading({ eyebrow, title, text, center = false, as = "h2"
 }
 
 export function CtaBand({ lang = "en" }: { lang?: Lang } = {}) {
-  const hi = lang === "hi";
   return (
     <section className="container-pp py-16">
       <div className="relative overflow-hidden rounded-3xl border border-[#d6e4f7] bg-[#f4f8ff] bg-linear-to-br from-white via-[#f3f8ff] to-[#ebf8f0] px-6 py-12 shadow-[0_24px_64px_-32px_rgba(13,59,122,0.22)] sm:px-12 sm:py-14">
@@ -319,10 +326,19 @@ export function CtaBand({ lang = "en" }: { lang?: Lang } = {}) {
           <div className="max-w-xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#ccebd6] bg-[#e6f7ec] px-3.5 py-1 text-xs font-bold text-[#1e8842]">
               <span className="size-1.5 animate-pulse rounded-full bg-[#1e9e49]" />
-              {hi ? "10 मिनट में लॉन्च · आसान प्लान" : "Launch in 10 minutes · Simple paid plans"}
+              {pickLang(lang, {
+                en: "Launch in 10 minutes · Simple paid plans",
+                hi: "10 मिनट में लॉन्च · आसान प्लान",
+                mr: "१० मिनिटांत लॉन्च · सोपे प्लॅन",
+              })}
             </span>
             <h2 className="mt-4 text-3xl font-extrabold tracking-[-0.025em] text-balance text-[#091c47] sm:text-4xl">
-              {hi ? (
+              {lang === "mr" ? (
+                <>
+                  तुमच्या मेडिकल स्टोअरची वेबसाइट{" "}
+                  <span className="text-[#1772d4]">आजच लाइव्ह करा</span>
+                </>
+              ) : lang === "hi" ? (
                 <>
                   अपने मेडिकल स्टोर की वेबसाइट{" "}
                   <span className="text-[#1772d4]">आज ही लाइव करें</span>
@@ -335,12 +351,18 @@ export function CtaBand({ lang = "en" }: { lang?: Lang } = {}) {
               )}
             </h2>
             <p className="mt-3 text-base leading-relaxed text-[#465a78]">
-              {hi
-                ? `पहले ${BRAND.trialDays} दिन सबडोमेन पर मुफ़्त। न कोई डेवलपर, न सर्वर, न कोई झंझट।`
-                : `First ${BRAND.trialDays} days free on subdomain. No developer, no server, no hassle.`}
+              {pickLang(lang, {
+                en: `First ${BRAND.trialDays} days free on subdomain. No developer, no server, no hassle.`,
+                hi: `पहले ${BRAND.trialDays} दिन सबडोमेन पर मुफ़्त। न कोई डेवलपर, न सर्वर, न कोई झंझट।`,
+                mr: `सबडोमेनवर पहिले ${BRAND.trialDays} दिवस मोफत. कोणताही डेव्हलपर नाही, सर्व्हर नाही, कटकट नाही.`,
+              })}
             </p>
             <p className="mt-1.5 text-sm font-semibold text-[#0d3c91]">
-              {BRAND.nameHi}: आज ही अपने मेडिकल स्टोर की वेबसाइट बनाएं
+              {pickLang(lang, {
+                en: `${BRAND.name}: Create your medical store website today`,
+                hi: `${BRAND.nameHi}: आज ही अपने मेडिकल स्टोर की वेबसाइट बनाएं`,
+                mr: `${BRAND.nameMr}: आजच तुमच्या मेडिकल स्टोअरची वेबसाइट बनवा`,
+              })}
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -348,7 +370,7 @@ export function CtaBand({ lang = "en" }: { lang?: Lang } = {}) {
               href="/login"
               className="btn btn-lg shrink-0 bg-[#1e9e49] bg-linear-to-r from-[#1e9e49] to-[#16873c] text-white shadow-[0_14px_30px_-12px_rgba(30,158,73,0.55)] hover:brightness-105"
             >
-              <KeyRound /> {hi ? "अपनी दुकान पंजीकृत करें" : "Register your store"}
+              <KeyRound /> {pickLang(lang, { en: "Register your store", hi: "अपनी दुकान पंजीकृत करें", mr: "तुमचे स्टोअर नोंदवा" })}
             </Link>
           </div>
         </div>
@@ -358,17 +380,24 @@ export function CtaBand({ lang = "en" }: { lang?: Lang } = {}) {
 }
 
 export function TrustRow({ lang = "en" }: { lang?: Lang } = {}) {
-  const items = lang === "hi"
-    ? [
-        { Icon: ShieldCheck, label: "लाइसेंस व फार्मासिस्ट सत्यापित" },
-        { Icon: QrCode, label: "अपना सबडोमेन व काउंटर QR" },
-        { Icon: Smartphone, label: "हर फ़ोन पर चलता है" },
-      ]
-    : [
-        { Icon: ShieldCheck, label: "Licence & pharmacist verified" },
-        { Icon: QrCode, label: "Own subdomain & counter QR" },
-        { Icon: Smartphone, label: "Works on any phone" },
-      ];
+  const items =
+    lang === "mr"
+      ? [
+          { Icon: ShieldCheck, label: "परवाना आणि फार्मासिस्ट प्रमाणित" },
+          { Icon: QrCode, label: "स्वतःचे सबडोमेन आणि काउंटर QR" },
+          { Icon: Smartphone, label: "कोणत्याही फोनवर चालते" },
+        ]
+      : lang === "hi"
+        ? [
+            { Icon: ShieldCheck, label: "लाइसेंस व फार्मासिस्ट सत्यापित" },
+            { Icon: QrCode, label: "अपना सबडोमेन व काउंटर QR" },
+            { Icon: Smartphone, label: "हर फ़ोन पर चलता है" },
+          ]
+        : [
+            { Icon: ShieldCheck, label: "Licence & pharmacist verified" },
+            { Icon: QrCode, label: "Own subdomain & counter QR" },
+            { Icon: Smartphone, label: "Works on any phone" },
+          ];
   return (
     <ul className="grid gap-3 pt-1 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-slate-300/75">
       {items.map(({ Icon, label }, i) => (

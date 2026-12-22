@@ -18,7 +18,7 @@ import {
 import { PayPlanButton } from "@/components/pp/razorpay-checkout";
 import { FormMessage } from "@/components/pp/form-message";
 import { getLang } from "@/app/get-lang";
-import { t } from "@/lib/i18n";
+import { pickLang, t } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -177,7 +177,7 @@ export default async function SetupStepPage({ params, searchParams }: { params: 
           [t("Contact", lang), store.phone || "—", "location"],
           [t("Template", lang), (() => {
             const tpl = STORE_TEMPLATES.find((x) => x.value === resolvedTemplate) ?? STORE_TEMPLATES[0];
-            return `${tpl.badge} · ${lang === "hi" ? tpl.hiName : tpl.name}`;
+            return `${tpl.badge} · ${lang === "hi" || lang === "mr" ? tpl.hiName : tpl.name}`;
           })(), "branding"],
           [t("Website", lang), displayUrl(store.slug, store.custom_domain, store.domain_verified), "website"],
         ];
@@ -261,21 +261,29 @@ export default async function SetupStepPage({ params, searchParams }: { params: 
                         <div>
                           <p className="flex items-center gap-2 text-base font-extrabold text-emerald-950">
                             <CheckCircle2 className="size-5 text-emerald-700" />
-                            {lang === "hi"
-                              ? `${BRAND.trialDays}-दिन का मुफ़्त ट्रायल (सबडोमेन)`
-                              : `Start ${BRAND.trialDays}-Day Free Trial on Subdomain`}
+                            {pickLang(lang, {
+                              en: `Start ${BRAND.trialDays}-Day Free Trial on Subdomain`,
+                              hi: `${BRAND.trialDays}-दिन का मुफ़्त ट्रायल (सबडोमेन)`,
+                              mr: `${BRAND.trialDays}-दिवसांचा मोफत ट्रायल (सबडोमेन)`,
+                            })}
                           </p>
                           <p className="mt-0.5 text-xs text-emerald-900/80">
-                            {lang === "hi"
-                              ? `बिना किसी भुगतान के ${BRAND.trialDays} दिनों के लिए yourstore.${BRAND.domain} पर लाइव करें। कस्टम डोमेन के लिए ₹${BRAND.priceYearly}/साल प्लान आवश्यक है।`
-                              : `Go live on yourstore.${BRAND.domain} for ${BRAND.trialDays} days with ₹0 upfront. Custom domain requires the ₹${BRAND.priceYearly}/year plan.`}
+                            {pickLang(lang, {
+                              en: `Go live on yourstore.${BRAND.domain} for ${BRAND.trialDays} days with ₹0 upfront. Custom domain requires the ₹${BRAND.priceYearly}/year plan.`,
+                              hi: `बिना किसी भुगतान के ${BRAND.trialDays} दिनों के लिए yourstore.${BRAND.domain} पर लाइव करें। कस्टम डोमेन के लिए ₹${BRAND.priceYearly}/साल प्लान आवश्यक है।`,
+                              mr: `कोणत्याही पेमेंटशिवाय ${BRAND.trialDays} दिवसांसाठी yourstore.${BRAND.domain} वर लाइव्ह व्हा. कस्टम डोमेनसाठी ₹${BRAND.priceYearly}/वर्ष प्लॅन आवश्यक आहे.`,
+                            })}
                           </p>
                         </div>
                         <span className="chip chip-green">₹0 · {BRAND.trialDays} Days</span>
                       </div>
                       <PublishForm
                         blocked={missing.length > 0}
-                        label={lang === "hi" ? `${BRAND.trialDays}-दिन फ्री ट्रायल शुरू करें और पब्लिश करें` : `Start ${BRAND.trialDays}-Day Free Trial & Publish`}
+                        label={pickLang(lang, {
+                          en: `Start ${BRAND.trialDays}-Day Free Trial & Publish`,
+                          hi: `${BRAND.trialDays}-दिन फ्री ट्रायल शुरू करें और पब्लिश करें`,
+                          mr: `${BRAND.trialDays}-दिवस मोफत ट्रायल सुरू करा आणि प्रकाशित करा`,
+                        })}
                         lang={lang}
                       />
                     </div>

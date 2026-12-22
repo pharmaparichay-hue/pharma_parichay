@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { BRAND, SITE_URL } from "@/lib/brand";
 import { getLang } from "@/app/get-lang";
+import { pickLang } from "@/lib/i18n";
 import { listStores, platformStats } from "@/lib/stores";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { JsonLd } from "@/components/pp/json-ld";
@@ -28,17 +29,27 @@ export default async function HomePage() {
     listStores({ page: 1 }),
   ]);
   const hi = lang === "hi";
+  const mr = lang === "mr";
   const livePreview = featured.stores.slice(0, 3);
-  const disclosures = hi
+  const disclosures = mr
     ? [
-        "दुकान का नाम, ड्रग लाइसेंस नंबर और लाइसेंस धारक",
-        "लाइसेंस प्राप्त परिसर का पूरा पता",
-        "पंजीकृत फार्मासिस्ट: नाम, योग्यता, पंजीकरण संख्या",
-        "हर सप्ताह अपडेटेड दवाई स्टॉक (MRP और बिक्री मूल्य के साथ)",
-        "दुकान खुलने का समय और संपर्क नंबर",
-        "काउंटर पर प्रदर्शित वेबसाइट लिंक और QR कोड",
+        "दुकानाचे नाव, औषध परवाना क्रमांक आणि परवानाधारक",
+        "परवानाधारक जागेचा पूर्ण पत्ता",
+        "नोंदणीकृत फार्मासिस्ट: नाव, पात्रता, नोंदणी क्रमांक",
+        "दर आठवड्याला अपडेटेड औषध स्टॉक (MRP आणि विक्री दरासह)",
+        "दुकान उघडण्याची वेळ आणि संपर्क क्रमांक",
+        "काउंटरवर प्रदर्शित वेबसाइट लिंक आणि QR कोड",
       ]
-    : DISCLOSURES;
+    : hi
+      ? [
+          "दुकान का नाम, ड्रग लाइसेंस नंबर और लाइसेंस धारक",
+          "लाइसेंस प्राप्त परिसर का पूरा पता",
+          "पंजीकृत फार्मासिस्ट: नाम, योग्यता, पंजीकरण संख्या",
+          "हर सप्ताह अपडेटेड दवाई स्टॉक (MRP और बिक्री मूल्य के साथ)",
+          "दुकान खुलने का समय और संपर्क नंबर",
+          "काउंटर पर प्रदर्शित वेबसाइट लिंक और QR कोड",
+        ]
+      : DISCLOSURES;
 
   const base = SITE_URL.replace(/\/$/, "");
   const homeSchemas = [
@@ -105,13 +116,35 @@ export default async function HomePage() {
               <span className="flex size-4 items-center justify-center rounded-full bg-[#1e9e49] text-white">
                 <Check className="size-2.5 stroke-[3]" />
               </span>
-              {hi
-                ? "भारतीय मेडिकल स्टोर्स के लिए निर्मित · FSDA-अनुरूप जानकारी"
-                : "Built for Indian Medical Stores · FSDA-ready disclosures"}
+              {pickLang(lang, {
+                en: "Built for Indian Medical Stores · FSDA-ready disclosures",
+                hi: "भारतीय मेडिकल स्टोर्स के लिए निर्मित · FSDA-अनुरूप जानकारी",
+                mr: "भारतीय मेडिकल स्टोअर्ससाठी निर्मित · FSDA-अनुरूप माहिती",
+              })}
             </span>
 
             <h1 className="mt-6 text-4xl leading-[1.06] font-extrabold tracking-[-0.025em] text-[#091c47] sm:text-5xl lg:text-[3.4rem]">
-              {hi ? (
+              {mr ? (
+                <>
+                  तुमच्या मेडिकल स्टोअरची
+                  <br className="hidden sm:inline" /> स्वतःची वेबसाइट,
+                  <br />
+                  <span className="relative inline-block">
+                    <span className="text-[#1772d4]">फक्त १० मिनिटांत </span>
+                    <span className="text-[#1e9e49]">लाइव्ह</span>
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 280 18"
+                      className="pointer-events-none absolute -bottom-2.5 right-0 h-3.5 w-[72%]"
+                    >
+                      <path
+                        d="M4,12 C85,3 195,2 276,8 C195,7 90,10 12,16 Z"
+                        fill="#1e9e49"
+                      />
+                    </svg>
+                  </span>
+                </>
+              ) : hi ? (
                 <>
                   आपके मेडिकल स्टोर की
                   <br className="hidden sm:inline" /> अपनी वेबसाइट,
@@ -154,11 +187,13 @@ export default async function HomePage() {
               )}
             </h1>
 
-            <p className="mt-5 text-lg font-bold text-[#0f295c]">{BRAND.taglineHi}</p>
+            <p className="mt-5 text-lg font-bold text-[#0f295c]">{mr ? BRAND.taglineMr : BRAND.taglineHi}</p>
             <p className="mt-2.5 max-w-xl text-base leading-relaxed text-[#465a78] sm:text-[17px]">
-              {hi
-                ? "ड्रग लाइसेंस, पंजीकृत फार्मासिस्ट, साप्ताहिक दवाई स्टॉक व कीमतें, और काउंटर QR पोस्टर — सब कुछ आपकी दुकान के अपने भरोसेमंद वेबपेज पर।"
-                : "Drug licence, registered pharmacist, weekly medicine stock & prices, and a counter QR poster — all on your store's own trusted webpage."}
+              {pickLang(lang, {
+                en: "Drug licence, registered pharmacist, weekly medicine stock & prices, and a counter QR poster — all on your store's own trusted webpage.",
+                hi: "ड्रग लाइसेंस, पंजीकृत फार्मासिस्ट, साप्ताहिक दवाई स्टॉक व कीमतें, और काउंटर QR पोस्टर — सब कुछ आपकी दुकान के अपने भरोसेमंद वेबपेज पर।",
+                mr: "औषध परवाना, नोंदणीकृत फार्मासिस्ट, साप्ताहिक औषध स्टॉक व किमती आणि काउंटर QR पोस्टर — सर्व काही तुमच्या दुकानाच्या स्वतःच्या विश्वासार्ह वेबपेजवर.",
+              })}
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
@@ -166,10 +201,10 @@ export default async function HomePage() {
                 href="/login"
                 className="btn btn-lg bg-[#0d3c91] bg-linear-to-r from-[#0d3c91] to-[#1772d4] text-white shadow-[0_12px_28px_-10px_rgba(13,60,145,0.65)] hover:brightness-105"
               >
-                <Store /> {hi ? "मेरी दुकान की वेबसाइट बनाएं" : "Make my store website"} <ArrowRight />
+                <Store /> {pickLang(lang, { en: "Make my store website", hi: "मेरी दुकान की वेबसाइट बनाएं", mr: "माझ्या दुकानाची वेबसाइट बनवा" })} <ArrowRight />
               </Link>
               <Link href="/search" className="btn btn-lg border border-slate-200/90 bg-white/95 text-[#0b2351] shadow-xs hover:border-brand hover:bg-white">
-                {hi ? "दवाइयों की कीमतें खोजें" : "Search medicine prices"} <ArrowRight />
+                {pickLang(lang, { en: "Search medicine prices", hi: "दवाइयों की कीमतें खोजें", mr: "औषधांच्या किमती शोधा" })} <ArrowRight />
               </Link>
             </div>
 
@@ -199,10 +234,21 @@ export default async function HomePage() {
           <div className="mx-auto max-w-2xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#bbf7d0] bg-[#dcfce7] px-4 py-1.5 text-[11px] font-bold tracking-wider text-[#15803d] uppercase shadow-2xs">
               <Zap className="size-3.5 fill-[#16a34a] text-[#16a34a]" />
-              {hi ? "सरल, ईमानदार कीमतें" : "Simple, honest pricing"}
+              {pickLang(lang, { en: "Simple, honest pricing", hi: "सरल, ईमानदार कीमतें", mr: "सोप्या, पारदर्शक किमती" })}
             </span>
             <h2 className="mt-4 text-3xl leading-[1.14] font-extrabold tracking-[-0.025em] text-balance text-[#091c47] sm:text-[2.5rem]">
-              {hi ? (
+              {mr ? (
+                <>
+                  संपूर्ण स्टोअर वेबसाइट फक्त{" "}
+                  <span className="relative inline-block text-[#16a34a]">
+                    ₹{Math.round(BRAND.priceHalfYearly / 12)} प्रति महिना
+                    <svg aria-hidden="true" viewBox="0 0 220 14" className="absolute -bottom-1.5 left-0 h-3 w-full">
+                      <path d="M4,9 Q110,1 216,8" fill="none" stroke="#22c55e" strokeWidth="3.5" strokeLinecap="round" />
+                    </svg>
+                  </span>{" "}
+                  पासून सुरू
+                </>
+              ) : hi ? (
                 <>
                   पूरी स्टोर वेबसाइट सिर्फ{" "}
                   <span className="relative inline-block text-[#16a34a]">
@@ -227,9 +273,11 @@ export default async function HomePage() {
               )}
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[#465a78] sm:text-lg">
-              {hi
-                ? `सबडोमेन पर ${BRAND.trialDays} दिनों का मुफ़्त ट्रायल — कोई कार्ड नहीं। बाद में केवल ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")} + GST/साल (सबडोमेन) या ₹${BRAND.priceYearly.toLocaleString("en-IN")} + GST/साल (कस्टम डोमेन · बिना ट्रायल)।`
-                : `Start free for ${BRAND.trialDays} days on Subdomain — no card required. Continue at ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")} + GST/year, or Custom Domain at ₹${BRAND.priceYearly.toLocaleString("en-IN")} + GST/year (no 7-day trial).`}
+              {pickLang(lang, {
+                en: `Start free for ${BRAND.trialDays} days on Subdomain — no card required. Continue at ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")} + GST/year, or Custom Domain at ₹${BRAND.priceYearly.toLocaleString("en-IN")} + GST/year (no 7-day trial).`,
+                hi: `सबडोमेन पर ${BRAND.trialDays} दिनों का मुफ़्त ट्रायल — कोई कार्ड नहीं। बाद में केवल ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")} + GST/साल (सबडोमेन) या ₹${BRAND.priceYearly.toLocaleString("en-IN")} + GST/साल (कस्टम डोमेन · बिना ट्रायल)।`,
+                mr: `सबडोमेनवर ${BRAND.trialDays} दिवसांचा मोफत ट्रायल — कार्डची गरज नाही. पुढे फक्त ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")} + GST/वर्ष (सबडोमेन) किंवा ₹${BRAND.priceYearly.toLocaleString("en-IN")} + GST/वर्ष (कस्टम डोमेन · ट्रायलशिवाय).`,
+              })}
             </p>
           </div>
 
@@ -261,32 +309,39 @@ export default async function HomePage() {
                     </span>
                     <div>
                       <p className="text-sm font-extrabold text-[#091c47]">
-                        {hi ? "कम्प्लीट स्टोर वेबसाइट पैक" : "Complete Store Website Pack"}
+                        {pickLang(lang, { en: "Complete Store Website Pack", hi: "कम्प्लीट स्टोर वेबसाइट पैक", mr: "संपूर्ण स्टोअर वेबसाइट पॅक" })}
                       </p>
                       <p className="text-xs font-medium text-[#5b708f]">
-                        {hi ? "सब कुछ एक पारदर्शी प्लान में" : "Everything included in one plan"}
+                        {pickLang(lang, { en: "Everything included in one plan", hi: "सब कुछ एक पारदर्शी प्लान में", mr: "सर्वकाही एकाच पारदर्शक प्लॅनमध्ये" })}
                       </p>
                     </div>
                   </div>
                   <span className="rounded-full border border-[#bbf7d0] bg-[#dcfce7] px-3 py-1 text-[11px] font-bold text-[#15803d]">
-                    {hi ? "4 मुख्य सुविधाएँ" : "4 Core Features"}
+                    {pickLang(lang, { en: "4 Core Features", hi: "4 मुख्य सुविधाएँ", mr: "४ मुख्य वैशिष्ट्ये" })}
                   </span>
                 </div>
 
                 <ul className="mt-6 grid gap-3 text-sm font-semibold text-[#091c47] sm:grid-cols-2">
-                  {(hi
+                  {(mr
                     ? [
-                        "मुफ़्त स्टोर सबडोमेन",
+                        "मोफत स्टोअर सबडोमेन",
                         "साप्ताहिक Excel/CSV स्टॉक अपलोड",
-                        "प्रिंट-रेडी A4 और A5 QR पोस्टर",
-                        "कस्टम डोमेन सपोर्ट (वैकल्पिक)",
+                        "प्रिंट-रेडी A4 आणि A5 QR पोस्टर्स",
+                        "कस्टम डोमेन सपोर्ट (ऐच्छिक)",
                       ]
-                    : [
-                        "Free store subdomain",
-                        "Weekly Excel/CSV stock upload",
-                        "Print-ready A4 & A5 QR posters",
-                        "Custom domain support (optional)",
-                      ]
+                    : hi
+                      ? [
+                          "मुफ़्त स्टोर सबडोमेन",
+                          "साप्ताहिक Excel/CSV स्टॉक अपलोड",
+                          "प्रिंट-रेडी A4 और A5 QR पोस्टर",
+                          "कस्टम डोमेन सपोर्ट (वैकल्पिक)",
+                        ]
+                      : [
+                          "Free store subdomain",
+                          "Weekly Excel/CSV stock upload",
+                          "Print-ready A4 & A5 QR posters",
+                          "Custom domain support (optional)",
+                        ]
                   ).map((item, idx) => {
                     const green = idx % 2 === 1;
                     return (
@@ -312,7 +367,7 @@ export default async function HomePage() {
 
               <div className="flex items-center justify-center gap-1.5 rounded-b-3xl border-t border-[#dceaff] bg-[#eef5ff] px-4 py-2.5 text-xs font-bold text-[#0d47a1]">
                 <CheckCircle2 className="size-3.5 shrink-0" />
-                <span>{hi ? "लॉगिन से लाइव वेबसाइट तक ~10 मिनट में" : "All features unlocked from day one"}</span>
+                <span>{pickLang(lang, { en: "All features unlocked from day one", hi: "लॉगिन से लाइव वेबसाइट तक ~10 मिनट में", mr: "पहिल्या दिवसापासून सर्व वैशिष्ट्ये सुरू" })}</span>
               </div>
             </div>
 
@@ -332,7 +387,7 @@ export default async function HomePage() {
               <div className="flex flex-1 flex-col items-center justify-center p-6 pt-9 sm:p-8 sm:pt-10">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#bbf7d0] bg-[#e6f7ec] px-3.5 py-1 text-xs font-bold tracking-wider text-[#15803d] uppercase">
                   <span className="size-1.5 animate-pulse rounded-full bg-[#1e9e49]" />
-                  {hi ? "तुरंत सेटअप और WhatsApp सपोर्ट" : "Instant setup & WhatsApp support"}
+                  {pickLang(lang, { en: "Instant setup & WhatsApp support", hi: "तुरंत सेटअप और WhatsApp सपोर्ट", mr: "झटपट सेटअप आणि WhatsApp मदत" })}
                 </span>
 
                 <div className="mt-4 flex items-baseline justify-center gap-2">
@@ -340,14 +395,18 @@ export default async function HomePage() {
                     ₹0
                   </span>
                   <span className="text-xs font-bold text-[#4b607e]">
-                    {hi ? `${BRAND.trialDays} दिन मुफ़्त ट्रायल (सबडोमेन)` : `for ${BRAND.trialDays} days trial (Subdomain)`}
+                    {pickLang(lang, {
+                      en: `for ${BRAND.trialDays} days trial (Subdomain)`,
+                      hi: `${BRAND.trialDays} दिन मुफ़्त ट्रायल (सबडोमेन)`,
+                      mr: `${BRAND.trialDays} दिवस मोफत ट्रायल (सबडोमेन)`,
+                    })}
                   </span>
                 </div>
 
                 <div className="my-4 flex w-full items-center gap-3">
                   <div className="h-px flex-1 bg-[#e3ecf7]" />
                   <span className="text-[11px] font-bold tracking-wider text-[#5b708f] uppercase">
-                    {hi ? "1 साल के प्लान चुनें" : "Choose a 1-year plan"}
+                    {pickLang(lang, { en: "Choose a 1-year plan", hi: "1 साल के प्लान चुनें", mr: "१-वर्षाचा प्लॅन निवडा" })}
                   </span>
                   <div className="h-px flex-1 bg-[#e3ecf7]" />
                 </div>
@@ -355,32 +414,32 @@ export default async function HomePage() {
                 <div className="grid w-full grid-cols-2 gap-3">
                   <div className="flex flex-col items-center justify-between rounded-2xl border border-[#dce8f7] bg-[#f8fbff] px-3 py-3.5">
                     <p className="text-[10.5px] font-bold tracking-wider text-[#4b607e] uppercase">
-                      {hi ? "1 साल · सबडोमेन" : "1 Year · Subdomain"}
+                      {pickLang(lang, { en: "1 Year · Subdomain", hi: "1 साल · सबडोमेन", mr: "१ वर्ष · सबडोमेन" })}
                     </p>
                     <p className="mt-1 text-3xl font-extrabold tracking-tight text-[#091c47] tabular-nums">
                       ₹{BRAND.priceHalfYearly.toLocaleString("en-IN")}
                     </p>
                     <p className="mt-1 text-[10.5px] font-semibold text-[#5b708f]">
-                      + 18% GST · ₹{Math.round(BRAND.priceHalfYearly * (1 + BRAND.gstRate)).toLocaleString("en-IN")} {hi ? "कुल" : "incl. GST"}
+                      + 18% GST · ₹{Math.round(BRAND.priceHalfYearly * (1 + BRAND.gstRate)).toLocaleString("en-IN")} {pickLang(lang, { en: "incl. GST", hi: "कुल", mr: "एकूण" })}
                     </p>
                     <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-[#bbf7d0] bg-[#e6f7ec] px-2.5 py-0.5 text-[10px] font-bold text-[#15803d]">
                       <CheckCircle2 className="size-3 shrink-0" />
-                      {hi ? `${BRAND.trialDays}-दिन मुफ़्त ट्रायल` : `${BRAND.trialDays}-day free trial`}
+                      {pickLang(lang, { en: `${BRAND.trialDays}-day free trial`, hi: `${BRAND.trialDays}-दिन मुफ़्त ट्रायल`, mr: `${BRAND.trialDays}-दिवस मोफत ट्रायल` })}
                     </span>
                   </div>
 
                   <div className="flex flex-col items-center justify-between rounded-2xl border border-[#b9d4f5] bg-[#eef5ff] px-3 py-3.5 ring-1 ring-[#1772d4]/20">
                     <p className="text-[10.5px] font-bold tracking-wider text-[#0d3c91] uppercase">
-                      {hi ? "1 साल · कस्टम डोमेन" : "1 Year · Custom Domain"}
+                      {pickLang(lang, { en: "1 Year · Custom Domain", hi: "1 साल · कस्टम डोमेन", mr: "१ वर्ष · कस्टम डोमेन" })}
                     </p>
                     <p className="mt-1 text-3xl font-extrabold tracking-tight text-[#0d3c91] tabular-nums">
                       ₹{BRAND.priceYearly.toLocaleString("en-IN")}
                     </p>
                     <p className="mt-1 text-[10.5px] font-semibold text-[#35558a]">
-                      + 18% GST · ₹{Math.round(BRAND.priceYearly * (1 + BRAND.gstRate)).toLocaleString("en-IN")} {hi ? "कुल" : "incl. GST"}
+                      + 18% GST · ₹{Math.round(BRAND.priceYearly * (1 + BRAND.gstRate)).toLocaleString("en-IN")} {pickLang(lang, { en: "incl. GST", hi: "कुल", mr: "एकूण" })}
                     </p>
                     <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-[#d5e3f6] bg-white/80 px-2.5 py-0.5 text-[10px] font-bold text-[#4b607e]">
-                      {hi ? "बिना 7-दिन ट्रायल" : "No 7-day trial"}
+                      {pickLang(lang, { en: "No 7-day trial", hi: "बिना 7-दिन ट्रायल", mr: "७-दिवस ट्रायलशिवाय" })}
                     </span>
                   </div>
                 </div>
@@ -389,9 +448,11 @@ export default async function HomePage() {
               <div className="flex items-center justify-center gap-1.5 rounded-b-3xl border-t border-[#d2f4de] bg-[#ecfbf1] px-4 py-2.5 text-xs font-bold text-[#15803d]">
                 <CheckCircle2 className="size-3.5 shrink-0" />
                 <span>
-                  {hi
-                    ? `सबडोमेन पर ${BRAND.trialDays} दिन मुफ़्त · कस्टम डोमेन पर ट्रायल नहीं`
-                    : `${BRAND.trialDays} days free on Subdomain · No trial on Custom Domain`}
+                  {pickLang(lang, {
+                    en: `${BRAND.trialDays} days free on Subdomain · No trial on Custom Domain`,
+                    hi: `सबडोमेन पर ${BRAND.trialDays} दिन मुफ़्त · कस्टम डोमेन पर ट्रायल नहीं`,
+                    mr: `सबडोमेनवर ${BRAND.trialDays} दिवस मोफत · कस्टम डोमेनवर ट्रायल नाही`,
+                  })}
                 </span>
               </div>
             </div>
@@ -404,7 +465,7 @@ export default async function HomePage() {
               href="/login"
               className="btn rounded-full bg-[#0d3c91] bg-linear-to-r from-[#1d75db] to-[#0b3888] px-7 py-3.5 text-sm font-bold text-white shadow-[0_14px_34px_-10px_rgba(13,60,145,0.58)] hover:brightness-105 sm:text-base"
             >
-              {hi ? "आज ही शुरू करें" : "Get started today"}
+              {pickLang(lang, { en: "Get started today", hi: "आज ही शुरू करें", mr: "आजच सुरू करा" })}
               <span className="flex size-5 items-center justify-center rounded-full bg-white text-[#0d3c91]">
                 <ArrowRight className="size-3.5" />
               </span>
@@ -413,7 +474,7 @@ export default async function HomePage() {
               href="/plans"
               className="btn rounded-full border border-[#cde0f8] bg-white/95 px-6 py-3.5 text-sm font-bold text-[#091c47] shadow-xs hover:border-[#1772d4] hover:text-[#0d3c91] sm:text-base"
             >
-              {hi ? "पूरे प्लान देखें" : "See full plans"} <ArrowRight className="size-4" />
+              {pickLang(lang, { en: "See full plans", hi: "पूरे प्लान देखें", mr: "सर्व प्लॅन पहा" })} <ArrowRight className="size-4" />
             </Link>
             <span aria-hidden="true" className="hidden h-px w-20 bg-linear-to-l from-transparent to-[#c4d8f2] sm:block" />
           </div>
@@ -465,19 +526,23 @@ export default async function HomePage() {
               <div className="max-w-2xl">
                 <p className="eyebrow">
                   <span className="inline-block size-1.5 rounded-full bg-[#1e9e49]" />
-                  {hi ? "सैंपल स्टोर डेमो" : "Sample storefronts"}
+                  {pickLang(lang, { en: "Sample storefronts", hi: "सैंपल स्टोर डेमो", mr: "नमुना स्टोअर डेमो" })}
                 </p>
                 <h2 className="mt-2.5 text-3xl font-extrabold tracking-[-0.025em] text-[#091c47] sm:text-4xl">
-                  {hi ? (
+                  {mr ? (
+                    <>नमुना <span className="text-[#0d3c91]">स्टोअर वेबसाइट्स</span> पहा</>
+                  ) : hi ? (
                     <>सैंपल <span className="text-[#0d3c91]">स्टोर वेबसाइटें</span> देखें</>
                   ) : (
                     <>Explore <span className="text-[#0d3c91]">sample store websites</span></>
                   )}
                 </h2>
                 <p className="mt-2.5 text-base leading-relaxed text-[#465a78] sm:text-lg">
-                  {hi
-                    ? "हर दुकान को सत्यापित प्रोफ़ाइल, खोजने योग्य दवा कीमतें और डाउनलोड करने योग्य काउंटर QR मिलता है।"
-                    : "Every store gets a verified profile, searchable medicine prices, and a downloadable counter QR."}
+                  {pickLang(lang, {
+                    en: "Every store gets a verified profile, searchable medicine prices, and a downloadable counter QR.",
+                    hi: "हर दुकान को सत्यापित प्रोफ़ाइल, खोजने योग्य दवा कीमतें और डाउनलोड करने योग्य काउंटर QR मिलता है।",
+                    mr: "प्रत्येक स्टोअरला प्रमाणित प्रोफाइल, शोधण्यायोग्य औषध किमती आणि डाउनलोड करण्यायोग्य काउंटर QR मिळतो.",
+                  })}
                 </p>
               </div>
             </div>
@@ -510,10 +575,21 @@ export default async function HomePage() {
           <div className="mx-auto max-w-2xl text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#bbf7d0] bg-[#dcfce7] px-4 py-1 text-xs font-bold text-[#15803d] shadow-xs">
               <Zap className="size-3.5 fill-[#16a34a] text-[#16a34a]" />
-              {hi ? "4 आसान स्टेप" : "4 Simple Steps"}
+              {pickLang(lang, { en: "4 Simple Steps", hi: "4 आसान स्टेप", mr: "४ सोपे टप्पे" })}
             </span>
             <h2 className="mt-4 text-3xl leading-[1.12] font-extrabold tracking-[-0.025em] text-[#091c47] sm:text-4xl lg:text-[2.65rem]">
-              {hi ? (
+              {mr ? (
+                <>
+                  लॉगिनपासून लाइव्ह वेबसाइटपर्यंत,{" "}
+                  <br />
+                  <span className="relative inline-block text-[#16a34a]">
+                    सुमारे १० मिनिटांत
+                    <svg aria-hidden="true" viewBox="0 0 220 14" className="pointer-events-none absolute -bottom-1.5 left-0 h-3 w-full">
+                      <path d="M4,10 C65,3 145,2 216,8 C145,6 70,8 10,12 Z" fill="#22c55e" />
+                    </svg>
+                  </span>
+                </>
+              ) : hi ? (
                 <>
                   लॉगिन से लाइव वेबसाइट तक,{" "}
                   <br />
@@ -538,9 +614,11 @@ export default async function HomePage() {
               )}
             </h2>
             <p className="mt-4 text-base leading-relaxed font-medium text-[#3b4f6e] sm:text-lg">
-              {hi
-                ? "व्यस्त दुकान मालिकों के लिए बनाया गया। अगर आप WhatsApp चला सकते हैं, तो अपनी दुकान भी पब्लिश कर सकते हैं।"
-                : "Built for busy store owners. If you can use WhatsApp, you can publish your store."}
+              {pickLang(lang, {
+                en: "Built for busy store owners. If you can use WhatsApp, you can publish your store.",
+                hi: "व्यस्त दुकान मालिकों के लिए बनाया गया। अगर आप WhatsApp चला सकते हैं, तो अपनी दुकान भी पब्लिश कर सकते हैं।",
+                mr: "व्यस्त स्टोअर मालकांसाठी बनवलेले. जर तुम्ही WhatsApp वापरू शकता, तर तुमचे स्टोअरही प्रकाशित करू शकता.",
+              })}
             </p>
             <div className="mx-auto mt-4 flex max-w-xs items-center justify-center gap-3">
               <span className="h-px flex-1 bg-linear-to-r from-transparent to-[#c5daf6]" />
@@ -559,7 +637,7 @@ export default async function HomePage() {
               href="/login"
               className="btn rounded-full bg-[#0d3c91] bg-linear-to-r from-[#0d3c91] to-[#1772d4] px-7 py-3.5 text-base font-bold text-white shadow-[0_16px_36px_-12px_rgba(13,60,145,0.65)] hover:brightness-105"
             >
-              <span>{hi ? "7-दिन का फ्री ट्रायल शुरू करें" : "Start 7-day free trial"}</span>
+              <span>{pickLang(lang, { en: "Start 7-day free trial", hi: "7-दिन का फ्री ट्रायल शुरू करें", mr: "७-दिवसांचा मोफत ट्रायल सुरू करा" })}</span>
               <span className="flex size-6 items-center justify-center rounded-full bg-white text-[#0d3c91]">
                 <ArrowRight className="size-3.5 stroke-[2.5]" />
               </span>
@@ -588,10 +666,20 @@ export default async function HomePage() {
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-[#d6e4f7] bg-[#eef5ff] px-3.5 py-1.5 text-[11px] font-bold tracking-wider text-[#0d3c91] uppercase shadow-2xs">
               <span className="size-2 rounded-full bg-[#16a34a]" />
-              {hi ? "आपकी वेबसाइट क्या दिखाती है" : "What your website shows"}
+              {pickLang(lang, { en: "What your website shows", hi: "आपकी वेबसाइट क्या दिखाती है", mr: "तुमची वेबसाइट काय दाखवते" })}
             </span>
             <h2 className="mt-4 text-3xl leading-[1.12] font-extrabold tracking-[-0.025em] text-[#091c47] sm:text-4xl lg:text-[2.65rem]">
-              {hi ? (
+              {mr ? (
+                <>
+                  रुग्ण आणि निरीक्षक जे पाहतात ते,{" "}
+                  <span className="relative inline-block text-[#16a34a]">
+                    स्पष्ट आणि सुव्यवस्थित
+                    <svg aria-hidden="true" viewBox="0 0 220 12" className="pointer-events-none absolute -bottom-1.5 right-0 h-2.5 w-full">
+                      <path d="M4,9 C65,3 145,2 216,7 C145,6 70,7 10,11 Z" fill="#22c55e" />
+                    </svg>
+                  </span>
+                </>
+              ) : hi ? (
                 <>
                   मरीज़ और इंस्पेक्टर जो भी देखते हैं,{" "}
                   <span className="relative inline-block text-[#16a34a]">
@@ -616,23 +704,25 @@ export default async function HomePage() {
               )}
             </h2>
             <p className="mt-5 max-w-xl text-base leading-relaxed font-medium text-[#3b4f6e] sm:text-[17px]">
-              {hi
-                ? "अपना लाइसेंस और फार्मासिस्ट विवरण एक बार दर्ज करें। हर साप्ताहिक स्टॉक अपलोड अपनी सटीक तारीख़ के साथ सेव होता है।"
-                : "Enter your licence and pharmacist details once. Every weekly stock upload is saved with its exact date so you always have a clean public record."}
+              {pickLang(lang, {
+                en: "Enter your licence and pharmacist details once. Every weekly stock upload is saved with its exact date so you always have a clean public record.",
+                hi: "अपना लाइसेंस और फार्मासिस्ट विवरण एक बार दर्ज करें। हर साप्ताहिक स्टॉक अपलोड अपनी सटीक तारीख़ के साथ सेव होता है।",
+                mr: "तुमचा परवाना आणि फार्मासिस्ट तपशील एकदा भरा. प्रत्येक साप्ताहिक स्टॉक अपलोड अचूक तारखेसह सेव्ह होतो जेणेकरून तुमच्याकडे स्वच्छ सार्वजनिक नोंद राहते.",
+              })}
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href="/for-store-owners"
                 className="btn rounded-full bg-[#0d3c91] bg-linear-to-r from-[#0d3c91] to-[#1772d4] px-6 py-3 text-sm font-bold text-white shadow-[0_14px_30px_-12px_rgba(13,60,145,0.6)] hover:brightness-105 sm:text-base"
               >
-                {hi ? "सब कुछ देखें जो आपको मिलता है" : "See everything you get"} <ArrowRight />
+                {pickLang(lang, { en: "See everything you get", hi: "सब कुछ देखें जो आपको मिलता है", mr: "तुम्हाला मिळणारे सर्व पहा" })} <ArrowRight />
               </Link>
               <Link
                 href="/help/store-setup"
                 className="btn rounded-full border border-[#cbdcf4] bg-white/95 px-6 py-3 text-sm font-bold text-[#091c47] shadow-xs hover:border-[#1772d4] hover:text-[#0d3c91] sm:text-base"
               >
                 <Play className="size-3.5 fill-[#1772d4] text-[#1772d4]" />
-                {hi ? "सेटअप गाइड पढ़ें" : "Read setup guide"}
+                {pickLang(lang, { en: "Read setup guide", hi: "सेटअप गाइड पढ़ें", mr: "सेटअप मार्गदर्शक वाचा" })}
               </Link>
             </div>
             <div aria-hidden="true" className="mt-8 ml-16 hidden w-fit grid-cols-3 gap-2 opacity-70 sm:grid">
@@ -649,10 +739,10 @@ export default async function HomePage() {
                   <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#22c55e] text-white shadow-xs">
                     <Check className="size-4 stroke-[3]" />
                   </span>
-                  {hi ? "स्टोर पारदर्शिता चेकलिस्ट" : "Store Transparency Checklist"}
+                  {pickLang(lang, { en: "Store Transparency Checklist", hi: "स्टोर पारदर्शिता चेकलिस्ट", mr: "स्टोअर पारदर्शकता चेकलिस्ट" })}
                 </span>
                 <span className="inline-flex shrink-0 items-center rounded-full bg-[#16a34a] bg-linear-to-r from-[#22c55e] to-[#16a34a] px-3 py-1 text-xs font-bold text-white shadow-xs">
-                  {hi ? "6 / 6 शामिल" : "6 / 6 Included"}
+                  {pickLang(lang, { en: "6 / 6 Included", hi: "6 / 6 शामिल", mr: "६ / ६ समाविष्ट" })}
                 </span>
               </div>
 
@@ -693,10 +783,20 @@ export default async function HomePage() {
           <div className="mx-auto max-w-2xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#bbf7d0] bg-[#dcfce7] px-4 py-1.5 text-[11px] font-bold tracking-wider text-[#15803d] uppercase shadow-2xs">
               <Zap className="size-3.5 fill-[#16a34a] text-[#16a34a]" />
-              {hi ? "मरीज़ों व परिवारों के लिए" : "For patients & families"}
+              {pickLang(lang, { en: "For patients & families", hi: "मरीज़ों व परिवारों के लिए", mr: "रुग्ण आणि कुटुंबांसाठी" })}
             </span>
             <h2 className="mt-4 text-3xl font-extrabold tracking-[-0.025em] text-balance text-[#091c47] sm:text-[2.5rem] sm:leading-[1.12]">
-              {hi ? (
+              {mr ? (
+                <>
+                  खरेदी करण्यापूर्वी{" "}
+                  <span className="relative inline-block text-[#16a34a]">
+                    तपासा
+                    <svg aria-hidden="true" viewBox="0 0 180 14" className="absolute -bottom-1.5 left-0 h-3 w-full">
+                      <path d="M4,9 Q90,1 176,8" fill="none" stroke="#22c55e" strokeWidth="3.5" strokeLinecap="round" />
+                    </svg>
+                  </span>
+                </>
+              ) : hi ? (
                 <>
                   खरीदने से पहले{" "}
                   <span className="relative inline-block text-[#16a34a]">
@@ -719,7 +819,11 @@ export default async function HomePage() {
               )}
             </h2>
             <p className="mt-3.5 text-base leading-relaxed text-[#465a78] sm:text-lg">
-              {hi ? "कोई लॉगिन नहीं, कोई ऐप नहीं, कोई शुल्क नहीं।" : "No login, no app, no charge."}
+              {pickLang(lang, {
+                en: "No login, no app, no charge.",
+                hi: "कोई लॉगिन नहीं, कोई ऐप नहीं, कोई शुल्क नहीं।",
+                mr: "लॉगिन नाही, अ‍ॅप नाही, कोणतेही शुल्क नाही.",
+              })}
             </p>
             <div aria-hidden="true" className="mt-4 flex items-center justify-center gap-3">
               <span className="h-px w-16 bg-linear-to-r from-transparent to-[#c4d8f2]" />
@@ -734,9 +838,13 @@ export default async function HomePage() {
             <Feature
               num="01"
               graphic={<SearchPin3D />}
-              title={hi ? "दवाइयों की कीमतें खोजें" : "Search medicine prices"}
-              text={hi ? "इस सप्ताह का स्टॉक, MRP और बिक्री मूल्य ऑनलाइन जाँचें।" : "Check this week's stock, MRP, and sale prices online."}
-              pill={hi ? "दवाइयाँ खोजें" : "Search Medicines"}
+              title={pickLang(lang, { en: "Search medicine prices", hi: "दवाइयों की कीमतें खोजें", mr: "औषधांच्या किमती शोधा" })}
+              text={pickLang(lang, {
+                en: "Check this week's stock, MRP, and sale prices online.",
+                hi: "इस सप्ताह का स्टॉक, MRP और बिक्री मूल्य ऑनलाइन जाँचें।",
+                mr: "या आठवड्याचा स्टॉक, MRP आणि विक्री दर ऑनलाइन तपासा.",
+              })}
+              pill={pickLang(lang, { en: "Search Medicines", hi: "दवाइयाँ खोजें", mr: "औषधे शोधा" })}
               tone="blue"
               href="/search"
             />
@@ -750,9 +858,13 @@ export default async function HomePage() {
                   className="h-24 w-auto object-contain mix-blend-multiply"
                 />
               }
-              title={hi ? "लाइसेंस देखें" : "See the licence"}
-              text={hi ? "ड्रग लाइसेंस नंबर, वैधता और ड्यूटी पर मौजूद फार्मासिस्ट देखें।" : "Drug licence number, validity and the pharmacist on duty."}
-              pill={hi ? "सत्यापित विवरण" : "Verified Details"}
+              title={pickLang(lang, { en: "See the licence", hi: "लाइसेंस देखें", mr: "परवाना पहा" })}
+              text={pickLang(lang, {
+                en: "Drug licence number, validity and the pharmacist on duty.",
+                hi: "ड्रग लाइसेंस नंबर, वैधता और ड्यूटी पर मौजूद फार्मासिस्ट देखें।",
+                mr: "औषध परवाना क्रमांक, वैधता आणि ड्युटीवर असलेले फार्मासिस्ट पहा.",
+              })}
+              pill={pickLang(lang, { en: "Verified Details", hi: "सत्यापित विवरण", mr: "प्रमाणित तपशील" })}
               tone="green"
             />
             <Feature
@@ -765,9 +877,13 @@ export default async function HomePage() {
                   className="h-24 w-auto object-contain mix-blend-multiply"
                 />
               }
-              title={hi ? "काउंटर पर स्कैन करें" : "Scan at the counter"}
-              text={hi ? "QR कोड स्कैन करते ही इस सप्ताह की कीमतों वाला स्टोर पेज खुलता है।" : "The QR code opens the store's page with this week's prices."}
-              pill={hi ? "साप्ताहिक कीमतें" : "Weekly Prices"}
+              title={pickLang(lang, { en: "Scan at the counter", hi: "काउंटर पर स्कैन करें", mr: "काउंटरवर स्कैन करा" })}
+              text={pickLang(lang, {
+                en: "The QR code opens the store's page with this week's prices.",
+                hi: "QR कोड स्कैन करते ही इस सप्ताह की कीमतों वाला स्टोर पेज खुलता है।",
+                mr: "QR कोड स्कॅन करताच या आठवड्याच्या किमती असलेले स्टोअर पेज उघडते.",
+              })}
+              pill={pickLang(lang, { en: "Weekly Prices", hi: "साप्ताहिक कीमतें", mr: "साप्ताहिक किमती" })}
               tone="blue"
             />
             <Feature
@@ -780,18 +896,49 @@ export default async function HomePage() {
                   className="h-24 w-auto object-contain mix-blend-multiply"
                 />
               }
-              title={hi ? "शिकायत दर्ज करें" : "Raise a complaint"}
-              text={hi ? "सीधे स्टोर के पेज से अपनी प्रतिक्रिया या शिकायत भेजें।" : "Send feedback to the store directly from its page."}
-              pill={hi ? "सीधे स्टोर तक" : "Direct to Store"}
+              title={pickLang(lang, { en: "Raise a complaint", hi: "शिकायत दर्ज करें", mr: "तक्रार नोंदवा" })}
+              text={pickLang(lang, {
+                en: "Send feedback to the store directly from its page.",
+                hi: "सीधे स्टोर के पेज से अपनी प्रतिक्रिया या शिकायत भेजें।",
+                mr: "थेट स्टोअरच्या पेजवरून तुमचा अभिप्राय किंवा तक्रार पाठवा.",
+              })}
+              pill={pickLang(lang, { en: "Direct to Store", hi: "सीधे स्टोर तक", mr: "थेट स्टोअरकडे" })}
               tone="green"
               isLast
             />
           </div>
 
           <div className="mt-8 grid gap-5 md:grid-cols-3">
-            <Audience Icon={Store} tone="green" title={hi ? "रिटेल मेडिकल स्टोर" : "Retail medical stores"} text={hi ? "बिना किसी को रखे तैयार वेबसाइट, अपना सबडोमेन और काउंटर QR।" : "A ready website, own subdomain and counter QR, without hiring anyone."} />
-            <Audience Icon={Building2} tone="blue" title={hi ? "हॉस्पिटल फ़ार्मेसी" : "Hospital pharmacies"} text={hi ? "निर्माता, ब्रांड, जेनेरिक नाम और कीमतें एक साफ़ तालिका में।" : "Manufacturer, brand, generic name and pricing in one clean table."} />
-            <Audience Icon={ClipboardCheck} tone="green" title={hi ? "चेन व होलसेलर" : "Chains & wholesalers"} text={hi ? "हर आउटलेट अपने पेज पर, Excel/CSV से आसानी से अपडेट।" : "Every outlet on its own page, updated effortlessly from Excel/CSV."} />
+            <Audience
+              Icon={Store}
+              tone="green"
+              title={pickLang(lang, { en: "Retail medical stores", hi: "रिटेल मेडिकल स्टोर", mr: "रिटेल मेडिकल स्टोअर्स" })}
+              text={pickLang(lang, {
+                en: "A ready website, own subdomain and counter QR, without hiring anyone.",
+                hi: "बिना किसी को रखे तैयार वेबसाइट, अपना सबडोमेन और काउंटर QR।",
+                mr: "कोणालाही कामावर न ठेवता तयार वेबसाइट, स्वतःचे सबडोमेन आणि काउंटर QR.",
+              })}
+            />
+            <Audience
+              Icon={Building2}
+              tone="blue"
+              title={pickLang(lang, { en: "Hospital pharmacies", hi: "हॉस्पिटल फ़ार्मेसी", mr: "हॉस्पिटल फार्मसी" })}
+              text={pickLang(lang, {
+                en: "Manufacturer, brand, generic name and pricing in one clean table.",
+                hi: "निर्माता, ब्रांड, जेनेरिक नाम और कीमतें एक साफ़ तालिका में।",
+                mr: "उत्पादक, ब्रँड, जेनेरिक नाव आणि किमती एका स्वच्छ तक्त्यात.",
+              })}
+            />
+            <Audience
+              Icon={ClipboardCheck}
+              tone="green"
+              title={pickLang(lang, { en: "Chains & wholesalers", hi: "चेन व होलसेलर", mr: "चेन आणि होलसेलर्स" })}
+              text={pickLang(lang, {
+                en: "Every outlet on its own page, updated effortlessly from Excel/CSV.",
+                hi: "हर आउटलेट अपने पेज पर, Excel/CSV से आसानी से अपडेट।",
+                mr: "प्रत्येक आउटलेट स्वतःच्या पेजवर, Excel/CSV मधून सहज अपडेट.",
+              })}
+            />
           </div>
         </div>
       </section>
@@ -805,10 +952,17 @@ export default async function HomePage() {
             <div className="space-y-1.5">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d6e4f7] bg-white px-3 py-0.5 text-[10.5px] font-extrabold tracking-wider text-[#0d3c91] uppercase">
                 <span className="size-1.5 rounded-full bg-[#16a34a]" />
-                {hi ? "अस्वीकरण (Disclaimer)" : "Important Disclaimer"}
+                {pickLang(lang, { en: "Important Disclaimer", hi: "अस्वीकरण (Disclaimer)", mr: "महत्त्वाची सूचना (Disclaimer)" })}
               </span>
               <p className="text-sm leading-relaxed text-[#384d6b] sm:text-[15px]">
-                {hi ? (
+                {mr ? (
+                  <>
+                    <strong className="font-bold text-[#091c47]">
+                      {BRAND.nameMr} मेडिकल स्टोअर्सना UP FSDA च्या वैद्यकीय मार्गदर्शक तत्त्वांनुसार पारदर्शकता पूर्ण करण्यात मदत करते आणि त्याचा UP FSDA शी कोणताही थेट संबंध नाही.
+                    </strong>{" "}
+                    हे एक स्वतंत्र सॉफ्टवेअर प्लॅटफॉर्म (SaaS) आहे — आम्ही सरकारी किंवा UP FSDA पोर्टल नाही आणि ऑनलाइन औषधे विकत नाही किंवा पोहोचवत नाही. स्टोअर परवाने, फार्मासिस्ट नोंदी आणि साप्ताहिक स्टॉक किमती संबंधित मेडिकल स्टोअरद्वारे स्वतः अपलोड केल्या जातात.
+                  </>
+                ) : hi ? (
                   <>
                     <strong className="font-bold text-[#091c47]">
                       {BRAND.nameHi} मेडिकल स्टोर्स को UP FSDA की मेडिकल गाइडलाइंस के अनुसार पारदर्शिता की आवश्यकताएँ पूरी करने में मदद करता है, लेकिन इसका UP FSDA से कोई आधिकारिक संबंध नहीं है।

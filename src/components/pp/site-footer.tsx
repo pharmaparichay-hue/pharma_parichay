@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import { t, type Lang } from "@/lib/i18n";
+import { pickLang, t, type Lang } from "@/lib/i18n";
 import { Logo } from "./logo";
 
 export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
@@ -16,7 +16,7 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
       title: t("For store owners", lang),
       links: [
         { href: "/login", label: t("Register your store", lang) },
-        { href: "/up", label: lang === "hi" ? "उत्तर प्रदेश (75 ज़िले)" : "Uttar Pradesh (75 Districts)" },
+        { href: "/up", label: pickLang(lang, { en: "Uttar Pradesh (75 Districts)", hi: "उत्तर प्रदेश (75 ज़िले)", mr: "उत्तर प्रदेश (७५ जिल्हे)" }) },
         { href: "/help/store-setup", label: t("Store setup guide", lang) },
         { href: "/for-store-owners", label: t("What you get", lang) },
         { href: "/plans", label: t("Plans & pricing", lang) },
@@ -27,11 +27,11 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
       title: t("Company", lang),
       links: [
         { href: "/about", label: t("About us", lang) },
-        { href: "/contact", label: lang === "hi" ? "संपर्क करें" : "Contact us" },
-        { href: "/blog", label: lang === "hi" ? "ब्लॉग" : "Blog" },
+        { href: "/contact", label: pickLang(lang, { en: "Contact us", hi: "संपर्क करें", mr: "संपर्क साधा" }) },
+        { href: "/blog", label: pickLang(lang, { en: "Blog", hi: "ब्लॉग", mr: "ब्लॉग" }) },
         { href: "/terms", label: t("Terms & Conditions", lang) },
         { href: "/privacy", label: t("Privacy Policy", lang) },
-        { href: "/refund-policy", label: lang === "hi" ? "रिफंड नीति" : "Refund Policy" },
+        { href: "/refund-policy", label: pickLang(lang, { en: "Refund Policy", hi: "रिफंड नीति", mr: "परतावा धोरण" }) },
       ],
     },
   ];

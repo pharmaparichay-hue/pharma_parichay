@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ArrowRight, Check } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import { getLang } from "@/app/get-lang";
-import { t } from "@/lib/i18n";
+import { pickLang, t } from "@/lib/i18n";
 import { platformStats } from "@/lib/stores";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { LaunchOfferBanner } from "@/components/pp/launch-offer";
@@ -31,27 +31,38 @@ export default async function PlansPage() {
   const yearlyWithGst = Math.round(BRAND.priceYearly * (1 + BRAND.gstRate));
   const halfYearlyWithGst = Math.round(BRAND.priceHalfYearly * (1 + BRAND.gstRate));
   const subdomainPoints =
-    lang === "hi"
+    lang === "mr"
       ? [
-          `मुफ़्त स्टोर सबडोमेन (yourstore.${BRAND.domain})`,
-          `${BRAND.trialDays} दिनों का मुफ़्त ट्रायल (बिना कार्ड के शुरू करें)`,
+          `मोफत स्टोअर सबडोमेन (yourstore.${BRAND.domain})`,
+          `${BRAND.trialDays} दिवसांचा मोफत ट्रायल (कार्डशिवाय सुरू करा)`,
         ]
-      : [
-          `Free store subdomain (yourstore.${BRAND.domain})`,
-          `${BRAND.trialDays}-day free trial included before billing`,
-        ];
+      : lang === "hi"
+        ? [
+            `मुफ़्त स्टोर सबडोमेन (yourstore.${BRAND.domain})`,
+            `${BRAND.trialDays} दिनों का मुफ़्त ट्रायल (बिना कार्ड के शुरू करें)`,
+          ]
+        : [
+            `Free store subdomain (yourstore.${BRAND.domain})`,
+            `${BRAND.trialDays}-day free trial included before billing`,
+          ];
   const yearlyDomainPoints =
-    lang === "hi"
+    lang === "mr"
       ? [
-          "अपना खुद का कस्टम डोमेन जोड़ें (GoDaddy, Namecheap, Hostinger आदि से आपका खरीदा हुआ डोमेन)",
-          "आपके कस्टम डोमेन को वेबसाइट से कनेक्ट और वेरीफ़ाई करने में हमारी टीम की पूरी मदद",
-          "सीधे पेड एक्टिवेशन (कस्टम डोमेन पर 7-दिन मुफ़्त ट्रायल लागू नहीं)",
+          "तुमचे स्वतःचे कस्टम डोमेन जोडा (GoDaddy, Namecheap, Hostinger इ. मधून खरेदी केलेले)",
+          "तुमचे कस्टम डोमेन वेबसाइटशी जोडण्यासाठी आणि पडताळण्यासाठी आमच्या टीमची पूर्ण मदत",
+          "थेट पेड अ‍ॅक्टिव्हेशन (कस्टम डोमेनवर ७-दिवसांचा मोफत ट्रायल लागू नाही)",
         ]
-      : [
-          "Connect your own custom domain (purchased separately from Namecheap, GoDaddy, Hostinger, etc.)",
-          "Full setup support from our team to connect & verify your domain",
-          "Direct paid activation (no 7-day free trial on Custom Domain plan)",
-        ];
+      : lang === "hi"
+        ? [
+            "अपना खुद का कस्टम डोमेन जोड़ें (GoDaddy, Namecheap, Hostinger आदि से आपका खरीदा हुआ डोमेन)",
+            "आपके कस्टम डोमेन को वेबसाइट से कनेक्ट और वेरीफ़ाई करने में हमारी टीम की पूरी मदद",
+            "सीधे पेड एक्टिवेशन (कस्टम डोमेन पर 7-दिन मुफ़्त ट्रायल लागू नहीं)",
+          ]
+        : [
+            "Connect your own custom domain (purchased separately from Namecheap, GoDaddy, Hostinger, etc.)",
+            "Full setup support from our team to connect & verify your domain",
+            "Direct paid activation (no 7-day free trial on Custom Domain plan)",
+          ];
   return (
     <>
       <section className="bg-mint">
@@ -60,8 +71,16 @@ export default async function PlansPage() {
             as="h1"
             center
             eyebrow={t("Plans", lang)}
-            title={lang === "hi" ? "सरल 1-साल के सबडोमेन और कस्टम डोमेन प्लान।" : "Simple 1-year Subdomain & Custom Domain plans."}
-            text={lang === "hi" ? "अपने मेडिकल स्टोर को ऑनलाइन लाने के लिए पारदर्शी प्लान चुनें।" : "Transparent plans to take your medical store online."}
+            title={pickLang(lang, {
+              en: "Simple 1-year Subdomain & Custom Domain plans.",
+              hi: "सरल 1-साल के सबडोमेन और कस्टम डोमेन प्लान।",
+              mr: "सोपे १-वर्षाचे सबडोमेन आणि कस्टम डोमेन प्लॅन.",
+            })}
+            text={pickLang(lang, {
+              en: "Transparent plans to take your medical store online.",
+              hi: "अपने मेडिकल स्टोर को ऑनलाइन लाने के लिए पारदर्शी प्लान चुनें।",
+              mr: "तुमचे मेडिकल स्टोअर ऑनलाइन आणण्यासाठी पारदर्शक प्लॅन निवडा.",
+            })}
           />
         </div>
       </section>
@@ -77,10 +96,14 @@ export default async function PlansPage() {
             <p className="mt-6 flex flex-wrap items-baseline gap-2.5">
               <span className="text-xl font-bold text-muted-foreground line-through">₹{BRAND.priceHalfYearlyMrp.toLocaleString("en-IN")}</span>
               <span className="text-5xl font-extrabold">₹{BRAND.priceHalfYearly.toLocaleString("en-IN")}</span>
-              <span className="pb-1 text-sm text-muted-foreground">+ 18% GST {lang === "hi" ? "/ साल" : "/ year"}</span>
+              <span className="pb-1 text-sm text-muted-foreground">+ 18% GST {pickLang(lang, { en: "/ year", hi: "/ साल", mr: "/ वर्ष" })}</span>
             </p>
             <p className="text-sm text-muted-foreground">
-              ₹{halfYearlyWithGst.toLocaleString("en-IN")} {lang === "hi" ? `GST सहित · 1 साल वैधता · ${BRAND.trialDays}-दिन मुफ़्त ट्रायल` : `including GST · 1 year validity · ${BRAND.trialDays}-day free trial included`}
+              ₹{halfYearlyWithGst.toLocaleString("en-IN")} {pickLang(lang, {
+                en: `including GST · 1 year validity · ${BRAND.trialDays}-day free trial included`,
+                hi: `GST सहित · 1 साल वैधता · ${BRAND.trialDays}-दिन मुफ़्त ट्रायल`,
+                mr: `GST सह · १ वर्ष वैधता · ${BRAND.trialDays}-दिवस मोफत ट्रायल`,
+              })}
             </p>
             <ul className="mt-6 space-y-3 text-sm">
               {subdomainPoints.map((pt) => (
@@ -90,7 +113,7 @@ export default async function PlansPage() {
               ))}
               {BASIC_FEATURES.map((x) => <li key={`6m-${x}`} className="flex gap-2.5"><Check className="size-4 shrink-0 text-brand" /> {t(x, lang)}</li>)}
             </ul>
-            <Link href="/login" className="btn btn-lg btn-outline mt-8 w-full">{lang === "hi" ? "शुरू करें" : "Get started"} <ArrowRight /></Link>
+            <Link href="/login" className="btn btn-lg btn-outline mt-8 w-full">{pickLang(lang, { en: "Get started", hi: "शुरू करें", mr: "सुरू करा" })} <ArrowRight /></Link>
           </div>
 
           {/* 1 Year Custom Domain Plan */}
@@ -101,10 +124,14 @@ export default async function PlansPage() {
             <p className="mt-6 flex flex-wrap items-baseline gap-2.5">
               <span className="text-xl font-bold text-muted-foreground line-through">₹{BRAND.priceYearlyMrp.toLocaleString("en-IN")}</span>
               <span className="text-5xl font-extrabold">₹{BRAND.priceYearly.toLocaleString("en-IN")}</span>
-              <span className="pb-1 text-sm text-muted-foreground">+ 18% GST {lang === "hi" ? "/ साल" : "/ year"}</span>
+              <span className="pb-1 text-sm text-muted-foreground">+ 18% GST {pickLang(lang, { en: "/ year", hi: "/ साल", mr: "/ वर्ष" })}</span>
             </p>
             <p className="text-sm text-muted-foreground">
-              ₹{yearlyWithGst.toLocaleString("en-IN")} {lang === "hi" ? "प्रति वर्ष (GST सहित) · 1 साल वैधता · बिना 7-दिन ट्रायल" : "a year including GST · 1 year validity · no 7-day free trial"}
+              ₹{yearlyWithGst.toLocaleString("en-IN")} {pickLang(lang, {
+                en: "a year including GST · 1 year validity · no 7-day free trial",
+                hi: "प्रति वर्ष (GST सहित) · 1 साल वैधता · बिना 7-दिन ट्रायल",
+                mr: "प्रति वर्ष (GST सह) · १ वर्ष वैधता · ७-दिवसांच्या ट्रायलशिवाय",
+              })}
             </p>
             <ul className="mt-6 space-y-3 text-sm">
               {yearlyDomainPoints.map((pt) => (
@@ -114,7 +141,7 @@ export default async function PlansPage() {
               ))}
               {BASIC_FEATURES.map((x) => <li key={`1y-${x}`} className="flex gap-2.5"><Check className="size-4 shrink-0 text-brand" /> {t(x, lang)}</li>)}
             </ul>
-            <Link href="/login" className="btn btn-lg btn-primary mt-8 w-full">{lang === "hi" ? "शुरू करें" : "Get started"} <ArrowRight /></Link>
+            <Link href="/login" className="btn btn-lg btn-primary mt-8 w-full">{pickLang(lang, { en: "Get started", hi: "शुरू करें", mr: "सुरू करा" })} <ArrowRight /></Link>
           </div>
         </div>
       </section>

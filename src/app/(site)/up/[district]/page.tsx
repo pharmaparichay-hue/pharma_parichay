@@ -5,6 +5,7 @@ import { ArrowRight, CheckCircle2, Globe, MapPin, QrCode, ShieldCheck, Smartphon
 import { BRAND, SITE_URL } from "@/lib/brand";
 import { findUpDistrict, UP_DISTRICTS } from "@/lib/up-districts";
 import { getLang } from "@/app/get-lang";
+import { pickLang } from "@/lib/i18n";
 import { JsonLd } from "@/components/pp/json-ld";
 import { CtaBand } from "@/components/pp/marketing";
 
@@ -41,11 +42,31 @@ export default async function UpDistrictPage({ params }: { params: Params }) {
 
   const lang = await getLang();
   const hi = lang === "hi";
-  const label = hi ? d.nameHi : d.name;
+  const mr = lang === "mr";
+  const label = hi || mr ? d.nameHi : d.name;
   const base = SITE_URL.replace(/\/$/, "");
   const canonical = `${base}/up/${d.slug}`;
 
-  const faqs: Array<[string, string]> = hi
+  const faqs: Array<[string, string]> = mr
+    ? [
+        [
+          `${d.nameHi} जिल्ह्यात किंवा गावात मेडिकल स्टोअर वेबसाइट किती खर्चात तयार होते?`,
+          `${BRAND.name} वर ${d.nameHi} मधील सर्व शहरे, तालुके आणि गावांतील मेडिकल स्टोअर्ससाठी १-वर्षाचा सबडोमेन प्लॅन ₹${BRAND.priceHalfYearly} (+GST, ७-दिवस मोफत ट्रायल) आणि १-वर्षाचा कस्टम डोमेन प्लॅन ₹${BRAND.priceYearly} (+GST, ट्रायलशिवाय) उपलब्ध आहे — ज्यामध्ये SSL, QR पोस्टर आणि १ वर्ष WhatsApp सपोर्ट समाविष्ट आहे.`,
+        ],
+        [
+          `गावातील किंवा लहान शहरातील मेडिकल स्टोअर्स संगणकाशिवाय हे वापरू शकतात का?`,
+          `होय! तुम्ही तुमच्या साध्या Android मोबाईल फोनवरून १० मिनिटांत स्टोअर नोंदवू शकता आणि ४,५००+ औषध सूचना किंवा Excel/CSV द्वारे स्टॉक अपडेट करू शकता.`,
+        ],
+        [
+          `हे UP FSDA च्या साप्ताहिक स्टॉक आणि परवाना नियमांनुसार आहे का?`,
+          `होय, प्रत्येक स्टोअर पेजवर Form 20/21 औषध परवाना, नोंदणीकृत फार्मासिस्ट, ब्रँड/सॉल्ट नाव, कंपनी, बॅच, एक्सपायरी, MRP, विक्री दर आणि Last Updated तारीख स्पष्ट दिसते.`,
+        ],
+        [
+          `वेबसाइट तयार झाल्यावर ग्राहक ती कशी पाहतील?`,
+          `तुम्हाला तुमची स्वतःची लिंक (${d.slug.replace(/[^a-z0-9]/g, "")}.pharmaparichay.com) आणि प्रिंट-रेडी काउंटर QR कोड मिळतो जो तुम्ही काउंटरवर, WhatsApp वर आणि Google Maps वर लावू शकता.`,
+        ],
+      ]
+    : hi
     ? [
         [
           `${d.nameHi} ज़िले या गाँव में मेडिकल स्टोर की वेबसाइट कितने में बनती है?`,
@@ -113,31 +134,43 @@ export default async function UpDistrictPage({ params }: { params: Params }) {
         <div className="container-pp max-w-5xl">
           <div className="flex flex-wrap items-center gap-2">
             <span className="chip chip-green">
-              <MapPin className="size-3.5" /> {hi ? `उत्तर प्रदेश · ${d.nameHi} ज़िला` : `Uttar Pradesh · ${d.name} District`}
+              <MapPin className="size-3.5" /> {pickLang(lang, {
+                en: `Uttar Pradesh · ${d.name} District`,
+                hi: `उत्तर प्रदेश · ${d.nameHi} ज़िला`,
+                mr: `उत्तर प्रदेश · ${d.nameHi} जिल्हा`,
+              })}
             </span>
             <span className="chip chip-grey">
-              {hi ? "शहर, तहसील व सभी गाँव" : "Cities, Tehsils & All Villages"}
+              {pickLang(lang, {
+                en: "Cities, Tehsils & All Villages",
+                hi: "शहर, तहसील व सभी गाँव",
+                mr: "शहरे, तालुके आणि सर्व गावे",
+              })}
             </span>
           </div>
 
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">
-            {hi
-              ? `${label} में मेडिकल स्टोर वेबसाइट व UP FSDA स्टॉक सॉफ्टवेयर`
-              : `Medical Store Website & UP FSDA Stock Software in ${d.name}`}
+            {pickLang(lang, {
+              en: `Medical Store Website & UP FSDA Stock Software in ${d.name}`,
+              hi: `${label} में मेडिकल स्टोर वेबसाइट व UP FSDA स्टॉक सॉफ्टवेयर`,
+              mr: `${label} मध्ये मेडिकल स्टोअर वेबसाइट आणि UP FSDA स्टॉक सॉफ्टवेअर`,
+            })}
           </h1>
 
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink/75 sm:text-lg">
-            {hi
-              ? `${label} ज़िले के हर शहर, कस्बे और गाँव के मेडिकल स्टोर के लिए सबसे सस्ता, आसान और भरोसेमंद ऑनलाइन परिचय — Form 20/21 लाइसेंस, फार्मासिस्ट विवरण, साप्ताहिक स्टॉक और काउंटर QR कोड सिर्फ 10 मिनट में लाइव करें।`
-              : `Launch your licensed medical store website in ${d.name} (cities, tehsils & villages) in 10 minutes — display Form 20/21 licence, registered pharmacist, weekly medicine stock & counter QR. Cheapest & easiest in UP: ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")}/yr (Subdomain · 7-day trial) / ₹${BRAND.priceYearly.toLocaleString("en-IN")}/yr (Custom Domain).`}
+            {pickLang(lang, {
+              en: `Launch your licensed medical store website in ${d.name} (cities, tehsils & villages) in 10 minutes — display Form 20/21 licence, registered pharmacist, weekly medicine stock & counter QR. Cheapest & easiest in UP: ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")}/yr (Subdomain · 7-day trial) / ₹${BRAND.priceYearly.toLocaleString("en-IN")}/yr (Custom Domain).`,
+              hi: `${label} ज़िले के हर शहर, कस्बे और गाँव के मेडिकल स्टोर के लिए सबसे सस्ता, आसान और भरोसेमंद ऑनलाइन परिचय — Form 20/21 लाइसेंस, फार्मासिस्ट विवरण, साप्ताहिक स्टॉक और काउंटर QR कोड सिर्फ 10 मिनट में लाइव करें।`,
+              mr: `${label} जिल्ह्यातील प्रत्येक शहर, तालुका आणि गावातील मेडिकल स्टोअरसाठी सर्वात स्वस्त, सोपे आणि विश्वासार्ह ऑनलाइन परिचय — Form 20/21 परवाना, फार्मासिस्ट तपशील, साप्ताहिक स्टॉक आणि काउंटर QR कोड फक्त १० मिनिटांत लाइव्ह करा.`,
+            })}
           </p>
 
           <div className="mt-7 flex flex-wrap gap-3">
             <Link href="/login" className="btn btn-lg btn-primary">
-              {hi ? "अभी अपना स्टोर बनाएं" : "Create Your Store Now"} <ArrowRight />
+              {pickLang(lang, { en: "Create Your Store Now", hi: "अभी अपना स्टोर बनाएं", mr: "आत्ताच तुमचे स्टोअर तयार करा" })} <ArrowRight />
             </Link>
             <Link href="/plans" className="btn btn-lg btn-outline bg-white">
-              {hi ? "प्लान व कीमत देखें" : "View Plans & Pricing"}
+              {pickLang(lang, { en: "View Plans & Pricing", hi: "प्लान व कीमत देखें", mr: "प्लॅन आणि किमती पहा" })}
             </Link>
           </div>
         </div>
@@ -151,12 +184,18 @@ export default async function UpDistrictPage({ params }: { params: Params }) {
               <CheckCircle2 className="size-5" />
             </span>
             <h2 className="mt-4 text-lg font-bold text-ink">
-              {hi ? `सबसे किफ़ायती (₹${BRAND.priceHalfYearly} / साल)` : `Cheapest in UP (₹${BRAND.priceHalfYearly.toLocaleString("en-IN")} / year)`}
+              {pickLang(lang, {
+                en: `Cheapest in UP (₹${BRAND.priceHalfYearly.toLocaleString("en-IN")} / year)`,
+                hi: `सबसे किफ़ायती (₹${BRAND.priceHalfYearly} / साल)`,
+                mr: `सर्वात किफायतशीर (₹${BRAND.priceHalfYearly} / वर्ष)`,
+              })}
             </h2>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              {hi
-                ? `${label} के स्टोर मालिकों के लिए 1 साल का सबडोमेन प्लान सिर्फ ₹${BRAND.priceHalfYearly} (+GST, 7-दिन ट्रायल) और कस्टम डोमेन ₹${BRAND.priceYearly} (+GST) — कोई छुपा हुआ सर्वर या डेवलपर चार्ज नहीं।`
-                : `1-Year Subdomain plan just ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")} (+GST, 7-day trial) or Custom Domain ₹${BRAND.priceYearly.toLocaleString("en-IN")} (+GST) for ${d.name} pharmacies — zero developer fees, with 1 year WhatsApp tech support.`}
+              {pickLang(lang, {
+                en: `1-Year Subdomain plan just ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")} (+GST, 7-day trial) or Custom Domain ₹${BRAND.priceYearly.toLocaleString("en-IN")} (+GST) for ${d.name} pharmacies — zero developer fees, with 1 year WhatsApp tech support.`,
+                hi: `${label} के स्टोर मालिकों के लिए 1 साल का सबडोमेन प्लान सिर्फ ₹${BRAND.priceHalfYearly} (+GST, 7-दिन ट्रायल) और कस्टम डोमेन ₹${BRAND.priceYearly} (+GST) — कोई छुपा हुआ सर्वर या डेवलपर चार्ज नहीं।`,
+                mr: `${label} मधील स्टोअर मालकांसाठी १ वर्षाचा सबडोमेन प्लॅन फक्त ₹${BRAND.priceHalfYearly} (+GST, ७-दिवस ट्रायल) आणि कस्टम डोमेन ₹${BRAND.priceYearly} (+GST) — कोणतेही छुपे सर्व्हर किंवा डेव्हलपर शुल्क नाही.`,
+              })}
             </p>
           </div>
 
@@ -165,12 +204,14 @@ export default async function UpDistrictPage({ params }: { params: Params }) {
               <Smartphone className="size-5" />
             </span>
             <h2 className="mt-4 text-lg font-bold text-ink">
-              {hi ? "10 मिनट में मोबाइल से सेटअप" : "10-Minute Hindi + English Setup"}
+              {pickLang(lang, { en: "10-Minute Hindi + English Setup", hi: "10 मिनट में मोबाइल से सेटअप", mr: "१० मिनिटांत मोबाईलवरून सेटअप" })}
             </h2>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              {hi
-                ? "बिना तकनीकी जानकारी के मोबाइल फ़ोन से पूरा सेटअप। हिंदी और अंग्रेज़ी दोनों भाषाओं में उपलब्ध।"
-                : "Zero coding needed. Works smoothly on any phone in Hindi & English — ideal for both city shops and village medical stores."}
+              {pickLang(lang, {
+                en: "Zero coding needed. Works smoothly on any phone in Hindi & English — ideal for both city shops and village medical stores.",
+                hi: "बिना तकनीकी जानकारी के मोबाइल फ़ोन से पूरा सेटअप। हिंदी और अंग्रेज़ी दोनों भाषाओं में उपलब्ध।",
+                mr: "तांत्रिक ज्ञानाशिवाय मोबाईल फोनवरून पूर्ण सेटअप. मराठी, हिंदी आणि इंग्रजीमध्ये उपलब्ध.",
+              })}
             </p>
           </div>
 
@@ -179,12 +220,14 @@ export default async function UpDistrictPage({ params }: { params: Params }) {
               <QrCode className="size-5" />
             </span>
             <h2 className="mt-4 text-lg font-bold text-ink">
-              {hi ? "UP FSDA स्टॉक व काउंटर QR" : "UP FSDA Weekly Stock & Counter QR"}
+              {pickLang(lang, { en: "UP FSDA Weekly Stock & Counter QR", hi: "UP FSDA स्टॉक व काउंटर QR", mr: "UP FSDA साप्ताहिक स्टॉक व काउंटर QR" })}
             </h2>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              {hi
-                ? "4,500+ दवाइयों के सुझाव, Excel/CSV अपलोड, और प्रिंट-रेडी A4 काउंटर QR पोस्टर तुरंत पाएं।"
-                : "4,500+ pre-loaded medicine suggestions, Excel/CSV upload, and instant A4/A5 counter QR poster for your shop."}
+              {pickLang(lang, {
+                en: "4,500+ pre-loaded medicine suggestions, Excel/CSV upload, and instant A4/A5 counter QR poster for your shop.",
+                hi: "4,500+ दवाइयों के सुझाव, Excel/CSV अपलोड, और प्रिंट-रेडी A4 काउंटर QR पोस्टर तुरंत पाएं।",
+                mr: "४,५००+ औषध सूचना, Excel/CSV अपलोड आणि दुकानासाठी झटपट प्रिंट-रेडी A4/A5 काउंटर QR पोस्टर.",
+              })}
             </p>
           </div>
         </div>
@@ -193,7 +236,11 @@ export default async function UpDistrictPage({ params }: { params: Params }) {
         <div className="card-pp mt-10 p-6 sm:p-8">
           <h2 className="flex items-center gap-2 text-2xl font-extrabold text-ink">
             <ShieldCheck className="size-5 text-brand" />
-            {hi ? `${label} मेडिकल स्टोर मालिकों के आम सवाल` : `Frequently Asked Questions for ${d.name} Medical Stores`}
+            {pickLang(lang, {
+              en: `Frequently Asked Questions for ${d.name} Medical Stores`,
+              hi: `${label} मेडिकल स्टोर मालिकों के आम सवाल`,
+              mr: `${label} मेडिकल स्टोअर मालकांचे नेहमी विचारले जाणारे प्रश्न`,
+            })}
           </h2>
           <div className="mt-5 divide-y divide-border">
             {faqs.map(([q, a]) => (
@@ -211,7 +258,11 @@ export default async function UpDistrictPage({ params }: { params: Params }) {
         <div className="card-pp mt-10 p-6 sm:p-8">
           <h2 className="flex items-center gap-2 text-xl font-extrabold text-ink">
             <Globe className="size-5 text-brand" />
-            {hi ? "उत्तर प्रदेश के सभी 75 ज़िले देखें" : "Browse All 75 Districts of Uttar Pradesh"}
+            {pickLang(lang, {
+              en: "Browse All 75 Districts of Uttar Pradesh",
+              hi: "उत्तर प्रदेश के सभी 75 ज़िले देखें",
+              mr: "उत्तर प्रदेशातील सर्व ७५ जिल्हे पहा",
+            })}
           </h2>
           <div className="mt-4 flex flex-wrap gap-2">
             {UP_DISTRICTS.map((item) => (
@@ -224,7 +275,7 @@ export default async function UpDistrictPage({ params }: { params: Params }) {
                     : "border-border bg-white text-ink/75 hover:border-brand hover:text-brand"
                 }`}
               >
-                {hi ? item.nameHi : item.name}
+                {hi || mr ? item.nameHi : item.name}
               </Link>
             ))}
           </div>

@@ -5,7 +5,7 @@ import {
 import { fileUrl } from "@/lib/files";
 import { formatDate } from "@/lib/brand";
 import { isFresh, type StoreListItem } from "@/lib/stores";
-import { t, type Lang } from "@/lib/i18n";
+import { pickLang, t, type Lang } from "@/lib/i18n";
 
 const FALLBACK_PHOTOS = [
   "/images/store-fallback-1.jpg",
@@ -39,7 +39,7 @@ export function StoreCard({
     >
       {featured && (
         <span className="absolute -top-3.5 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-[#0d3c91] bg-linear-to-r from-[#0d3c91] to-[#1772d4] px-3.5 py-1 text-[11px] font-bold text-white shadow-md">
-          <Star className="size-3 fill-white/25" /> {lang === "hi" ? "लोकप्रिय" : "Popular"}
+          <Star className="size-3 fill-white/25" /> {pickLang(lang, { en: "Popular", hi: "लोकप्रिय", mr: "लोकप्रिय" })}
         </span>
       )}
 

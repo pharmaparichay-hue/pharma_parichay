@@ -70,7 +70,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const ga4Id = seo?.ga4Id?.trim();
 
   return (
-    <html lang={lang === "hi" ? "hi" : "en"} className={`${jakarta.variable} ${devanagari.variable} h-full antialiased`}>
+    <html lang={lang} className={`${jakarta.variable} ${devanagari.variable} h-full antialiased`}>
       <body suppressHydrationWarning className="flex min-h-full flex-col overflow-x-hidden bg-white">
         {ga4Id && (
           <>

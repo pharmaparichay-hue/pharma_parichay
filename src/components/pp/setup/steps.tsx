@@ -16,7 +16,7 @@ import { StoreHero } from "../store-hero";
 import { CustomDomainCard } from "./custom-domain-card";
 import { compressImage, setInputFiles } from "./compress-image";
 import type { Lang } from "@/lib/i18n";
-import { t } from "@/lib/i18n";
+import { pickLang, t } from "@/lib/i18n";
 import { STORE_TEMPLATES, type StoreTemplateId } from "@/lib/setup";
 
 export type SetupStore = {
@@ -32,9 +32,11 @@ export type SetupStore = {
 };
 
 function Heading({ n, title, text, lang }: { n: number; title: string; text: string; lang: Lang }) {
-  const stepLabel = `Step ${n} of 7`;
-  const hiLabel = `7 में से चरण ${n}`;
-  const label = lang === "hi" ? hiLabel : stepLabel;
+  const label = pickLang(lang, {
+    en: `Step ${n} of 7`,
+    hi: `7 में से चरण ${n}`,
+    mr: `७ पैकी टप्पा ${n}`,
+  });
   return (
     <div>
       <p className="text-xs font-bold tracking-widest text-brand">{label}</p>
@@ -137,13 +139,21 @@ export function BusinessStep({
       ) : (
         <Field
           name="referral_code"
-          label={lang === "hi" ? "पार्टनर / एजेंट रेफरल कोड (वैकल्पिक)" : "Partner / Agent Referral Code (Optional)"}
+          label={pickLang(lang, {
+            en: "Partner / Agent Referral Code (Optional)",
+            hi: "पार्टनर / एजेंट रेफरल कोड (वैकल्पिक)",
+            mr: "पार्टनर / एजंट रेफरल कोड (ऐच्छिक)",
+          })}
           required={false}
           defaultValue={referralCode}
           maxLength={32}
           placeholder="e.g. AG-RAVI24"
           className="input-pp font-mono uppercase"
-          hint={lang === "hi" ? "यदि किसी पार्टनर ने बताया है तो कोड डालें, वरना खाली छोड़ दें।" : "Enter if an agent or partner referred you, otherwise leave blank."}
+          hint={pickLang(lang, {
+            en: "Enter if an agent or partner referred you, otherwise leave blank.",
+            hi: "यदि किसी पार्टनर ने बताया है तो कोड डालें, वरना खाली छोड़ दें।",
+            mr: "एजंट किंवा पार्टनरने सांगितले असल्यास कोड टाका, अन्यथा रिकामे सोडा.",
+          })}
         />
       )}
       {!s.terms && (
@@ -233,7 +243,7 @@ export function PharmacistStep({ s, councilDefault, lang }: { s: SetupStore; cou
       <Field name="pharmacist_valid_until" label={t("Registration valid until", lang)} type="date" required={false} defaultValue={s.pharmacist_valid_until} />
       <div className="grid gap-4 sm:grid-cols-2">
         <FilePick name="photo" label={t("Pharmacist photo", lang)} accept=".jpg,.jpeg,.png,.webp" image current={s.pharmacist_photo} hint={t("Clear face photo. JPG, PNG or WebP. We resize it for you.", lang)} required />
-        <FilePick name="certificate" label={t("Registration certificate", lang)} accept=".pdf,.jpg,.jpeg,.png" current={s.pharmacist_cert} hint={lang === "hi" ? "अनिवार्य। PDF, JPG या PNG, अधिकतम 5 MB। निजी।" : "Required. PDF, JPG or PNG, up to 5 MB. Private."} required />
+        <FilePick name="certificate" label={t("Registration certificate", lang)} accept=".pdf,.jpg,.jpeg,.png" current={s.pharmacist_cert} hint={pickLang(lang, { en: "Required. PDF, JPG or PNG, up to 5 MB. Private.", hi: "अनिवार्य। PDF, JPG या PNG, अधिकतम 5 MB। निजी।", mr: "आवश्यक. PDF, JPG किंवा PNG, कमाल 5 MB. खाजगी." })} required />
       </div>
     </StepForm>
   );
@@ -433,6 +443,7 @@ export function BrandingStep({ s, colors, maxGallery: _maxGallery, lang }: { s: 
   const shownHeroBg = removeHeroBg ? null : heroBgUrl;
   const shownHeroCard = removeHeroCard ? null : heroCardUrl;
   const hi = lang === "hi";
+  const mr = lang === "mr";
   const activeTemplate = STORE_TEMPLATES.find((tpl) => tpl.value === template) ?? STORE_TEMPLATES[0];
 
   return (
@@ -445,16 +456,18 @@ export function BrandingStep({ s, colors, maxGallery: _maxGallery, lang }: { s: 
           <div>
             <p className="flex items-center gap-2 text-sm font-extrabold text-ink">
               <LayoutTemplate className="size-4 text-brand" />
-              {hi ? "वेबसाइट डिज़ाइन टेम्पलेट चुनें" : "Choose your website template"} *
+              {pickLang(lang, { en: "Choose your website template", hi: "वेबसाइट डिज़ाइन टेम्पलेट चुनें", mr: "तुमचे वेबसाइट डिझाइन टेम्प्लेट निवडा" })} *
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              {hi
-                ? "इन 3 प्रीमियम डिज़ाइनों में से अपनी पसंद का टेम्पलेट चुनें — आप इसे कभी भी बदल सकते हैं।"
-                : "Pick any of these 3 storefront designs for your store website — switch anytime."}
+              {pickLang(lang, {
+                en: "Pick any of these 3 storefront designs for your store website — switch anytime.",
+                hi: "इन 3 प्रीमियम डिज़ाइनों में से अपनी पसंद का टेम्पलेट चुनें — आप इसे कभी भी बदल सकते हैं।",
+                mr: "या ३ प्रीमियम डिझाइन्सपैकी तुमच्या पसंतीचे टेम्प्लेट निवडा — तुम्ही ते कधीही बदलू शकता.",
+              })}
             </p>
           </div>
           <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-brand ring-1 ring-border">
-            {activeTemplate.badge}: {hi ? activeTemplate.hiName : activeTemplate.name}
+            {activeTemplate.badge}: {hi || mr ? activeTemplate.hiName : activeTemplate.name}
           </span>
         </div>
 
@@ -518,7 +531,7 @@ export function BrandingStep({ s, colors, maxGallery: _maxGallery, lang }: { s: 
                         {tpl.badge}
                       </span>
                       <p className="text-sm font-extrabold text-ink">
-                        {hi ? tpl.hiName : tpl.name}
+                        {hi || mr ? tpl.hiName : tpl.name}
                       </p>
                     </div>
                     <span
@@ -534,10 +547,10 @@ export function BrandingStep({ s, colors, maxGallery: _maxGallery, lang }: { s: 
                   </div>
 
                   <p className="mt-1.5 inline-block rounded-full bg-brand-soft/80 px-2.5 py-0.5 text-[10.5px] font-bold text-brand">
-                    {hi ? `उपयुक्त: ${tpl.hiBestFor}` : `Best for: ${tpl.bestFor}`}
+                    {mr ? `उपयुक्त: ${tpl.hiBestFor}` : hi ? `उपयुक्त: ${tpl.hiBestFor}` : `Best for: ${tpl.bestFor}`}
                   </p>
                   <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
-                    {hi ? tpl.hiDesc : tpl.desc}
+                    {hi || mr ? tpl.hiDesc : tpl.desc}
                   </p>
                 </div>
 
@@ -558,7 +571,7 @@ export function BrandingStep({ s, colors, maxGallery: _maxGallery, lang }: { s: 
                     onClick={(e) => e.stopPropagation()}
                     className="inline-flex items-center gap-1 text-[11px] font-bold text-brand hover:underline"
                   >
-                    {hi ? "डेमो देखें" : "Live demo"} <ExternalLink className="size-3" />
+                    {pickLang(lang, { en: "Live demo", hi: "डेमो देखें", mr: "लाइव्ह डेमो" })} <ExternalLink className="size-3" />
                   </Link>
                 </div>
               </label>
@@ -601,10 +614,10 @@ export function BrandingStep({ s, colors, maxGallery: _maxGallery, lang }: { s: 
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <span className="rounded-full bg-[#087E83] px-3 py-1 text-[11px] font-bold text-white">
-                    {hi ? "दवाई कैटलॉग" : "Medicine Catalogue"}
+                    {pickLang(lang, { en: "Medicine Catalogue", hi: "दवाई कैटलॉग", mr: "औषध कॅटलॉग" })}
                   </span>
                   <span className="rounded-full border border-[#DCECED] bg-white px-3 py-1 text-[11px] font-semibold text-[#123B46]">
-                    {hi ? "लाइसेंस व फ़ार्मासिस्ट" : "Licence & Pharmacist"}
+                    {pickLang(lang, { en: "Licence & Pharmacist", hi: "लाइसेंस व फ़ार्मासिस्ट", mr: "परवाना आणि फार्मासिस्ट" })}
                   </span>
                 </div>
               </div>
@@ -683,7 +696,7 @@ export function BrandingStep({ s, colors, maxGallery: _maxGallery, lang }: { s: 
         )}
         <div className="flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-2.5 text-xs text-muted-foreground">
           <span>{t("Live preview of the top of your website.", lang)}</span>
-          <span className="font-bold text-brand">{activeTemplate.badge}: {hi ? activeTemplate.hiName : activeTemplate.name}</span>
+          <span className="font-bold text-brand">{activeTemplate.badge}: {hi || mr ? activeTemplate.hiName : activeTemplate.name}</span>
         </div>
       </div>
 

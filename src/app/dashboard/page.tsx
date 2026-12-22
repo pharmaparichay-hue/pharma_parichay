@@ -17,7 +17,7 @@ import { Circle, PencilLine } from "lucide-react";
 import { CopyLink } from "@/components/pp/copy-link";
 import { WhatsAppSupportLink } from "@/components/pp/whatsapp-support";
 import { getLang } from "@/app/get-lang";
-import { t } from "@/lib/i18n";
+import { pickLang, t } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
@@ -130,19 +130,23 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <TriangleAlert className="mt-0.5 size-5 shrink-0 text-red-600" />
             <div>
               <p className="font-extrabold">
-                {lang === "hi"
-                  ? "आपका 7-दिन का मुफ़्त ट्रायल समाप्त हो गया है — आपकी पब्लिक वेबसाइट अभी रुकी हुई है।"
-                  : "Your 7-day free trial has ended — your public website is paused."}
+                {pickLang(lang, {
+                  en: "Your 7-day free trial has ended — your public website is paused.",
+                  hi: "आपका 7-दिन का मुफ़्त ट्रायल समाप्त हो गया है — आपकी पब्लिक वेबसाइट अभी रुकी हुई है।",
+                  mr: "तुमचा ७-दिवसांचा मोफत ट्रायल संपला आहे — तुमची सार्वजनिक वेबसाइट सध्या थांबवली आहे.",
+                })}
               </p>
               <p className="mt-0.5 text-xs text-red-900/80">
-                {lang === "hi"
-                  ? "आपका सारा डेटा, लाइसेंस और स्टॉक सुरक्षित है। तुरंत लाइव करने के लिए प्लान चुनें।"
-                  : "All your licences, stock, and QR code are safe. Choose a 1-year plan to reactivate immediately."}
+                {pickLang(lang, {
+                  en: "All your licences, stock, and QR code are safe. Choose a 1-year plan to reactivate immediately.",
+                  hi: "आपका सारा डेटा, लाइसेंस और स्टॉक सुरक्षित है। तुरंत लाइव करने के लिए प्लान चुनें।",
+                  mr: "तुमचे सर्व परवाने, स्टॉक आणि QR कोड सुरक्षित आहेत. लगेच पुन्हा सुरू करण्यासाठी १-वर्षाचा प्लॅन निवडा.",
+                })}
               </p>
             </div>
           </div>
           <Link href="/dashboard/billing" className="btn btn-saffron shrink-0">
-            <CreditCard /> {lang === "hi" ? "अभी पेमेंट करें" : "Pay Now to Reactivate"}
+            <CreditCard /> {pickLang(lang, { en: "Pay Now to Reactivate", hi: "अभी पेमेंट करें", mr: "आत्ता पेमेंट करून सुरू करा" })}
           </Link>
         </div>
       )}
@@ -153,19 +157,23 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <CalendarClock className="mt-0.5 size-5 shrink-0 text-amber-700" />
             <div>
               <p className="font-bold">
-                {lang === "hi"
-                  ? `7-दिन का मुफ़्त ट्रायल चालू है — ${trialDaysLeft} दिन शेष (${formatDate(store.trial_ends_at)} तक)`
-                  : `7-Day Free Trial Active — ${trialDaysLeft} day(s) left (ends ${formatDate(store.trial_ends_at)})`}
+                {pickLang(lang, {
+                  en: `7-Day Free Trial Active — ${trialDaysLeft} day(s) left (ends ${formatDate(store.trial_ends_at)})`,
+                  hi: `7-दिन का मुफ़्त ट्रायल चालू है — ${trialDaysLeft} दिन शेष (${formatDate(store.trial_ends_at)} तक)`,
+                  mr: `७-दिवसांचा मोफत ट्रायल सुरू आहे — ${trialDaysLeft} दिवस शिल्लक (${formatDate(store.trial_ends_at)} पर्यंत)`,
+                })}
               </p>
               <p className="mt-0.5 text-xs text-amber-900/80">
-                {lang === "hi"
-                  ? `ट्रायल के बाद वेबसाइट बिना रुके चालू रखने के लिए ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")}/साल (सबडोमेन) या ₹${BRAND.priceYearly.toLocaleString("en-IN")}/साल (कस्टम डोमेन) प्लान लें।`
-                  : `Upgrade anytime to ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")}/yr (Subdomain) or ₹${BRAND.priceYearly.toLocaleString("en-IN")}/yr (Custom Domain) to keep your store live without interruption.`}
+                {pickLang(lang, {
+                  en: `Upgrade anytime to ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")}/yr (Subdomain) or ₹${BRAND.priceYearly.toLocaleString("en-IN")}/yr (Custom Domain) to keep your store live without interruption.`,
+                  hi: `ट्रायल के बाद वेबसाइट बिना रुके चालू रखने के लिए ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")}/साल (सबडोमेन) या ₹${BRAND.priceYearly.toLocaleString("en-IN")}/साल (कस्टम डोमेन) प्लान लें।`,
+                  mr: `ट्रायलनंतर वेबसाइट अखंड सुरू ठेवण्यासाठी ₹${BRAND.priceHalfYearly.toLocaleString("en-IN")}/वर्ष (सबडोमेन) किंवा ₹${BRAND.priceYearly.toLocaleString("en-IN")}/वर्ष (कस्टम डोमेन) प्लॅनवर अपग्रेड करा.`,
+                })}
               </p>
             </div>
           </div>
           <Link href="/dashboard/billing" className="btn btn-primary shrink-0">
-            <CreditCard /> {lang === "hi" ? "प्लान अपग्रेड करें" : "Upgrade Plan"}
+            <CreditCard /> {pickLang(lang, { en: "Upgrade Plan", hi: "प्लान अपग्रेड करें", mr: "प्लॅन अपग्रेड करा" })}
           </Link>
         </div>
       )}
@@ -237,8 +245,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         />
         <Status
           Icon={CreditCard}
-          title={lang === "hi" ? "प्लान स्थिति" : "Subscription"}
-          value={planDays > 0 ? `${planDays} ${t("days left", lang)}` : (lang === "hi" ? "निष्क्रिय" : "Plan inactive")}
+          title={pickLang(lang, { en: "Subscription", hi: "प्लान स्थिति", mr: "सबस्क्रिप्शन" })}
+          value={planDays > 0 ? `${planDays} ${t("days left", lang)}` : pickLang(lang, { en: "Plan inactive", hi: "निष्क्रिय", mr: "प्लॅन निष्क्रिय" })}
           sub={planExpiresAt ? `${t("Until", lang)} ${formatDate(planExpiresAt)}` : "Activate in Billing & Plans"}
           tone={planDays > 14 ? "ok" : planDays > 0 ? "warn" : "bad"}
         />

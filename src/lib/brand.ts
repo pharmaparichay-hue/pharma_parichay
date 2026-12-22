@@ -3,9 +3,11 @@ import { customDomainUrl, SUBDOMAINS_ENABLED, subdomainUrl } from "./domains";
 export const BRAND = {
   name: "Pharma Parichay",
   nameHi: "फ़ार्मा परिचय",
+  nameMr: "फार्मा परिचय",
   tagline: "Every medical store, online and transparent",
   domain: "pharmaparichay.com",
   taglineHi: "बनाइए अपने Medical Store का Online परिचय",
+  taglineMr: "बनवा तुमच्या Medical Store चा Online परिचय",
   supportEmail: "support@pharmaparichay.com",
   priceYearly: 999,
   priceYearlyMrp: 4999,
