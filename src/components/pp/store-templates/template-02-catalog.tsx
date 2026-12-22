@@ -43,6 +43,7 @@ export function Template02Catalog({
     ptr: showPtr || rows.some((r) => r.ptr !== null && r.ptr !== undefined),
   };
   const orderedCols = (colOrder ?? DEFAULT_STOCK_COL_ORDER).filter((k) => k === "medicine" || cols[k]);
+  const useCompactTableOnDesktop = orderedCols.length <= 7;
 
   const colHeader = (k: StockTableCol): { label: string; align: "left" | "right" } => {
     switch (k) {
@@ -58,6 +59,57 @@ export function Template02Catalog({
       case "mrp": return { label: "MRP", align: "right" };
       case "ptr": return { label: "PTR", align: "right" };
       case "price": return { label: "PTC", align: "right" };
+    }
+  };
+
+  const renderFieldValue = (r: StockItem, k: StockTableCol, off: number) => {
+    switch (k) {
+      case "medicine":
+        return <span className="font-extrabold text-[#123B46] break-words">{r.medicine}</span>;
+      case "generic_name":
+        return <span className="font-medium text-[#355A64] break-words">{r.generic_name || "—"}</span>;
+      case "manufacturer":
+      case "form":
+      case "strength":
+      case "pack":
+        return <span className="font-medium text-[#355A64] break-words">{r[k] || "—"}</span>;
+      case "batch":
+        return (
+          <span className="inline-block rounded-md bg-[#F4FAFA] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#087E83] ring-1 ring-[#DCECED] break-all">
+            {r.batch ?? "—"}
+          </span>
+        );
+      case "expiry":
+        return <span className="font-semibold text-[#355A64] tabular-nums">{r.expiry ?? "—"}</span>;
+      case "quantity":
+        return r.quantity === 0 ? (
+          <span className="inline-flex rounded-full bg-red-50 px-2 py-0.5 text-[10.5px] font-bold text-red-700 ring-1 ring-red-200">
+            {t("Out of stock", "स्टॉक समाप्त", "स्टॉक संपला")}
+          </span>
+        ) : (
+          <span className="inline-flex min-w-7 items-center justify-center rounded-full bg-[#E6F4F4] px-2 py-0.5 text-xs font-bold text-[#087E83] tabular-nums">
+            {r.quantity ?? "—"}
+          </span>
+        );
+      case "mrp":
+        return (
+          <span className={`font-semibold tabular-nums ${off > 0 ? "text-[#7D99A0] line-through" : "text-[#123B46]"}`}>
+            {rs(r.mrp)}
+          </span>
+        );
+      case "ptr":
+        return <span className="font-semibold text-[#355A64] tabular-nums">{rs(r.ptr)}</span>;
+      case "price":
+        return (
+          <span className="inline-flex flex-wrap items-center gap-1.5">
+            <span className="font-extrabold text-[#123B46] tabular-nums">{rs(r.price)}</span>
+            {off > 0 && (
+              <span className="rounded-full bg-[#123B46] px-2 py-0.5 text-[10px] font-bold leading-none text-white">
+                {t("Save", "बचत", "बचत")} {off}%
+              </span>
+            )}
+          </span>
+        );
     }
   };
 
@@ -321,125 +373,100 @@ export function Template02Catalog({
         </div>
       </div>
 
-      {/* Mode 1: Modern Healthcare E-Commerce Product Grid */}
+      {/* Mode 1: Modern Healthcare E-Commerce Product Grid (respects colOrder & visibleCols) */}
       {view === "grid" && (
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {pageItems.map((r) => {
             const off = cols.mrp && cols.price && r.mrp && r.price && r.price < r.mrp ? Math.round((1 - r.price / r.mrp) * 100) : 0;
-            const outOfStock = r.quantity === 0;
-            const meta = [
-              cols.generic_name ? r.generic_name : null,
-              cols.manufacturer ? r.manufacturer : null,
-              cols.form ? r.form : null,
-              cols.strength ? r.strength : null,
-              cols.pack ? r.pack : null,
-            ].filter(Boolean);
             return (
               <article
                 key={r.id}
                 className="group flex flex-col justify-between rounded-2xl border border-[#DCECED] bg-white p-4 shadow-[0_10px_28px_-20px_rgba(18,59,70,0.18)] transition duration-200 hover:-translate-y-0.5 hover:border-[#087E83]/45 hover:shadow-[0_18px_38px_-20px_rgba(8,126,131,0.22)]"
               >
-                <div>
-                  {(cols.quantity || off > 0) && (
-                    <div className="flex items-start justify-between gap-2">
-                      {cols.quantity ? (
-                        <span
-                          className={cn(
-                            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold",
-                            outOfStock
-                              ? "bg-red-50 text-red-700 ring-1 ring-red-200"
-                              : "bg-[#E6F4F4] text-[#087E83]",
-                          )}
-                        >
-                          <span className={cn("size-1.5 rounded-full", outOfStock ? "bg-red-500" : "bg-[#087E83]")} />
-                          {outOfStock ? t("Out of stock", "स्टॉक समाप्त", "स्टॉक संपला") : `${r.quantity ?? "—"} ${t("in stock", "उपलब्ध", "उपलब्ध")}`}
-                        </span>
-                      ) : <span />}
-                      {off > 0 && (
-                        <span className="rounded-full bg-[#123B46] px-2.5 py-0.5 text-[10px] font-extrabold text-white">
-                          {t("Save", "बचत", "बचत")} {off}%
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                  <h3 className="mt-3 text-[15px] leading-snug font-extrabold text-[#123B46] group-hover:text-[#087E83]">
-                    {r.medicine}
-                  </h3>
-                  {meta.length > 0 && (
-                    <p className="mt-1 text-xs font-medium text-[#4E6E76]">
-                      {meta.join(" · ")}
-                    </p>
-                  )}
-
-                  {(cols.batch || cols.expiry) && (
-                    <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-[#4E6E76]">
-                      {cols.batch && (
-                        <span className="rounded-md bg-[#F4FAFA] px-2 py-0.5 font-mono font-semibold text-[#123B46] ring-1 ring-[#DCECED]">
-                          {t("Batch:", "बैच:", "बॅच:")} {r.batch ?? "—"}
-                        </span>
-                      )}
-                      {cols.expiry && (
-                        <span className="tabular-nums">{t("Exp:", "एक्सपायरी:", "एक्सपायरी:")} {r.expiry ?? "—"}</span>
-                      )}
-                    </div>
-                  )}
+                <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
+                  {orderedCols.map((k) => {
+                    const { label } = colHeader(k);
+                    const isWide = k === "medicine" || k === "generic_name";
+                    return (
+                      <div key={k} className={cn("min-w-0", isWide ? "col-span-2" : "")}>
+                        <p className="text-[9.5px] font-bold tracking-wider text-[#5A7B82] uppercase">
+                          {label}
+                        </p>
+                        <div className={cn("mt-0.5 leading-snug", k === "medicine" ? "text-[15px]" : "text-xs")}>
+                          {renderFieldValue(r, k, off)}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-
-                {(cols.price || cols.mrp || cols.ptr) && (
-                  <div className="mt-4 flex items-baseline justify-between gap-2 border-t border-[#EBF4F5] pt-3.5">
-                    <div className="flex items-baseline gap-2">
-                      {(cols.price || cols.mrp) && (
-                        <span className="text-xl font-extrabold tracking-tight text-[#123B46] tabular-nums">
-                          {cols.price ? rs(r.price) : rs(r.mrp)}
-                        </span>
-                      )}
-                      {cols.price && cols.mrp && (
-                        <span className={`text-xs text-[#7D99A0] tabular-nums ${off > 0 ? "line-through" : ""}`}>{rs(r.mrp)}</span>
-                      )}
-                    </div>
-                    {cols.ptr && (
-                      <span className="text-[11px] font-semibold text-[#4E6E76] tabular-nums">
-                        PTR {rs(r.ptr)}
-                      </span>
-                    )}
-                  </div>
-                )}
               </article>
             );
           })}
         </div>
       )}
 
-      {/* Mode 2: Full-Column Clean Table */}
+      {/* Mode 2: No-Slide List / Table View */}
       {view === "table" && (
-        <div className="mt-5 overflow-x-auto rounded-2xl border border-[#DCECED] bg-white">
-          <table className="w-full border-collapse text-left text-xs sm:text-sm">
-            <thead className="border-b border-[#DCECED] bg-[#F4FAFA] text-[10px] tracking-wider text-[#4E6E76] uppercase sm:text-[11px]">
-              <tr>
-                {orderedCols.map((k, idx) => {
-                  const { label, align } = colHeader(k);
-                  const pad = idx === 0 ? "pl-3.5 pr-2 sm:pl-5" : idx === orderedCols.length - 1 ? "pl-2 pr-3.5 sm:pr-5" : "px-2";
-                  return (
-                    <th key={k} className={`py-3 ${pad} font-bold whitespace-nowrap ${align === "right" ? "text-right" : ""}`}>
-                      {label}
-                    </th>
-                  );
-                })}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EBF4F5]">
-              {pageItems.map((r) => {
-                const off = cols.mrp && cols.price && r.mrp && r.price && r.price < r.mrp ? Math.round((1 - r.price / r.mrp) * 100) : 0;
-                return (
-                  <tr key={r.id} className="transition-colors hover:bg-[#F7FBFB]">
-                    {orderedCols.map((k, idx) => renderTableCell(r, k, off, idx === 0, idx === orderedCols.length - 1))}
+        <>
+          <div className={cn("mt-5 space-y-2.5", useCompactTableOnDesktop ? "md:hidden" : "")}>
+            {pageItems.map((r) => {
+              const off = cols.mrp && cols.price && r.mrp && r.price && r.price < r.mrp ? Math.round((1 - r.price / r.mrp) * 100) : 0;
+              return (
+                <article
+                  key={r.id}
+                  className="rounded-2xl border border-[#DCECED] bg-white p-3.5 shadow-[0_6px_18px_-14px_rgba(18,59,70,0.14)] odd:bg-white even:bg-[#F7FBFB]/80 sm:p-4"
+                >
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+                    {orderedCols.map((k) => {
+                      const { label } = colHeader(k);
+                      const isWide = k === "medicine" || k === "generic_name";
+                      return (
+                        <div key={k} className={cn("min-w-0", isWide ? "col-span-2 sm:col-span-1" : "")}>
+                          <p className="text-[9.5px] font-bold tracking-wider text-[#5A7B82] uppercase">
+                            {label}
+                          </p>
+                          <div className="mt-0.5 text-xs leading-snug sm:text-[13px]">
+                            {renderFieldValue(r, k, off)}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {useCompactTableOnDesktop && (
+            <div className="mt-5 hidden overflow-hidden rounded-2xl border border-[#DCECED] bg-white md:block">
+              <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                <thead className="border-b border-[#DCECED] bg-[#F4FAFA] text-[10px] tracking-wider text-[#4E6E76] uppercase sm:text-[11px]">
+                  <tr>
+                    {orderedCols.map((k, idx) => {
+                      const { label, align } = colHeader(k);
+                      const pad = idx === 0 ? "pl-3.5 pr-2 sm:pl-5" : idx === orderedCols.length - 1 ? "pl-2 pr-3.5 sm:pr-5" : "px-2";
+                      return (
+                        <th key={k} className={`py-3 ${pad} font-bold ${align === "right" ? "text-right" : ""}`}>
+                          {label}
+                        </th>
+                      );
+                    })}
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                </thead>
+                <tbody className="divide-y divide-[#EBF4F5]">
+                  {pageItems.map((r) => {
+                    const off = cols.mrp && cols.price && r.mrp && r.price && r.price < r.mrp ? Math.round((1 - r.price / r.mrp) * 100) : 0;
+                    return (
+                      <tr key={r.id} className="transition-colors hover:bg-[#F7FBFB]">
+                        {orderedCols.map((k, idx) => renderTableCell(r, k, off, idx === 0, idx === orderedCols.length - 1))}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
       )}
 
       {filtered.length === 0 && (
