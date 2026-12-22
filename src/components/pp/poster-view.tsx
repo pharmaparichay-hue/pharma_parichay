@@ -34,6 +34,7 @@ export async function PosterView({ store, a5 }: { store: StoreListItem; a5: bool
       </div>
 
       <article
+        style={{ WebkitPrintColorAdjust: "exact", printColorAdjust: "exact" }}
         className={cn(
           "mx-auto flex aspect-[210/297] w-full flex-col justify-between overflow-hidden bg-white p-5 shadow-xl print:shadow-none",
           a5 ? "max-w-[148mm] p-4 text-[0.76em]" : "max-w-[210mm] sm:p-7",
