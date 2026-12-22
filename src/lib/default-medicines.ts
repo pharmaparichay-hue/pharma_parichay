@@ -34,6 +34,10 @@ const FORM_PATTERNS: Array<[RegExp, string]> = [
   [/\bPen\b/i, "Pen"],
 ];
 
+function cleanMedicineName(medicine: string): string {
+  return medicine.replace(/\s*\(\d+s\)/gi, "").replace(/\s{2,}/g, " ").trim();
+}
+
 export function extractMedicineFields(medicine: string, mrp: number, seedIdx = 0) {
   let form = "Tablet";
   for (const [re, label] of FORM_PATTERNS) {
@@ -1358,14 +1362,16 @@ export function searchMedicineCatalog(query: string, limit = 12): CatalogSuggest
   const contains: CatalogSuggestion[] = [];
 
   for (let i = 0; i < FULL_CATALOG.length; i++) {
-    const [medicine, generic_name, manufacturer, mrp] = FULL_CATALOG[i];
+    const [rawMedicine, generic_name, manufacturer, mrp] = FULL_CATALOG[i];
+    const meta = extractMedicineFields(rawMedicine, mrp, i);
+    const medicine = cleanMedicineName(rawMedicine);
     const mLow = medicine.toLowerCase();
     const gLow = generic_name.toLowerCase();
     if (mLow.startsWith(q) || gLow.startsWith(q)) {
-      startsWith.push({ medicine, generic_name, manufacturer, mrp, ...extractMedicineFields(medicine, mrp, i) });
+      startsWith.push({ medicine, generic_name, manufacturer, mrp, ...meta });
       if (startsWith.length >= limit) return startsWith;
     } else if (mLow.includes(q) || gLow.includes(q)) {
-      contains.push({ medicine, generic_name, manufacturer, mrp, ...extractMedicineFields(medicine, mrp, i) });
+      contains.push({ medicine, generic_name, manufacturer, mrp, ...meta });
     }
   }
 
@@ -1373,10 +1379,10 @@ export function searchMedicineCatalog(query: string, limit = 12): CatalogSuggest
 }
 
 export function buildStarterMedicines(): StarterMedicine[] {
-  return CATALOG.map(([medicine, generic_name, manufacturer, mrp], idx) => {
-    const meta = extractMedicineFields(medicine, mrp, idx);
+  return CATALOG.map(([rawMedicine, generic_name, manufacturer, mrp], idx) => {
+    const meta = extractMedicineFields(rawMedicine, mrp, idx);
     return {
-      medicine,
+      medicine: cleanMedicineName(rawMedicine),
       generic_name,
       manufacturer,
       mrp,
