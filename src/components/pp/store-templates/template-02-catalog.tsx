@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ClipboardList, LayoutGrid, Search, Table2, X } from "lucide-react";
 import type { StockItem } from "@/lib/stores";
+import { DEFAULT_VISIBLE_STOCK_COLS, type VisibleStockCols } from "@/lib/stock-fields";
 import { cn } from "@/lib/utils";
 import { useLang } from "@/components/pp/language-provider";
 
@@ -18,11 +19,13 @@ export function Template02Catalog({
   rows,
   showPrice = true,
   showPtr = false,
+  visibleCols,
   storeName,
 }: {
   rows: StockItem[];
   showPrice?: boolean;
   showPtr?: boolean;
+  visibleCols?: VisibleStockCols;
   storeName: string;
 }) {
   const { t } = useLang();
@@ -32,7 +35,11 @@ export function Template02Catalog({
   const [view, setView] = useState<"grid" | "table">("grid");
   const [page, setPage] = useState(1);
   const catalogRef = useRef<HTMLDivElement>(null);
-  const hasPtr = showPtr || rows.some((r) => r.ptr !== null && r.ptr !== undefined);
+  const cols: VisibleStockCols = visibleCols ?? {
+    ...DEFAULT_VISIBLE_STOCK_COLS,
+    price: showPrice,
+    ptr: showPtr || rows.some((r) => r.ptr !== null && r.ptr !== undefined),
+  };
 
   const byLetter = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -241,129 +248,165 @@ export function Template02Catalog({
       {view === "grid" && (
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {pageItems.map((r) => {
-            const off = r.mrp && r.price && r.price < r.mrp ? Math.round((1 - r.price / r.mrp) * 100) : 0;
+            const off = cols.mrp && cols.price && r.mrp && r.price && r.price < r.mrp ? Math.round((1 - r.price / r.mrp) * 100) : 0;
             const outOfStock = r.quantity === 0;
+            const meta = [
+              cols.generic_name ? r.generic_name : null,
+              cols.manufacturer ? r.manufacturer : null,
+              cols.form ? r.form : null,
+              cols.strength ? r.strength : null,
+              cols.pack ? r.pack : null,
+            ].filter(Boolean);
             return (
               <article
                 key={r.id}
                 className="group flex flex-col justify-between rounded-2xl border border-[#DCECED] bg-white p-4 shadow-[0_10px_28px_-20px_rgba(18,59,70,0.18)] transition duration-200 hover:-translate-y-0.5 hover:border-[#087E83]/45 hover:shadow-[0_18px_38px_-20px_rgba(8,126,131,0.22)]"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold",
-                        outOfStock
-                          ? "bg-red-50 text-red-700 ring-1 ring-red-200"
-                          : "bg-[#E6F4F4] text-[#087E83]",
+                  {(cols.quantity || off > 0) && (
+                    <div className="flex items-start justify-between gap-2">
+                      {cols.quantity ? (
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold",
+                            outOfStock
+                              ? "bg-red-50 text-red-700 ring-1 ring-red-200"
+                              : "bg-[#E6F4F4] text-[#087E83]",
+                          )}
+                        >
+                          <span className={cn("size-1.5 rounded-full", outOfStock ? "bg-red-500" : "bg-[#087E83]")} />
+                          {outOfStock ? t("Out of stock", "स्टॉक समाप्त", "स्टॉक संपला") : `${r.quantity ?? "—"} ${t("in stock", "उपलब्ध", "उपलब्ध")}`}
+                        </span>
+                      ) : <span />}
+                      {off > 0 && (
+                        <span className="rounded-full bg-[#123B46] px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                          {t("Save", "बचत", "बचत")} {off}%
+                        </span>
                       )}
-                    >
-                      <span className={cn("size-1.5 rounded-full", outOfStock ? "bg-red-500" : "bg-[#087E83]")} />
-                      {outOfStock ? t("Out of stock", "स्टॉक समाप्त", "स्टॉक संपला") : `${r.quantity ?? "—"} ${t("in stock", "उपलब्ध", "उपलब्ध")}`}
-                    </span>
-                    {off > 0 && (
-                      <span className="rounded-full bg-[#123B46] px-2.5 py-0.5 text-[10px] font-extrabold text-white">
-                        {t("Save", "बचत", "बचत")} {off}%
-                      </span>
-                    )}
-                  </div>
+                    </div>
+                  )}
 
                   <h3 className="mt-3 text-[15px] leading-snug font-extrabold text-[#123B46] group-hover:text-[#087E83]">
                     {r.medicine}
                   </h3>
-                  {(r.generic_name || r.manufacturer || r.strength || r.form || r.pack) && (
+                  {meta.length > 0 && (
                     <p className="mt-1 text-xs font-medium text-[#4E6E76]">
-                      {[r.generic_name, r.manufacturer, r.strength, r.form, r.pack].filter(Boolean).join(" · ")}
+                      {meta.join(" · ")}
                     </p>
                   )}
 
-                  <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-[#4E6E76]">
-                    <span className="rounded-md bg-[#F4FAFA] px-2 py-0.5 font-mono font-semibold text-[#123B46] ring-1 ring-[#DCECED]">
-                      {t("Batch:", "बैच:", "बॅच:")} {r.batch ?? "—"}
-                    </span>
-                    <span className="tabular-nums">{t("Exp:", "एक्सपायरी:", "एक्सपायरी:")} {r.expiry ?? "—"}</span>
-                  </div>
-                </div>
-
-                <div className="mt-4 flex items-baseline justify-between gap-2 border-t border-[#EBF4F5] pt-3.5">
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-xl font-extrabold tracking-tight text-[#123B46] tabular-nums">
-                      {showPrice ? rs(r.price) : rs(r.mrp)}
-                    </span>
-                    {showPrice && off > 0 && (
-                      <span className="text-xs text-[#7D99A0] line-through tabular-nums">{rs(r.mrp)}</span>
-                    )}
-                  </div>
-                  {hasPtr && (
-                    <span className="text-[11px] font-semibold text-[#4E6E76] tabular-nums">
-                      PTR {rs(r.ptr)}
-                    </span>
+                  {(cols.batch || cols.expiry) && (
+                    <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-[#4E6E76]">
+                      {cols.batch && (
+                        <span className="rounded-md bg-[#F4FAFA] px-2 py-0.5 font-mono font-semibold text-[#123B46] ring-1 ring-[#DCECED]">
+                          {t("Batch:", "बैच:", "बॅच:")} {r.batch ?? "—"}
+                        </span>
+                      )}
+                      {cols.expiry && (
+                        <span className="tabular-nums">{t("Exp:", "एक्सपायरी:", "एक्सपायरी:")} {r.expiry ?? "—"}</span>
+                      )}
+                    </div>
                   )}
                 </div>
+
+                {(cols.price || cols.mrp || cols.ptr) && (
+                  <div className="mt-4 flex items-baseline justify-between gap-2 border-t border-[#EBF4F5] pt-3.5">
+                    <div className="flex items-baseline gap-2">
+                      {(cols.price || cols.mrp) && (
+                        <span className="text-xl font-extrabold tracking-tight text-[#123B46] tabular-nums">
+                          {cols.price ? rs(r.price) : rs(r.mrp)}
+                        </span>
+                      )}
+                      {cols.price && cols.mrp && (
+                        <span className={`text-xs text-[#7D99A0] tabular-nums ${off > 0 ? "line-through" : ""}`}>{rs(r.mrp)}</span>
+                      )}
+                    </div>
+                    {cols.ptr && (
+                      <span className="text-[11px] font-semibold text-[#4E6E76] tabular-nums">
+                        PTR {rs(r.ptr)}
+                      </span>
+                    )}
+                  </div>
+                )}
               </article>
             );
           })}
         </div>
       )}
 
-      {/* Mode 2: Full-Fit No-Swipe Clean Table */}
+      {/* Mode 2: Full-Column Clean Table */}
       {view === "table" && (
-        <div className="mt-5 overflow-hidden rounded-2xl border border-[#DCECED] bg-white">
+        <div className="mt-5 overflow-x-auto rounded-2xl border border-[#DCECED] bg-white">
           <table className="w-full border-collapse text-left text-xs sm:text-sm">
             <thead className="border-b border-[#DCECED] bg-[#F4FAFA] text-[10px] tracking-wider text-[#4E6E76] uppercase sm:text-[11px]">
               <tr>
-                <th className="py-3 pr-2 pl-3.5 font-bold sm:pl-5">{t("Medicine", "दवा", "औषध")}</th>
-                <th className="px-2 py-3 font-bold whitespace-nowrap">{t("Batch no.", "बैच नं.", "बॅच क्र.")}</th>
-                <th className="hidden px-2 py-3 font-bold whitespace-nowrap md:table-cell">{t("Expiry", "एक्सपायरी", "एक्सपायरी")}</th>
-                <th className="px-2 py-3 text-right font-bold whitespace-nowrap">{t("Qty", "मात्रा", "प्रमाण")}</th>
-                <th className="py-3 pr-3.5 pl-2 text-right font-bold whitespace-nowrap sm:pr-5">MRP / PTC</th>
+                <th className="py-3 pr-2 pl-3.5 font-bold whitespace-nowrap sm:pl-5">{t("Medicine name", "दवा का नाम", "औषधाचे नाव")}</th>
+                {cols.generic_name && <th className="px-2 py-3 font-bold whitespace-nowrap">{t("Generic / salt", "सॉल्ट / जेनेरिक", "सॉल्ट / जेनेरिक")}</th>}
+                {cols.manufacturer && <th className="px-2 py-3 font-bold whitespace-nowrap">{t("Manufacturer", "कंपनी", "कंपनी")}</th>}
+                {cols.form && <th className="px-2 py-3 font-bold whitespace-nowrap">{t("Form", "फॉर्म", "फॉर्म")}</th>}
+                {cols.strength && <th className="px-2 py-3 font-bold whitespace-nowrap">{t("Strength", "स्ट्रेंथ", "स्ट्रेंथ")}</th>}
+                {cols.pack && <th className="px-2 py-3 font-bold whitespace-nowrap">{t("Pack", "पैक", "पॅक")}</th>}
+                {cols.batch && <th className="px-2 py-3 font-bold whitespace-nowrap">{t("Batch no.", "बैच नं.", "बॅच क्र.")}</th>}
+                {cols.expiry && <th className="px-2 py-3 font-bold whitespace-nowrap">{t("Expiry", "एक्सपायरी", "एक्सपायरी")}</th>}
+                {cols.quantity && <th className="px-2 py-3 text-right font-bold whitespace-nowrap">{t("Qty", "मात्रा", "प्रमाण")}</th>}
+                {cols.mrp && <th className="px-2 py-3 text-right font-bold whitespace-nowrap">MRP</th>}
+                {cols.ptr && <th className="px-2 py-3 text-right font-bold whitespace-nowrap">PTR</th>}
+                {cols.price && <th className="py-3 pr-3.5 pl-2 text-right font-bold whitespace-nowrap sm:pr-5">PTC</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EBF4F5]">
               {pageItems.map((r) => {
-                const off = r.mrp && r.price && r.price < r.mrp ? Math.round((1 - r.price / r.mrp) * 100) : 0;
-                const meta = [r.generic_name, r.manufacturer, r.strength, r.form, r.pack].filter(Boolean).join(" · ");
+                const off = cols.mrp && cols.price && r.mrp && r.price && r.price < r.mrp ? Math.round((1 - r.price / r.mrp) * 100) : 0;
                 return (
                   <tr key={r.id} className="transition-colors hover:bg-[#F7FBFB]">
-                    <td className="py-3 pr-2 pl-3.5 align-top sm:pl-5">
+                    <td className="py-3 pr-2 pl-3.5 align-middle sm:pl-5">
                       <p className="font-bold text-[#123B46]">{r.medicine}</p>
-                      {meta && (
-                        <p className="mt-0.5 text-[11px] text-[#4E6E76]">
-                          {meta}
-                        </p>
-                      )}
                     </td>
-                    <td className="px-2 py-3 align-top whitespace-nowrap">
-                      <span className="inline-block rounded-md bg-[#F4FAFA] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#087E83] ring-1 ring-[#DCECED]">
-                        {r.batch ?? "—"}
-                      </span>
-                      <p className="mt-1 text-[10.5px] text-[#4E6E76] tabular-nums md:hidden">{r.expiry ?? "—"}</p>
-                    </td>
-                    <td className="hidden px-2 py-3 align-top text-xs font-medium whitespace-nowrap text-[#4E6E76] tabular-nums md:table-cell">
-                      {r.expiry ?? "—"}
-                    </td>
-                    <td className="px-2 py-3 text-right align-top whitespace-nowrap">
-                      {r.quantity === 0 ? (
-                        <span className="inline-flex rounded-full bg-red-50 px-2.5 py-0.5 text-[10.5px] font-bold text-red-700 ring-1 ring-red-200">
-                          {t("Out", "समाप्त", "संपले")}
+                    {cols.generic_name && <td className="px-2 py-3 align-middle text-xs text-[#4E6E76]">{r.generic_name || "—"}</td>}
+                    {cols.manufacturer && <td className="px-2 py-3 align-middle text-xs whitespace-nowrap text-[#4E6E76]">{r.manufacturer || "—"}</td>}
+                    {cols.form && <td className="px-2 py-3 align-middle text-xs whitespace-nowrap text-[#4E6E76]">{r.form || "—"}</td>}
+                    {cols.strength && <td className="px-2 py-3 align-middle text-xs whitespace-nowrap text-[#4E6E76]">{r.strength || "—"}</td>}
+                    {cols.pack && <td className="px-2 py-3 align-middle text-xs whitespace-nowrap text-[#4E6E76]">{r.pack || "—"}</td>}
+                    {cols.batch && (
+                      <td className="px-2 py-3 align-middle whitespace-nowrap">
+                        <span className="inline-block rounded-md bg-[#F4FAFA] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#087E83] ring-1 ring-[#DCECED]">
+                          {r.batch ?? "—"}
                         </span>
-                      ) : (
-                        <span className="inline-flex min-w-8 items-center justify-center rounded-full bg-[#E6F4F4] px-2.5 py-0.5 text-xs font-bold text-[#087E83] tabular-nums">
-                          {r.quantity ?? "—"}
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3 pr-3.5 pl-2 text-right align-top whitespace-nowrap sm:pr-5">
-                      {showPrice && off > 0 && (
-                        <p className="text-[10.5px] text-[#7D99A0] line-through tabular-nums">{rs(r.mrp)}</p>
-                      )}
-                      <span className="font-extrabold text-[#123B46] tabular-nums">
-                        {showPrice ? rs(r.price) : rs(r.mrp)}
-                      </span>
-                      {hasPtr && (
-                        <p className="mt-0.5 text-[10px] font-semibold text-[#4E6E76] tabular-nums">PTR {rs(r.ptr)}</p>
-                      )}
-                    </td>
+                      </td>
+                    )}
+                    {cols.expiry && (
+                      <td className="px-2 py-3 align-middle text-xs font-medium whitespace-nowrap text-[#4E6E76] tabular-nums">
+                        {r.expiry ?? "—"}
+                      </td>
+                    )}
+                    {cols.quantity && (
+                      <td className="px-2 py-3 text-right align-middle whitespace-nowrap">
+                        {r.quantity === 0 ? (
+                          <span className="inline-flex rounded-full bg-red-50 px-2.5 py-0.5 text-[10.5px] font-bold text-red-700 ring-1 ring-red-200">
+                            {t("Out", "समाप्त", "संपले")}
+                          </span>
+                        ) : (
+                          <span className="inline-flex min-w-8 items-center justify-center rounded-full bg-[#E6F4F4] px-2.5 py-0.5 text-xs font-bold text-[#087E83] tabular-nums">
+                            {r.quantity ?? "—"}
+                          </span>
+                        )}
+                      </td>
+                    )}
+                    {cols.mrp && (
+                      <td className={`px-2 py-3 text-right align-middle text-xs whitespace-nowrap tabular-nums ${off > 0 ? "text-[#7D99A0] line-through" : "text-[#4E6E76]"}`}>
+                        {rs(r.mrp)}
+                      </td>
+                    )}
+                    {cols.ptr && (
+                      <td className="px-2 py-3 text-right align-middle text-xs font-semibold whitespace-nowrap text-[#4E6E76] tabular-nums">
+                        {rs(r.ptr)}
+                      </td>
+                    )}
+                    {cols.price && (
+                      <td className="py-3 pr-3.5 pl-2 text-right align-middle whitespace-nowrap sm:pr-5">
+                        <span className="font-extrabold text-[#123B46] tabular-nums">{rs(r.price)}</span>
+                      </td>
+                    )}
                   </tr>
                 );
               })}

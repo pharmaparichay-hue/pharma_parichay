@@ -17,6 +17,7 @@ import { Template02View } from "@/components/pp/store-templates/template-02";
 import type { StoreTemplateProps } from "@/components/pp/store-templates/types";
 import { LangToggle } from "@/components/pp/lang-toggle";
 import { pickLang, type Lang } from "@/lib/i18n";
+import { parseVisibleStockCols } from "@/lib/stock-fields";
 
 const DAY_LABELS: Array<{ en: string; hi: string; mr: string }> = [
   { en: "Monday", hi: "सोमवार", mr: "सोमवार" },
@@ -48,10 +49,13 @@ export async function StorePageView({ store, preview, lang = "en" }: { store: St
   const batches = stock.length;
   const medicines = new Set(stock.map((s) => s.medicine)).size;
 
+  const visibleCols = parseVisibleStockCols(store.visible_stock_cols, store.show_selling_price);
+
   const templateProps: StoreTemplateProps = {
     store,
     preview,
     lang,
+    visibleCols,
     licences,
     hours,
     logo,
@@ -299,6 +303,7 @@ export async function StorePageView({ store, preview, lang = "en" }: { store: St
                 rows={stock}
                 showPrice={store.show_selling_price === 1}
                 showPtr={store.type === "Hospital / In-patient Pharmacy"}
+                visibleCols={visibleCols}
               />
               <p className="mt-3.5 border-t border-[#edf3fb] pt-3 text-[11px] leading-relaxed font-medium text-[#5b708f] sm:text-xs">
                 {pickLang(lang, {

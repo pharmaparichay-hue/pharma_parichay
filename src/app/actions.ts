@@ -10,6 +10,7 @@ import { checkOtpRateLimit, createOtp, endSession, isAdminEmail, requireAdmin, r
 import { sendOtpEmail } from "@/lib/email";
 import { sendStoreVerifiedEmail } from "@/lib/notifications";
 import { parseStockFile, STOCK_FIELDS, type ColumnMap, type ParsedStockRow } from "@/lib/stock-file";
+import { STOCK_DISPLAY_COLUMNS, type VisibleStockCols } from "@/lib/stock-fields";
 import { getStoreByOwner, getStoreBySlug } from "@/lib/stores";
 
 export type FormState = {
@@ -287,6 +288,31 @@ export async function ownerResolveComplaintAction(form: FormData) {
     { $set: { status, resolved_at: status === "resolved" ? new Date().toISOString() : null } }
   );
   revalidatePath("/dashboard");
+}
+
+export async function updateStockDisplayAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const store = await getStoreByOwner(user.id);
+  if (!store) return { error: "Store not found." };
+
+  const cols = {} as VisibleStockCols;
+  for (const colDef of STOCK_DISPLAY_COLUMNS) {
+    cols[colDef.key] = form.get(`col_${colDef.key}`) === "on";
+  }
+
+  const db = await getDbAndEnsureSeed();
+  await col(db, "stores").updateOne(
+    { _id: store.id },
+    {
+      $set: {
+        visible_stock_cols: JSON.stringify(cols),
+        show_selling_price: cols.price ? 1 : 0,
+      },
+    },
+  );
+  revalidatePath("/dashboard");
+  revalidatePath(`/s/${store.slug}`);
+  return { ok: "Website medicine display settings saved!" };
 }
 
 // ---------- Admin ----------

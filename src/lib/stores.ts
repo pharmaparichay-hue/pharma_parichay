@@ -47,6 +47,7 @@ export type Store = {
   theme_color: string | null;
   template: string | null;
   show_selling_price: number;
+  visible_stock_cols?: string | null;
   pharmacist_photo: string | null;
   pharmacist_cert: string | null;
   pharmacist_valid_until: string | null;
@@ -191,6 +192,7 @@ function toStore(doc: any): Store {
     theme_color: doc.theme_color ?? null,
     template: doc.template ?? null,
     show_selling_price: doc.show_selling_price ?? 1,
+    visible_stock_cols: doc.visible_stock_cols ?? null,
     pharmacist_photo: doc.pharmacist_photo ?? null,
     pharmacist_cert: doc.pharmacist_cert ?? null,
     pharmacist_valid_until: doc.pharmacist_valid_until ?? null,

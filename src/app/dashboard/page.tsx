@@ -8,10 +8,11 @@ import { requireUser } from "@/lib/auth";
 import { BRAND, displayUrl, formatDate, storeUrl } from "@/lib/brand";
 import { getComplaints, getLatestStock, getLicences, getPublications, getStoreByOwner, hasActiveTrial, hasPaidPlan, isFresh, isTrialExpired } from "@/lib/stores";
 import { SETUP_STEPS } from "@/lib/setup";
-import type { ColumnMap } from "@/lib/stock-fields";
+import { parseVisibleStockCols, type ColumnMap } from "@/lib/stock-fields";
 import { qrSvg } from "@/lib/qr";
 import { ownerResolveComplaintAction, republishAction } from "@/app/actions";
 import { QuickStockGrid } from "@/components/pp/quick-stock-grid";
+import { StockDisplaySettings } from "@/components/pp/stock-display-settings";
 import { MargExportGuide, StockUpload } from "@/components/pp/stock-upload";
 import { Circle, PencilLine } from "lucide-react";
 import { CopyLink } from "@/components/pp/copy-link";
@@ -286,6 +287,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </div>
 
       <MargExportGuide lang={lang} />
+
+      <StockDisplaySettings
+        initialCols={parseVisibleStockCols(store.visible_stock_cols, store.show_selling_price)}
+        lang={lang}
+      />
 
       <QuickStockGrid
         initialItems={currentStock}

@@ -27,7 +27,7 @@ const DAY_LABELS = [
 ];
 
 export function Template02View({
-  store, preview, lang, licences, hours, logo, photo, showcasePhoto, heroBg, status, stock, fresh, qr, mapUrl, batches, medicines,
+  store, preview, lang, visibleCols, licences, hours, logo, photo, showcasePhoto, heroBg, status, stock, fresh, qr, mapUrl, batches, medicines,
 }: StoreTemplateProps) {
   const words = store.name.trim().split(/\s+/).filter(Boolean);
   const lead = words.length > 1 ? words.slice(0, -1).join(" ") : store.name;
@@ -353,6 +353,7 @@ export function Template02View({
             rows={stock}
             showPrice={store.show_selling_price === 1}
             showPtr={store.type === "Hospital / In-patient Pharmacy"}
+            visibleCols={visibleCols}
             storeName={store.name}
           />
 
