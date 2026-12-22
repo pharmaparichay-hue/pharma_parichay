@@ -10,7 +10,7 @@ import { checkOtpRateLimit, createOtp, endSession, isAdminEmail, requireAdmin, r
 import { sendOtpEmail } from "@/lib/email";
 import { sendStoreVerifiedEmail } from "@/lib/notifications";
 import { parseStockFile, STOCK_FIELDS, type ColumnMap, type ParsedStockRow } from "@/lib/stock-file";
-import { STOCK_DISPLAY_COLUMNS, type VisibleStockCols } from "@/lib/stock-fields";
+import { parseStockColOrder, STOCK_DISPLAY_COLUMNS, type VisibleStockCols } from "@/lib/stock-fields";
 import { getStoreByOwner, getStoreBySlug } from "@/lib/stores";
 
 export type FormState = {
@@ -299,6 +299,8 @@ export async function updateStockDisplayAction(_prev: FormState, form: FormData)
   for (const colDef of STOCK_DISPLAY_COLUMNS) {
     cols[colDef.key] = form.get(`col_${colDef.key}`) === "on";
   }
+  const rawOrder = form.get("col_order");
+  const order = parseStockColOrder(typeof rawOrder === "string" ? rawOrder : null);
 
   const db = await getDbAndEnsureSeed();
   await col(db, "stores").updateOne(
@@ -306,6 +308,7 @@ export async function updateStockDisplayAction(_prev: FormState, form: FormData)
     {
       $set: {
         visible_stock_cols: JSON.stringify(cols),
+        stock_col_order: JSON.stringify(order),
         show_selling_price: cols.price ? 1 : 0,
       },
     },

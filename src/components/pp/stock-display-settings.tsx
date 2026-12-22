@@ -1,20 +1,33 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
-import { Check, Eye, Lock, Save } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Eye, GripVertical, Lock, RotateCcw, Save } from "lucide-react";
 import { updateStockDisplayAction, type FormState } from "@/app/actions";
 import { pickLang, type Lang } from "@/lib/i18n";
-import { STOCK_DISPLAY_COLUMNS, type StockDisplayCol, type VisibleStockCols } from "@/lib/stock-fields";
+import {
+  DEFAULT_STOCK_COL_ORDER,
+  STOCK_ALL_COLUMNS,
+  STOCK_DISPLAY_COLUMNS,
+  type StockDisplayCol,
+  type StockTableCol,
+  type VisibleStockCols,
+} from "@/lib/stock-fields";
 import { FormMessage } from "./form-message";
+
+const COL_META = new Map(STOCK_ALL_COLUMNS.map((c) => [c.key, c]));
 
 export function StockDisplaySettings({
   initialCols,
+  initialOrder,
   lang,
 }: {
   initialCols: VisibleStockCols;
+  initialOrder: StockTableCol[];
   lang: Lang;
 }) {
   const [cols, setCols] = useState<VisibleStockCols>(initialCols);
+  const [order, setOrder] = useState<StockTableCol[]>(initialOrder);
+  const [dragKey, setDragKey] = useState<StockTableCol | null>(null);
   const [state, action, pending] = useActionState<FormState, FormData>(updateStockDisplayAction, {});
 
   const toggleCol = (key: StockDisplayCol) => {
@@ -27,6 +40,26 @@ export function StockDisplaySettings({
     setCols(next);
   };
 
+  const move = (idx: number, delta: -1 | 1) => {
+    const target = idx + delta;
+    if (target < 0 || target >= order.length) return;
+    const next = [...order];
+    [next[idx], next[target]] = [next[target], next[idx]];
+    setOrder(next);
+  };
+
+  const onDropOn = (targetKey: StockTableCol) => {
+    if (!dragKey || dragKey === targetKey) return;
+    const from = order.indexOf(dragKey);
+    const to = order.indexOf(targetKey);
+    if (from < 0 || to < 0) return;
+    const next = [...order];
+    const [item] = next.splice(from, 1);
+    next.splice(to, 0, item);
+    setOrder(next);
+    setDragKey(null);
+  };
+
   const enabledCount = 1 + STOCK_DISPLAY_COLUMNS.filter((c) => cols[c.key]).length;
 
   return (
@@ -36,16 +69,16 @@ export function StockDisplaySettings({
           <h2 className="flex items-center gap-2 text-lg font-bold sm:text-xl">
             <Eye className="size-5 text-brand" />
             {pickLang(lang, {
-              en: "Medicine Details Shown on Website",
-              hi: "वेबसाइट पर दिखने वाली दवा की जानकारी",
-              mr: "वेबसाइटवर दिसणारी औषधांची माहिती",
+              en: "Medicine Details & Order on Website",
+              hi: "वेबसाइट पर दिखने वाली दवा की जानकारी और क्रम",
+              mr: "वेबसाइटवर दिसणारी औषधांची माहिती व क्रम",
             })}
           </h2>
           <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
             {pickLang(lang, {
-              en: "Choose which medicine columns customers can see on your store website (works across all 3 templates).",
-              hi: "चुनें कि आपकी स्टोर वेबसाइट पर ग्राहकों को दवा के कौन-कौन से कॉलम दिखेंगे (सभी 3 टेम्पलेट्स में लागू)।",
-              mr: "तुमच्या स्टोअर वेबसाइटवर ग्राहकांना औषधाचे कोणते कॉलम दिसावेत ते निवडा (सर्व 3 टेम्पलेट्सवर लागू).",
+              en: "Tick what to show and use arrows or drag to set the exact column order on your website.",
+              hi: "चुनें कि क्या दिखाना है और तीर के बटन से या ड्रैग करके कॉलम का क्रम (आगे-पीछे) तय करें।",
+              mr: "काय दाखवायचे ते निवडा आणि बाण बटणे किंवा ड्रॅग करून कॉलमचा क्रम ठरवा.",
             })}
           </p>
         </div>
@@ -68,6 +101,14 @@ export function StockDisplaySettings({
           >
             {pickLang(lang, { en: "Only name", hi: "केवल नाम", mr: "फक्त नाव" })}
           </button>
+          <button
+            type="button"
+            onClick={() => setOrder(DEFAULT_STOCK_COL_ORDER)}
+            className="btn btn-ghost px-3 py-1.5 text-xs"
+          >
+            <RotateCcw className="size-3.5" />
+            {pickLang(lang, { en: "Reset order", hi: "क्रम रीसेट", mr: "क्रम रीसेट" })}
+          </button>
         </div>
       </div>
 
@@ -79,42 +120,84 @@ export function StockDisplaySettings({
         }}
         className="mt-4 space-y-4"
       >
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-          {/* Medicine name is always visible */}
-          <div className="flex items-center gap-2 rounded-xl border border-brand/30 bg-brand-soft/60 px-3 py-2.5 text-xs font-bold text-brand-deep">
-            <Lock className="size-3.5 shrink-0 text-brand" />
-            <span className="truncate">
-              {pickLang(lang, { en: "Medicine name", hi: "दवा का नाम", mr: "औषधाचे नाव" })}
-            </span>
-          </div>
+        <input type="hidden" name="col_order" value={JSON.stringify(order)} />
 
-          {STOCK_DISPLAY_COLUMNS.map((c) => {
-            const checked = cols[c.key];
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {order.map((key, idx) => {
+            const meta = COL_META.get(key);
+            if (!meta) return null;
+            const isRequired = Boolean(meta.required);
+            const checked = isRequired ? true : cols[key as StockDisplayCol];
+
             return (
-              <label
-                key={c.key}
-                className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold transition select-none ${
+              <div
+                key={key}
+                draggable
+                onDragStart={() => setDragKey(key)}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={() => onDropOn(key)}
+                onDragEnd={() => setDragKey(null)}
+                className={`flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 transition ${
+                  dragKey === key ? "opacity-50" : ""
+                } ${
                   checked
-                    ? "border-brand bg-brand-soft/40 text-brand-deep shadow-2xs"
-                    : "border-border bg-white text-muted-foreground hover:border-brand/40"
+                    ? "border-brand/40 bg-brand-soft/45 text-brand-deep shadow-2xs"
+                    : "border-border bg-white text-muted-foreground"
                 }`}
               >
-                <input
-                  type="checkbox"
-                  name={`col_${c.key}`}
-                  checked={checked}
-                  onChange={() => toggleCol(c.key)}
-                  className="sr-only"
-                />
-                <span
-                  className={`flex size-4 shrink-0 items-center justify-center rounded border transition ${
-                    checked ? "border-brand bg-brand text-white" : "border-slate-300 bg-white"
-                  }`}
-                >
-                  {checked && <Check className="size-3 stroke-[3]" />}
-                </span>
-                <span className="truncate">{pickLang(lang, c)}</span>
-              </label>
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  <GripVertical className="size-3.5 shrink-0 cursor-grab text-muted-foreground/60" />
+                  <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-white text-[10px] font-extrabold text-brand-deep ring-1 ring-border tabular-nums">
+                    {idx + 1}
+                  </span>
+
+                  {isRequired ? (
+                    <div className="flex min-w-0 items-center gap-1.5 text-xs font-bold text-brand-deep">
+                      <Lock className="size-3.5 shrink-0 text-brand" />
+                      <span className="truncate">{pickLang(lang, meta)}</span>
+                    </div>
+                  ) : (
+                    <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-xs font-semibold select-none">
+                      <input
+                        type="checkbox"
+                        name={`col_${key}`}
+                        checked={checked}
+                        onChange={() => toggleCol(key as StockDisplayCol)}
+                        className="sr-only"
+                      />
+                      <span
+                        className={`flex size-4 shrink-0 items-center justify-center rounded border transition ${
+                          checked ? "border-brand bg-brand text-white" : "border-slate-300 bg-white"
+                        }`}
+                      >
+                        {checked && <Check className="size-3 stroke-[3]" />}
+                      </span>
+                      <span className="truncate">{pickLang(lang, meta)}</span>
+                    </label>
+                  )}
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    disabled={idx === 0}
+                    onClick={() => move(idx, -1)}
+                    title={pickLang(lang, { en: "Move earlier", hi: "आगे लाएं", mr: "पुढे आणा" })}
+                    className="flex size-6 items-center justify-center rounded-lg border border-border bg-white text-brand-deep transition hover:border-brand hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-35"
+                  >
+                    <ArrowLeft className="size-3" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={idx === order.length - 1}
+                    onClick={() => move(idx, 1)}
+                    title={pickLang(lang, { en: "Move later", hi: "पीछे करें", mr: "मागे न्या" })}
+                    className="flex size-6 items-center justify-center rounded-lg border border-border bg-white text-brand-deep transition hover:border-brand hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-35"
+                  >
+                    <ArrowRight className="size-3" />
+                  </button>
+                </div>
+              </div>
             );
           })}
         </div>

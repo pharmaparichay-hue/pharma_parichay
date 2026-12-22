@@ -26,7 +26,7 @@ const DAY_LABELS = [
 ];
 
 export function StoreHospitalView({
-  store, preview, lang, visibleCols, licences, hours, logo, photo, showcasePhoto, heroBg, status, stock, fresh, qr, mapUrl, batches, medicines,
+  store, preview, lang, visibleCols, colOrder, licences, hours, logo, photo, showcasePhoto, heroBg, status, stock, fresh, qr, mapUrl, batches, medicines,
 }: StoreTemplateProps) {
   const fullAddress = `${store.address}, ${store.district}, ${store.state} ${store.pincode}`;
   const statusText = status.open
@@ -319,6 +319,7 @@ export function StoreHospitalView({
               showPrice={store.show_selling_price === 1}
               showPtr
               visibleCols={visibleCols}
+              colOrder={colOrder}
             />
             <p className="mt-3.5 border-t border-[#edf3fb] pt-3 text-xs font-medium text-[#5b708f]">
               {pickLang(lang, {

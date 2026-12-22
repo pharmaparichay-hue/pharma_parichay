@@ -29,6 +29,8 @@ export type StockDisplayCol =
   | "ptr"
   | "price";
 
+export type StockTableCol = "medicine" | StockDisplayCol;
+
 export type VisibleStockCols = Record<StockDisplayCol, boolean>;
 
 export const STOCK_DISPLAY_COLUMNS: Array<{
@@ -49,6 +51,42 @@ export const STOCK_DISPLAY_COLUMNS: Array<{
   { key: "ptr", en: "Purchase rate (PTR)", hi: "खरीद दर (PTR)", mr: "खरेदी दर (PTR)" },
   { key: "price", en: "Selling price (PTC)", hi: "बिक्री मूल्य (PTC)", mr: "विक्री किंमत (PTC)" },
 ];
+
+export const STOCK_ALL_COLUMNS: Array<{
+  key: StockTableCol;
+  en: string;
+  hi: string;
+  mr: string;
+  required?: boolean;
+}> = [
+  { key: "medicine", en: "Medicine name", hi: "दवा का नाम", mr: "औषधाचे नाव", required: true },
+  ...STOCK_DISPLAY_COLUMNS,
+];
+
+export const DEFAULT_STOCK_COL_ORDER: StockTableCol[] = STOCK_ALL_COLUMNS.map((c) => c.key);
+
+export function parseStockColOrder(raw: string | null | undefined): StockTableCol[] {
+  const valid = new Set<StockTableCol>(DEFAULT_STOCK_COL_ORDER);
+  const out: StockTableCol[] = [];
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        for (const item of parsed) {
+          if (typeof item === "string" && valid.has(item as StockTableCol) && !out.includes(item as StockTableCol)) {
+            out.push(item as StockTableCol);
+          }
+        }
+      }
+    } catch {
+      // ignore malformed JSON
+    }
+  }
+  for (const key of DEFAULT_STOCK_COL_ORDER) {
+    if (!out.includes(key)) out.push(key);
+  }
+  return out;
+}
 
 export const DEFAULT_VISIBLE_STOCK_COLS: VisibleStockCols = {
   generic_name: true,

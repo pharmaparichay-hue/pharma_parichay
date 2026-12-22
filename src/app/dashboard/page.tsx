@@ -8,7 +8,7 @@ import { requireUser } from "@/lib/auth";
 import { BRAND, displayUrl, formatDate, storeUrl } from "@/lib/brand";
 import { getComplaints, getLatestStock, getLicences, getPublications, getStoreByOwner, hasActiveTrial, hasPaidPlan, isFresh, isTrialExpired } from "@/lib/stores";
 import { SETUP_STEPS } from "@/lib/setup";
-import { parseVisibleStockCols, type ColumnMap } from "@/lib/stock-fields";
+import { parseStockColOrder, parseVisibleStockCols, type ColumnMap } from "@/lib/stock-fields";
 import { qrSvg } from "@/lib/qr";
 import { ownerResolveComplaintAction, republishAction } from "@/app/actions";
 import { QuickStockGrid } from "@/components/pp/quick-stock-grid";
@@ -290,6 +290,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       <StockDisplaySettings
         initialCols={parseVisibleStockCols(store.visible_stock_cols, store.show_selling_price)}
+        initialOrder={parseStockColOrder(store.stock_col_order)}
         lang={lang}
       />
 

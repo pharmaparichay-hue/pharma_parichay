@@ -1,6 +1,6 @@
 import type { Lang } from "@/lib/i18n";
 import type { DayHours } from "@/lib/setup";
-import type { VisibleStockCols } from "@/lib/stock-fields";
+import type { StockTableCol, VisibleStockCols } from "@/lib/stock-fields";
 import type { Licence, StockItem, StoreListItem } from "@/lib/stores";
 
 /** Computed view props shared across custom storefront templates. */
@@ -9,6 +9,7 @@ export type StoreTemplateProps = {
   preview: boolean;
   lang: Lang;
   visibleCols: VisibleStockCols;
+  colOrder: StockTableCol[];
   licences: Licence[];
   hours: DayHours[];
   logo: string | null;
