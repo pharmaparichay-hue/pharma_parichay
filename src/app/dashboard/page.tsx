@@ -298,6 +298,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         initialItems={currentStock}
         lang={lang}
         showPtr
+        visibleCols={parseVisibleStockCols(store.visible_stock_cols, store.show_selling_price)}
+        colOrder={parseStockColOrder(store.stock_col_order)}
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">

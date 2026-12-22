@@ -76,9 +76,9 @@ export function StockDisplaySettings({
           </h2>
           <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
             {pickLang(lang, {
-              en: "Tick what to show and use arrows or drag to set the exact column order on your website.",
-              hi: "चुनें कि क्या दिखाना है और तीर के बटन से या ड्रैग करके कॉलम का क्रम (आगे-पीछे) तय करें।",
-              mr: "काय दाखवायचे ते निवडा आणि बाण बटणे किंवा ड्रॅग करून कॉलमचा क्रम ठरवा.",
+              en: "Tick what to show (applies to your website & dashboard inputs) and use arrows or drag to set column order.",
+              hi: "चुनें कि क्या दिखाना है (वेबसाइट और डैशबोर्ड दोनों में लागू) और तीर या ड्रैग से कॉलम का क्रम तय करें।",
+              mr: "काय दाखवायचे ते निवडा (वेबसाइट व डॅशबोर्ड दोन्हीवर लागू) आणि बाण किंवा ड्रॅग करून क्रम ठरवा.",
             })}
           </p>
         </div>

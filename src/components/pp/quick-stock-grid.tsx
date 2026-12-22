@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { saveQuickStockAction, type FormState } from "@/app/actions";
 import type { StockItem } from "@/lib/stores";
+import { DEFAULT_STOCK_COL_ORDER, DEFAULT_VISIBLE_STOCK_COLS, type StockTableCol, type VisibleStockCols } from "@/lib/stock-fields";
 import { t, type Lang } from "@/lib/i18n";
 import { FormMessage } from "./form-message";
 import { cn } from "@/lib/utils";
@@ -81,11 +82,17 @@ export function QuickStockGrid({
   initialItems,
   lang = "en",
   showPtr = true,
+  visibleCols,
+  colOrder,
 }: {
   initialItems: StockItem[];
   lang?: Lang;
   showPtr?: boolean;
+  visibleCols?: VisibleStockCols;
+  colOrder?: StockTableCol[];
 }) {
+  const cols: VisibleStockCols = visibleCols ?? { ...DEFAULT_VISIBLE_STOCK_COLS, ptr: showPtr };
+  const orderedCols = (colOrder ?? DEFAULT_STOCK_COL_ORDER).filter((k) => k === "medicine" || cols[k]);
   const [rows, setRows] = useState<EditableRow[]>(() => toEditable(initialItems));
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<StockFilter>("all");
@@ -423,215 +430,251 @@ export function QuickStockGrid({
       </datalist>
       {showAdd && (
         <form onSubmit={addMedicine} className="mt-4 grid gap-3 rounded-2xl border border-brand/25 bg-brand-soft/40 p-4 sm:grid-cols-6">
-          <div className="relative sm:col-span-2">
-            <label className="text-xs font-semibold text-ink">Medicine name *</label>
-            <input
-              value={newMed}
-              onFocus={() => setActiveSuggestField("medicine")}
-              onBlur={() => setTimeout(() => setActiveSuggestField((f) => (f === "medicine" ? null : f)), 150)}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") setActiveSuggestField(null);
-              }}
-              onChange={(e) => {
-                setNewMed(e.target.value);
-                setActiveSuggestField("medicine");
-                if (e.target.value.trim().length < 2) setSuggestions([]);
-              }}
-              required
-              autoComplete="off"
-              placeholder="Type medicine name…"
-              className="input-pp mt-1 py-2 text-sm"
-            />
-            {activeSuggestField === "medicine" && newMed.trim().length >= 2 && suggestions.length > 0 && (
-              <ul className="absolute right-0 left-0 z-30 mt-1 max-h-60 overflow-y-auto rounded-xl border border-border bg-white p-1 shadow-lg">
-                {suggestions.map((s, idx) => (
-                  <li key={`${s.medicine}-${idx}`}>
-                    <button
-                      type="button"
-                      onMouseDown={(e) => {
-                        e.preventDefault();
-                        pickSuggestion(s);
+          {orderedCols.map((key) => {
+            switch (key) {
+              case "medicine":
+                return (
+                  <div key={key} className="relative sm:col-span-2">
+                    <label className="text-xs font-semibold text-ink">Medicine name *</label>
+                    <input
+                      value={newMed}
+                      onFocus={() => setActiveSuggestField("medicine")}
+                      onBlur={() => setTimeout(() => setActiveSuggestField((f) => (f === "medicine" ? null : f)), 150)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") setActiveSuggestField(null);
                       }}
-                      className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition hover:bg-brand-soft"
-                    >
-                      <span className="min-w-0">
-                        <span className="block truncate font-bold text-ink">{s.medicine}</span>
-                        <span className="block truncate text-[11px] text-muted-foreground">
-                          {s.generic_name} · {s.manufacturer}
-                        </span>
-                      </span>
-                      <span className="shrink-0 rounded-md bg-mint px-1.5 py-0.5 font-semibold text-ink">
-                        ₹{s.mrp}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          <div className="relative sm:col-span-2">
-            <label className="text-xs font-semibold text-ink">Generic / salt</label>
-            <input
-              value={newSalt}
-              onFocus={() => setActiveSuggestField("salt")}
-              onBlur={() => setTimeout(() => setActiveSuggestField((f) => (f === "salt" ? null : f)), 150)}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") setActiveSuggestField(null);
-              }}
-              onChange={(e) => {
-                setNewSalt(e.target.value);
-                setActiveSuggestField("salt");
-                if (e.target.value.trim().length < 2) setSuggestions([]);
-              }}
-              autoComplete="off"
-              placeholder="Type generic / salt…"
-              className="input-pp mt-1 py-2 text-sm"
-            />
-            {activeSuggestField === "salt" && newSalt.trim().length >= 2 && suggestions.length > 0 && (
-              <ul className="absolute right-0 left-0 z-30 mt-1 max-h-60 overflow-y-auto rounded-xl border border-border bg-white p-1 shadow-lg">
-                {suggestions.map((s, idx) => (
-                  <li key={`${s.medicine}-salt-${idx}`}>
-                    <button
-                      type="button"
-                      onMouseDown={(e) => {
-                        e.preventDefault();
-                        pickSuggestion(s);
+                      onChange={(e) => {
+                        setNewMed(e.target.value);
+                        setActiveSuggestField("medicine");
+                        if (e.target.value.trim().length < 2) setSuggestions([]);
                       }}
-                      className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition hover:bg-brand-soft"
-                    >
-                      <span className="min-w-0">
-                        <span className="block truncate font-bold text-ink">{s.medicine}</span>
-                        <span className="block truncate text-[11px] text-muted-foreground">
-                          {s.generic_name} · {s.manufacturer}
-                        </span>
-                      </span>
-                      <span className="shrink-0 rounded-md bg-mint px-1.5 py-0.5 font-semibold text-ink">
-                        ₹{s.mrp}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          <div className="sm:col-span-2">
-            <div className="flex items-center justify-between gap-1">
-              <label className="truncate text-xs font-semibold text-ink">Manufacturer</label>
-              <select
-                aria-label="Manufacturer or brand type"
-                value={newField3Type}
-                onChange={(e) => setNewField3Type(e.target.value as "manufacturer" | "brand")}
-                className="rounded-lg border border-border bg-white px-1.5 py-0.5 text-[10px] font-semibold text-ink focus:border-brand focus:outline-none"
-              >
-                <option value="manufacturer">Company</option>
-                <option value="brand">Brand</option>
-              </select>
-            </div>
-            <input
-              value={newField3Val}
-              onChange={(e) => setNewField3Val(e.target.value)}
-              placeholder={newField3Type === "manufacturer" ? "Micro Labs" : "Dolo"}
-              className="input-pp mt-1 py-2 text-sm"
-            />
-          </div>
-
-          <div>
-            <label className="text-xs font-semibold text-ink">Strength</label>
-            <input
-              value={newStrength}
-              onChange={(e) => setNewStrength(e.target.value)}
-              placeholder="650 mg"
-              className="input-pp mt-1 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-semibold text-ink">Form</label>
-            <input
-              list="pp-form-options"
-              value={newForm}
-              onChange={(e) => setNewForm(e.target.value)}
-              placeholder="Tablet / Syrup…"
-              className="input-pp mt-1 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-semibold text-ink">Pack</label>
-            <input
-              value={newPack}
-              onChange={(e) => setNewPack(e.target.value)}
-              placeholder="15s / 100 ml"
-              className="input-pp mt-1 py-2 text-sm"
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="text-xs font-semibold text-ink">Batch no.</label>
-            <input
-              value={newBatch}
-              onChange={(e) => setNewBatch(e.target.value)}
-              placeholder="B1024, B1025"
-              className="input-pp mt-1 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-semibold text-ink">Expiry (MM/YY)</label>
-            <input
-              value={newExpiry}
-              onChange={(e) => setNewExpiry(e.target.value)}
-              placeholder="08/27"
-              className="input-pp mt-1 py-2 text-sm"
-            />
-          </div>
-
-          <div>
-            <label className="text-xs font-semibold text-ink">Quantity</label>
-            <input
-              type="number"
-              min="0"
-              value={newQty}
-              onChange={(e) => setNewQty(e.target.value)}
-              className="input-pp mt-1 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-semibold text-ink">MRP (₹)</label>
-            <input
-              type="number"
-              step="0.01"
-              min="0"
-              value={newMrp}
-              onChange={(e) => setNewMrp(e.target.value)}
-              placeholder="35"
-              className="input-pp mt-1 py-2 text-sm"
-            />
-          </div>
-          {showPtr && (
-            <div>
-              <label className="text-xs font-semibold text-ink">PTR (₹)</label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                value={newPtr}
-                onChange={(e) => setNewPtr(e.target.value)}
-                placeholder="24"
-                className="input-pp mt-1 py-2 text-sm"
-              />
-            </div>
-          )}
-          <div className={cn("flex items-end gap-2", showPtr ? "sm:col-span-3" : "sm:col-span-4")}>
-            <div className="flex-1">
-              <label className="text-xs font-semibold text-ink">Selling price (PTC) (₹)</label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                value={newPrice}
-                onChange={(e) => setNewPrice(e.target.value)}
-                placeholder="31"
-                className="input-pp mt-1 py-2 text-sm"
-              />
-            </div>
-            <button type="submit" className="btn btn-primary px-5 py-2 text-xs">
+                      required
+                      autoComplete="off"
+                      placeholder="Type medicine name…"
+                      className="input-pp mt-1 py-2 text-sm"
+                    />
+                    {activeSuggestField === "medicine" && newMed.trim().length >= 2 && suggestions.length > 0 && (
+                      <ul className="absolute right-0 left-0 z-30 mt-1 max-h-60 overflow-y-auto rounded-xl border border-border bg-white p-1 shadow-lg">
+                        {suggestions.map((s, idx) => (
+                          <li key={`${s.medicine}-${idx}`}>
+                            <button
+                              type="button"
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                pickSuggestion(s);
+                              }}
+                              className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition hover:bg-brand-soft"
+                            >
+                              <span className="min-w-0">
+                                <span className="block truncate font-bold text-ink">{s.medicine}</span>
+                                <span className="block truncate text-[11px] text-muted-foreground">
+                                  {s.generic_name} · {s.manufacturer}
+                                </span>
+                              </span>
+                              <span className="shrink-0 rounded-md bg-mint px-1.5 py-0.5 font-semibold text-ink">
+                                ₹{s.mrp}
+                              </span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              case "generic_name":
+                return (
+                  <div key={key} className="relative sm:col-span-2">
+                    <label className="text-xs font-semibold text-ink">Generic / salt</label>
+                    <input
+                      value={newSalt}
+                      onFocus={() => setActiveSuggestField("salt")}
+                      onBlur={() => setTimeout(() => setActiveSuggestField((f) => (f === "salt" ? null : f)), 150)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") setActiveSuggestField(null);
+                      }}
+                      onChange={(e) => {
+                        setNewSalt(e.target.value);
+                        setActiveSuggestField("salt");
+                        if (e.target.value.trim().length < 2) setSuggestions([]);
+                      }}
+                      autoComplete="off"
+                      placeholder="Type generic / salt…"
+                      className="input-pp mt-1 py-2 text-sm"
+                    />
+                    {activeSuggestField === "salt" && newSalt.trim().length >= 2 && suggestions.length > 0 && (
+                      <ul className="absolute right-0 left-0 z-30 mt-1 max-h-60 overflow-y-auto rounded-xl border border-border bg-white p-1 shadow-lg">
+                        {suggestions.map((s, idx) => (
+                          <li key={`${s.medicine}-salt-${idx}`}>
+                            <button
+                              type="button"
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                pickSuggestion(s);
+                              }}
+                              className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition hover:bg-brand-soft"
+                            >
+                              <span className="min-w-0">
+                                <span className="block truncate font-bold text-ink">{s.medicine}</span>
+                                <span className="block truncate text-[11px] text-muted-foreground">
+                                  {s.generic_name} · {s.manufacturer}
+                                </span>
+                              </span>
+                              <span className="shrink-0 rounded-md bg-mint px-1.5 py-0.5 font-semibold text-ink">
+                                ₹{s.mrp}
+                              </span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              case "manufacturer":
+                return (
+                  <div key={key} className="sm:col-span-2">
+                    <div className="flex items-center justify-between gap-1">
+                      <label className="truncate text-xs font-semibold text-ink">Manufacturer</label>
+                      <select
+                        aria-label="Manufacturer or brand type"
+                        value={newField3Type}
+                        onChange={(e) => setNewField3Type(e.target.value as "manufacturer" | "brand")}
+                        className="rounded-lg border border-border bg-white px-1.5 py-0.5 text-[10px] font-semibold text-ink focus:border-brand focus:outline-none"
+                      >
+                        <option value="manufacturer">Company</option>
+                        <option value="brand">Brand</option>
+                      </select>
+                    </div>
+                    <input
+                      value={newField3Val}
+                      onChange={(e) => setNewField3Val(e.target.value)}
+                      placeholder={newField3Type === "manufacturer" ? "Micro Labs" : "Dolo"}
+                      className="input-pp mt-1 py-2 text-sm"
+                    />
+                  </div>
+                );
+              case "strength":
+                return (
+                  <div key={key}>
+                    <label className="text-xs font-semibold text-ink">Strength</label>
+                    <input
+                      value={newStrength}
+                      onChange={(e) => setNewStrength(e.target.value)}
+                      placeholder="650 mg"
+                      className="input-pp mt-1 py-2 text-sm"
+                    />
+                  </div>
+                );
+              case "form":
+                return (
+                  <div key={key}>
+                    <label className="text-xs font-semibold text-ink">Form</label>
+                    <input
+                      list="pp-form-options"
+                      value={newForm}
+                      onChange={(e) => setNewForm(e.target.value)}
+                      placeholder="Tablet / Syrup…"
+                      className="input-pp mt-1 py-2 text-sm"
+                    />
+                  </div>
+                );
+              case "pack":
+                return (
+                  <div key={key}>
+                    <label className="text-xs font-semibold text-ink">Pack</label>
+                    <input
+                      value={newPack}
+                      onChange={(e) => setNewPack(e.target.value)}
+                      placeholder="15s / 100 ml"
+                      className="input-pp mt-1 py-2 text-sm"
+                    />
+                  </div>
+                );
+              case "batch":
+                return (
+                  <div key={key} className="sm:col-span-2">
+                    <label className="text-xs font-semibold text-ink">Batch no.</label>
+                    <input
+                      value={newBatch}
+                      onChange={(e) => setNewBatch(e.target.value)}
+                      placeholder="B1024, B1025"
+                      className="input-pp mt-1 py-2 text-sm"
+                    />
+                  </div>
+                );
+              case "expiry":
+                return (
+                  <div key={key}>
+                    <label className="text-xs font-semibold text-ink">Expiry (MM/YY)</label>
+                    <input
+                      value={newExpiry}
+                      onChange={(e) => setNewExpiry(e.target.value)}
+                      placeholder="08/27"
+                      className="input-pp mt-1 py-2 text-sm"
+                    />
+                  </div>
+                );
+              case "quantity":
+                return (
+                  <div key={key}>
+                    <label className="text-xs font-semibold text-ink">Quantity</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={newQty}
+                      onChange={(e) => setNewQty(e.target.value)}
+                      className="input-pp mt-1 py-2 text-sm"
+                    />
+                  </div>
+                );
+              case "mrp":
+                return (
+                  <div key={key}>
+                    <label className="text-xs font-semibold text-ink">MRP (₹)</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={newMrp}
+                      onChange={(e) => setNewMrp(e.target.value)}
+                      placeholder="35"
+                      className="input-pp mt-1 py-2 text-sm"
+                    />
+                  </div>
+                );
+              case "ptr":
+                return (
+                  <div key={key}>
+                    <label className="text-xs font-semibold text-ink">PTR (₹)</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={newPtr}
+                      onChange={(e) => setNewPtr(e.target.value)}
+                      placeholder="24"
+                      className="input-pp mt-1 py-2 text-sm"
+                    />
+                  </div>
+                );
+              case "price":
+                return (
+                  <div key={key} className="sm:col-span-2">
+                    <label className="text-xs font-semibold text-ink">Selling price (PTC) (₹)</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={newPrice}
+                      onChange={(e) => setNewPrice(e.target.value)}
+                      placeholder="31"
+                      className="input-pp mt-1 py-2 text-sm"
+                    />
+                  </div>
+                );
+            }
+          })}
+          <div className="flex items-end justify-end sm:col-span-6">
+            <button type="submit" className="btn btn-primary px-6 py-2 text-xs">
               Add
             </button>
           </div>
@@ -750,17 +793,17 @@ export function QuickStockGrid({
                     </div>
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {[
-                        r.generic_name,
-                        r.manufacturer,
-                        r.strength,
-                        r.form,
-                        r.pack,
-                        r.batch && `Batch: ${r.batch}`,
-                        r.expiry && `Exp: ${r.expiry}`,
-                        `Qty: ${r.quantity}`,
-                        r.mrp !== null && `MRP ₹${r.mrp}`,
-                        r.price !== null && `PTC ₹${r.price}`,
-                        showPtr && r.ptr !== null && `PTR ₹${r.ptr}`,
+                        cols.generic_name ? r.generic_name : null,
+                        cols.manufacturer ? r.manufacturer : null,
+                        cols.strength ? r.strength : null,
+                        cols.form ? r.form : null,
+                        cols.pack ? r.pack : null,
+                        cols.batch && r.batch ? `Batch: ${r.batch}` : null,
+                        cols.expiry && r.expiry ? `Exp: ${r.expiry}` : null,
+                        cols.quantity ? `Qty: ${r.quantity}` : null,
+                        cols.mrp && r.mrp !== null ? `MRP ₹${r.mrp}` : null,
+                        cols.price && r.price !== null ? `PTC ₹${r.price}` : null,
+                        cols.ptr && r.ptr !== null ? `PTR ₹${r.ptr}` : null,
                       ]
                         .filter(Boolean)
                         .join(" · ") || "Manual entry"}
@@ -826,184 +869,209 @@ export function QuickStockGrid({
                         className="input-pp mt-1 py-1.5 text-sm"
                       />
                     </div>
-                    <div className="sm:col-span-2">
-                      <label className="text-xs font-semibold text-ink">Generic / salt</label>
-                      <input
-                        value={editDraft.generic_name ?? ""}
-                        onChange={(e) => setEditDraft({ ...editDraft, generic_name: e.target.value })}
-                        className="input-pp mt-1 py-1.5 text-sm"
-                      />
-                    </div>
-                    <div className="sm:col-span-2">
-                      <div className="flex items-center justify-between gap-1">
-                        <label className="truncate text-xs font-semibold text-ink">Manufacturer</label>
-                        <select
-                          aria-label="Edit manufacturer or brand type"
-                          value={editMfrType}
-                          onChange={(e) => setEditMfrType(e.target.value as "manufacturer" | "brand")}
-                          className="rounded-lg border border-border bg-white px-1.5 py-0.5 text-[10px] font-semibold text-ink focus:border-brand focus:outline-none"
-                        >
-                          <option value="manufacturer">Company</option>
-                          <option value="brand">Brand</option>
-                        </select>
-                      </div>
-                      <input
-                        value={editDraft.manufacturer ?? ""}
-                        onChange={(e) => setEditDraft({ ...editDraft, manufacturer: e.target.value })}
-                        className="input-pp mt-1 py-1.5 text-sm"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="text-xs font-semibold text-ink">Strength</label>
-                      <input
-                        value={editDraft.strength ?? ""}
-                        onChange={(e) => setEditDraft({ ...editDraft, strength: e.target.value })}
-                        placeholder="650 mg"
-                        className="input-pp mt-1 py-1.5 text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs font-semibold text-ink">Form</label>
-                      <input
-                        list="pp-form-options"
-                        value={editDraft.form ?? ""}
-                        onChange={(e) => setEditDraft({ ...editDraft, form: e.target.value })}
-                        placeholder="Tablet / Syrup…"
-                        className="input-pp mt-1 py-1.5 text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs font-semibold text-ink">Pack</label>
-                      <input
-                        value={editDraft.pack ?? ""}
-                        onChange={(e) => setEditDraft({ ...editDraft, pack: e.target.value })}
-                        placeholder="15s / 100 ml"
-                        className="input-pp mt-1 py-1.5 text-sm"
-                      />
-                    </div>
-
-                    <div className="sm:col-span-2">
-                      <label className="text-xs font-semibold text-ink">Batch no.</label>
-                      <input
-                        value={editDraft.batch ?? ""}
-                        onChange={(e) => setEditDraft({ ...editDraft, batch: e.target.value })}
-                        placeholder="B1024, B1025"
-                        className="input-pp mt-1 py-1.5 text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs font-semibold text-ink">Expiry (MM/YY)</label>
-                      <input
-                        value={editDraft.expiry ?? ""}
-                        onChange={(e) => setEditDraft({ ...editDraft, expiry: e.target.value })}
-                        placeholder="08/27"
-                        className="input-pp mt-1 py-1.5 text-sm"
-                      />
-                    </div>
-
-                    <div className="sm:col-span-2">
-                      <label className="text-xs font-semibold text-ink">Quantity</label>
-                      <div className="mt-1 flex items-center gap-2">
-                        <div className="flex items-center rounded-xl border border-input bg-white">
-                          <button
-                            type="button"
-                            aria-label="Decrease edit quantity"
-                            onClick={() => setEditDraft({ ...editDraft, quantity: Math.max(0, editDraft.quantity - 1) })}
-                            className="p-2 text-ink hover:text-brand"
-                          >
-                            <Minus className="size-3.5" />
-                          </button>
-                          <input
-                            type="number"
-                            min="0"
-                            aria-label="Edit quantity"
-                            value={editDraft.quantity}
-                            onChange={(e) =>
-                              setEditDraft({
-                                ...editDraft,
-                                quantity: Math.max(0, Math.floor(Number(e.target.value) || 0)),
-                              })
-                            }
-                            className="w-14 bg-transparent text-center text-sm font-bold text-ink outline-none"
-                          />
-                          <button
-                            type="button"
-                            aria-label="Increase edit quantity"
-                            onClick={() => setEditDraft({ ...editDraft, quantity: editDraft.quantity + 1 })}
-                            className="p-2 text-ink hover:text-brand"
-                          >
-                            <Plus className="size-3.5" />
-                          </button>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={applyEdit}
-                          className="btn btn-primary px-3 py-1.5 text-xs"
-                        >
-                          Done
-                        </button>
-                        <button
-                          type="button"
-                          onClick={cancelEdit}
-                          className="btn btn-outline px-3 py-1.5 text-xs"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className={cn("grid gap-2", showPtr ? "grid-cols-3 sm:col-span-4" : "grid-cols-2 sm:col-span-4")}>
-                      <div>
-                        <label className="text-xs font-semibold text-ink">MRP (₹)</label>
+                    {cols.generic_name && (
+                      <div className="sm:col-span-2">
+                        <label className="text-xs font-semibold text-ink">Generic / salt</label>
                         <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          value={editDraft.mrp ?? ""}
-                          onChange={(e) =>
-                            setEditDraft({
-                              ...editDraft,
-                              mrp: e.target.value === "" ? null : Math.max(0, Number(e.target.value)),
-                            })
-                          }
+                          value={editDraft.generic_name ?? ""}
+                          onChange={(e) => setEditDraft({ ...editDraft, generic_name: e.target.value })}
                           className="input-pp mt-1 py-1.5 text-sm"
                         />
                       </div>
-                      {showPtr && (
-                        <div>
-                          <label className="text-xs font-semibold text-ink">PTR (₹)</label>
-                          <input
-                            type="number"
-                            step="0.01"
-                            min="0"
-                            value={editDraft.ptr ?? ""}
-                            onChange={(e) =>
-                              setEditDraft({
-                                ...editDraft,
-                                ptr: e.target.value === "" ? null : Math.max(0, Number(e.target.value)),
-                              })
-                            }
-                            className="input-pp mt-1 py-1.5 text-sm"
-                          />
+                    )}
+                    {cols.manufacturer && (
+                      <div className="sm:col-span-2">
+                        <div className="flex items-center justify-between gap-1">
+                          <label className="truncate text-xs font-semibold text-ink">Manufacturer</label>
+                          <select
+                            aria-label="Edit manufacturer or brand type"
+                            value={editMfrType}
+                            onChange={(e) => setEditMfrType(e.target.value as "manufacturer" | "brand")}
+                            className="rounded-lg border border-border bg-white px-1.5 py-0.5 text-[10px] font-semibold text-ink focus:border-brand focus:outline-none"
+                          >
+                            <option value="manufacturer">Company</option>
+                            <option value="brand">Brand</option>
+                          </select>
                         </div>
-                      )}
-                      <div>
-                        <label className="text-xs font-semibold text-ink">Selling price (PTC) (₹)</label>
                         <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          value={editDraft.price ?? ""}
-                          onChange={(e) =>
-                            setEditDraft({
-                              ...editDraft,
-                              price: e.target.value === "" ? null : Math.max(0, Number(e.target.value)),
-                            })
-                          }
+                          value={editDraft.manufacturer ?? ""}
+                          onChange={(e) => setEditDraft({ ...editDraft, manufacturer: e.target.value })}
                           className="input-pp mt-1 py-1.5 text-sm"
                         />
                       </div>
+                    )}
+
+                    {cols.strength && (
+                      <div>
+                        <label className="text-xs font-semibold text-ink">Strength</label>
+                        <input
+                          value={editDraft.strength ?? ""}
+                          onChange={(e) => setEditDraft({ ...editDraft, strength: e.target.value })}
+                          placeholder="650 mg"
+                          className="input-pp mt-1 py-1.5 text-sm"
+                        />
+                      </div>
+                    )}
+                    {cols.form && (
+                      <div>
+                        <label className="text-xs font-semibold text-ink">Form</label>
+                        <input
+                          list="pp-form-options"
+                          value={editDraft.form ?? ""}
+                          onChange={(e) => setEditDraft({ ...editDraft, form: e.target.value })}
+                          placeholder="Tablet / Syrup…"
+                          className="input-pp mt-1 py-1.5 text-sm"
+                        />
+                      </div>
+                    )}
+                    {cols.pack && (
+                      <div>
+                        <label className="text-xs font-semibold text-ink">Pack</label>
+                        <input
+                          value={editDraft.pack ?? ""}
+                          onChange={(e) => setEditDraft({ ...editDraft, pack: e.target.value })}
+                          placeholder="15s / 100 ml"
+                          className="input-pp mt-1 py-1.5 text-sm"
+                        />
+                      </div>
+                    )}
+
+                    {cols.batch && (
+                      <div className="sm:col-span-2">
+                        <label className="text-xs font-semibold text-ink">Batch no.</label>
+                        <input
+                          value={editDraft.batch ?? ""}
+                          onChange={(e) => setEditDraft({ ...editDraft, batch: e.target.value })}
+                          placeholder="B1024, B1025"
+                          className="input-pp mt-1 py-1.5 text-sm"
+                        />
+                      </div>
+                    )}
+                    {cols.expiry && (
+                      <div>
+                        <label className="text-xs font-semibold text-ink">Expiry (MM/YY)</label>
+                        <input
+                          value={editDraft.expiry ?? ""}
+                          onChange={(e) => setEditDraft({ ...editDraft, expiry: e.target.value })}
+                          placeholder="08/27"
+                          className="input-pp mt-1 py-1.5 text-sm"
+                        />
+                      </div>
+                    )}
+
+                    {cols.quantity && (
+                      <div className="sm:col-span-2">
+                        <label className="text-xs font-semibold text-ink">Quantity</label>
+                        <div className="mt-1 flex items-center gap-2">
+                          <div className="flex items-center rounded-xl border border-input bg-white">
+                            <button
+                              type="button"
+                              aria-label="Decrease edit quantity"
+                              onClick={() => setEditDraft({ ...editDraft, quantity: Math.max(0, editDraft.quantity - 1) })}
+                              className="p-2 text-ink hover:text-brand"
+                            >
+                              <Minus className="size-3.5" />
+                            </button>
+                            <input
+                              type="number"
+                              min="0"
+                              aria-label="Edit quantity"
+                              value={editDraft.quantity}
+                              onChange={(e) =>
+                                setEditDraft({
+                                  ...editDraft,
+                                  quantity: Math.max(0, Math.floor(Number(e.target.value) || 0)),
+                                })
+                              }
+                              className="w-14 bg-transparent text-center text-sm font-bold text-ink outline-none"
+                            />
+                            <button
+                              type="button"
+                              aria-label="Increase edit quantity"
+                              onClick={() => setEditDraft({ ...editDraft, quantity: editDraft.quantity + 1 })}
+                              className="p-2 text-ink hover:text-brand"
+                            >
+                              <Plus className="size-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {(cols.mrp || cols.ptr || cols.price) && (
+                      <div className="grid grid-cols-2 gap-2 sm:col-span-4 sm:grid-cols-3">
+                        {cols.mrp && (
+                          <div>
+                            <label className="text-xs font-semibold text-ink">MRP (₹)</label>
+                            <input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              value={editDraft.mrp ?? ""}
+                              onChange={(e) =>
+                                setEditDraft({
+                                  ...editDraft,
+                                  mrp: e.target.value === "" ? null : Math.max(0, Number(e.target.value)),
+                                })
+                              }
+                              className="input-pp mt-1 py-1.5 text-sm"
+                            />
+                          </div>
+                        )}
+                        {cols.ptr && (
+                          <div>
+                            <label className="text-xs font-semibold text-ink">PTR (₹)</label>
+                            <input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              value={editDraft.ptr ?? ""}
+                              onChange={(e) =>
+                                setEditDraft({
+                                  ...editDraft,
+                                  ptr: e.target.value === "" ? null : Math.max(0, Number(e.target.value)),
+                                })
+                              }
+                              className="input-pp mt-1 py-1.5 text-sm"
+                            />
+                          </div>
+                        )}
+                        {cols.price && (
+                          <div>
+                            <label className="text-xs font-semibold text-ink">Selling price (PTC) (₹)</label>
+                            <input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              value={editDraft.price ?? ""}
+                              onChange={(e) =>
+                                setEditDraft({
+                                  ...editDraft,
+                                  price: e.target.value === "" ? null : Math.max(0, Number(e.target.value)),
+                                })
+                              }
+                              className="input-pp mt-1 py-1.5 text-sm"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-end gap-2 sm:col-span-6">
+                      <button
+                        type="button"
+                        onClick={cancelEdit}
+                        className="btn btn-outline px-4 py-1.5 text-xs"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={applyEdit}
+                        className="btn btn-primary px-4 py-1.5 text-xs"
+                      >
+                        Done
+                      </button>
                     </div>
                   </div>
                 )}
