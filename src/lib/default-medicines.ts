@@ -43,11 +43,19 @@ export function extractMedicineFields(medicine: string, mrp: number, seedIdx = 0
     }
   }
 
-  const strengthMatch =
-    medicine.match(/\b(\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?\s*(?:mg\/ml|mcg|mg|IU|ml|g|%))\b/i) ??
-    medicine.match(/\b(\d+(?:\.\d+)?\/\d+(?:\.\d+)?)\b/) ??
-    medicine.match(/\b(60K|625|500|650|400|250|150|100|80|50|40|25|20|10|5)\b/);
-  const strength = strengthMatch ? strengthMatch[1].replace(/\s+/g, "") : "Standard";
+  const unitMatch = medicine.match(/\b(\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?)\s*(mg\/ml|mcg|mg|IU|ml|g|%)\b/i);
+  const slashMatch = medicine.match(/\b(\d+(?:\.\d+)?\/\d+(?:\.\d+)?)\b/);
+  const bareMatch = medicine.match(/\b(60K|625|500|650|400|250|150|100|80|50|40|25|20|10|5)\b/);
+
+  let strength = "Standard";
+  if (unitMatch) {
+    const unit = unitMatch[2] === "%" ? "%" : ` ${unitMatch[2]}`;
+    strength = `${unitMatch[1]}${unit}`;
+  } else if (slashMatch) {
+    strength = `${slashMatch[1]} mg`;
+  } else if (bareMatch) {
+    strength = bareMatch[1].toUpperCase() === "60K" ? "60000 IU" : `${bareMatch[1]} mg`;
+  }
 
   const countMatch = medicine.match(/\((\d+)s\)/i);
   const volMatch = medicine.match(/\b(\d+(?:\.\d+)?\s*(?:ml|g))\b/i);
