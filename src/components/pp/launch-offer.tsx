@@ -39,7 +39,7 @@ export function LaunchOfferBanner({
         className="pointer-events-none absolute -bottom-20 -left-10 size-52 rounded-full bg-[#22c55e]/10 blur-3xl"
       />
 
-      <div className="relative grid gap-6 lg:grid-cols-[1.38fr_1fr] lg:items-center lg:gap-7">
+      <div className="relative grid gap-6 xl:grid-cols-[1.38fr_1fr] xl:items-center xl:gap-7">
         {/* Left: Badges, Editorial Headline, Copy & Dual Price Tiles */}
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">

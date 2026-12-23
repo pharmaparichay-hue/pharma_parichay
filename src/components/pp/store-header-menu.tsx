@@ -24,10 +24,10 @@ export function StoreHeaderMenu({
   return (
     <div className="relative">
       {/* Desktop inline header buttons */}
-      <div className="hidden flex-wrap items-center justify-end gap-2 sm:flex">
+      <div className="hidden flex-wrap items-center justify-end gap-1.5 sm:flex lg:gap-2">
         <a
           href={`tel:${phone}`}
-          className="btn rounded-full bg-white px-5 py-2 text-sm font-bold text-[#091c47] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 hover:bg-[#eef5ff]"
+          className="btn rounded-full bg-white px-3.5 py-2 text-xs font-bold text-[#091c47] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 hover:bg-[#eef5ff] lg:px-5 lg:text-sm"
         >
           <Phone className="size-4 text-[#1772d4]" /> {t("Call store", "स्टोर को कॉल करें", "स्टोअरला कॉल करा")}
         </a>
@@ -36,7 +36,7 @@ export function StoreHeaderMenu({
             href={`https://wa.me/91${whatsapp}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn rounded-full border border-white/30 bg-white/10 px-5 py-2 text-sm font-semibold text-white backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white/20"
+            className="btn rounded-full border border-white/30 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white/20 lg:px-5 lg:text-sm"
           >
             <MessageCircle className="size-4 text-[#3ee984]" /> WhatsApp
           </a>
@@ -45,7 +45,7 @@ export function StoreHeaderMenu({
           href={mapUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn rounded-full border border-white/30 bg-white/10 px-5 py-2 text-sm font-semibold text-white backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white/20"
+          className="btn rounded-full border border-white/30 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white/20 lg:px-5 lg:text-sm"
         >
           <Navigation className="size-4 text-[#7dd3fc]" /> {t("Directions", "रास्ता देखें", "दिशा पहा")}
         </a>

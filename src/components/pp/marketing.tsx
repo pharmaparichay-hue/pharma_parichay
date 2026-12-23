@@ -4,6 +4,7 @@ import {
 } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import { pickLang, type Lang } from "@/lib/i18n";
+import { Step01Otp3D, Step02Store3D, Step03Upload3D, Step04LiveLaptop3D } from "./step-icons-3d";
 
 /** Tilted 3D-styled phone preview with floating Counter QR & Stock published badges matching the hero reference. */
 export function PhoneMockup() {
@@ -123,7 +124,7 @@ export function PhoneMockup() {
       </div>
 
       {/* Floating Counter QR badge — offset left so Medical Hall remains completely clear */}
-      <div className="absolute top-28 -left-4 z-10 hidden items-center gap-2 rounded-2xl border border-white/90 bg-white/95 px-3 py-2 shadow-[0_14px_34px_-10px_rgba(13,59,122,0.28)] backdrop-blur sm:-left-32 sm:flex">
+      <div className="absolute top-28 -left-4 z-10 hidden items-center gap-2 rounded-2xl border border-white/90 bg-white/95 px-3 py-2 shadow-[0_14px_34px_-10px_rgba(13,59,122,0.28)] backdrop-blur md:top-32 md:-left-36 md:flex lg:top-auto lg:-bottom-4 lg:-left-10 xl:top-28 xl:bottom-auto xl:-left-32">
         <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#0d47a1] bg-linear-to-br from-[#0d47a1] to-[#1976d2] text-white shadow-xs">
           <QrCode className="size-4" />
         </span>
@@ -137,7 +138,7 @@ export function PhoneMockup() {
       </div>
 
       {/* Floating Stock published badge — bottom-right */}
-      <div className="absolute right-0 bottom-10 z-10 hidden items-center gap-2 rounded-2xl border border-white/90 bg-white/95 px-3 py-2 shadow-[0_14px_34px_-10px_rgba(13,59,122,0.28)] backdrop-blur sm:-right-14 sm:flex">
+      <div className="absolute right-0 bottom-10 z-10 hidden items-center gap-2 rounded-2xl border border-white/90 bg-white/95 px-3 py-2 shadow-[0_14px_34px_-10px_rgba(13,59,122,0.28)] backdrop-blur md:-right-16 md:flex lg:-right-4 xl:-right-14">
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#e6f7ec] text-[#1e9e49]">
           <CheckCircle2 className="size-4.5" />
         </span>
@@ -217,6 +218,7 @@ export function StepsStrip({ lang = "en" }: { lang?: Lang } = {}) {
         {steps.map((s, i) => {
           const isLast = i === steps.length - 1;
           const isGreenBottom = s.tone === "green";
+          const StepGraphic = [Step01Otp3D, Step02Store3D, Step03Upload3D, Step04LiveLaptop3D][i] ?? Step01Otp3D;
           return (
             <li
               key={s.title}
@@ -236,13 +238,7 @@ export function StepsStrip({ lang = "en" }: { lang?: Lang } = {}) {
               {/* Main card body */}
               <div className="flex flex-1 flex-col items-center px-5 pt-8 pb-5">
                 <div className="flex h-28 w-full items-center justify-center rounded-2xl bg-white">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={s.img}
-                    alt={s.title}
-                    loading="lazy"
-                    className="h-24 w-auto object-contain mix-blend-multiply transition duration-200 group-hover:scale-105"
-                  />
+                  <StepGraphic />
                 </div>
 
                 <h3 className="mt-3 text-[17px] font-extrabold tracking-tight text-[#091c47]">

@@ -407,8 +407,8 @@ export function Template02View({
               </div>
             </dl>
 
-            {/* Full-Fit Licence Table (Mobile) */}
-            <div className="mt-4 overflow-hidden rounded-2xl border border-[#DCECED] bg-white sm:hidden">
+            {/* Full-Fit Licence Table (Mobile + Tablet) */}
+            <div className="mt-4 overflow-hidden rounded-2xl border border-[#DCECED] bg-white xl:hidden">
               <table className="w-full border-collapse text-left text-xs">
                 <thead className="border-b border-[#DCECED] bg-[#F4FAFA] text-[10px] tracking-wider text-[#4E6E76] uppercase">
                   <tr>
@@ -448,8 +448,8 @@ export function Template02View({
               )}
             </div>
 
-            {/* Full-Fit Licence Table (Desktop) */}
-            <div className="mt-4 hidden overflow-hidden rounded-2xl border border-[#DCECED] bg-white sm:block">
+            {/* Full-Fit Licence Table (Desktop xl+) */}
+            <div className="mt-4 hidden overflow-hidden rounded-2xl border border-[#DCECED] bg-white xl:block">
               <table className="w-full border-collapse text-xs lg:text-sm">
                 <thead className="border-b border-[#DCECED] bg-[#F4FAFA] text-left text-[10.5px] tracking-wider text-[#4E6E76] uppercase">
                   <tr>
@@ -618,8 +618,8 @@ export function Template02View({
       </main>
 
       {/* Footer */}
-      <footer className="bg-[#123B46] text-white">
-        <div className="container-pp flex flex-col items-center justify-between gap-3 py-6 text-center text-xs text-white/80 sm:flex-row sm:text-left sm:text-sm">
+      <footer className="bg-[#123B46] pb-14 text-white sm:pb-6">
+        <div className="container-pp flex flex-col items-center justify-between gap-3 py-6 pr-14 text-center text-xs text-white/80 sm:flex-row sm:pr-24 sm:text-left sm:text-sm">
           <a href={SITE_URL} className="flex items-center gap-2 font-bold text-white">
             <LogoMark className="size-7" /> {pickLang(lang, { en: `Powered by ${BRAND.name}`, hi: `${BRAND.name} द्वारा संचालित`, mr: `${BRAND.name} द्वारे संचालित` })}
           </a>

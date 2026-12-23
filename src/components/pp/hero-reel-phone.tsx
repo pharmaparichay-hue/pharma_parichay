@@ -194,7 +194,7 @@ export function HeroReelPhone() {
       </div>
 
       {/* Floating Counter QR badge */}
-      <div className="absolute top-24 -left-4 z-30 hidden items-center gap-2 rounded-2xl border border-white/90 bg-white/95 px-3 py-2 shadow-[0_14px_34px_-10px_rgba(13,59,122,0.28)] backdrop-blur md:-left-28 md:flex lg:-left-32">
+      <div className="absolute top-24 -left-4 z-30 hidden items-center gap-2 rounded-2xl border border-white/90 bg-white/95 px-3 py-2 shadow-[0_14px_34px_-10px_rgba(13,59,122,0.28)] backdrop-blur md:top-32 md:-left-36 md:flex lg:top-auto lg:-bottom-4 lg:-left-10 xl:top-24 xl:bottom-auto xl:-left-32">
         <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#0d47a1] bg-linear-to-br from-[#0d47a1] to-[#1976d2] text-white shadow-xs">
           <QrCode className="size-4" />
         </span>
@@ -208,7 +208,7 @@ export function HeroReelPhone() {
       </div>
 
       {/* Floating Stock published badge */}
-      <div className="absolute right-0 bottom-14 z-30 hidden items-center gap-2 rounded-2xl border border-white/90 bg-white/95 px-3 py-2 shadow-[0_14px_34px_-10px_rgba(13,59,122,0.28)] backdrop-blur md:-right-12 md:flex lg:-right-14">
+      <div className="absolute right-0 bottom-14 z-30 hidden items-center gap-2 rounded-2xl border border-white/90 bg-white/95 px-3 py-2 shadow-[0_14px_34px_-10px_rgba(13,59,122,0.28)] backdrop-blur md:-right-16 md:flex lg:-right-4 xl:-right-14">
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#e6f7ec] text-[#1e9e49]">
           <CheckCircle2 className="size-4.5" />
         </span>

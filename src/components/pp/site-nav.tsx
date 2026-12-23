@@ -10,7 +10,7 @@ export function SiteNav({ lang }: { lang: Lang }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <nav className="hidden items-center gap-5 text-sm font-semibold whitespace-nowrap text-ink/85 lg:gap-6 md:flex">
+      <nav className="hidden items-center gap-5 text-sm font-semibold whitespace-nowrap text-ink/85 lg:gap-6 xl:flex">
         <Link href="/search" className="inline-flex items-center gap-1.5 transition hover:text-brand">
           <Pill className="size-4 text-ink/70" /> {t("Medicine prices", lang)}
         </Link>
@@ -37,11 +37,11 @@ export function SiteNav({ lang }: { lang: Lang }) {
           <SquarePen className="size-4" /> {t("Register store", lang)}
         </Link>
       </nav>
-      <button className="md:hidden p-2" onClick={() => setOpen((o) => !o)} aria-label="Menu">
+      <button className="xl:hidden p-2" onClick={() => setOpen((o) => !o)} aria-label="Menu">
         {open ? <X /> : <Menu />}
       </button>
       {open && (
-        <div className="absolute inset-x-0 top-full border-b border-border bg-white p-4 md:hidden">
+        <div className="absolute inset-x-0 top-full border-b border-border bg-white p-4 shadow-lg xl:hidden">
           <nav className="flex flex-col gap-3 text-sm font-medium">
             <Link href="/search" onClick={() => setOpen(false)} className="hover:text-ink">{t("Medicine prices", lang)}</Link>
             <Link href="/for-store-owners" onClick={() => setOpen(false)} className="hover:text-ink">{t("For store owners", lang)}</Link>

@@ -367,8 +367,8 @@ export async function StorePageView({ store, preview, lang = "en" }: { store: St
                 </div>
               </dl>
 
-              {/* Full-fit No-Swipe Licence Table on Mobile (< sm) */}
-              <div className="mt-3.5 overflow-hidden rounded-xl border border-[#dce8f7] bg-white sm:hidden">
+              {/* Full-fit No-Swipe Licence Table on Mobile & Tablet (< xl) */}
+              <div className="mt-3.5 overflow-hidden rounded-xl border border-[#dce8f7] bg-white xl:hidden">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead className="border-b border-[#e2ecf8] bg-[#f3f7ff] text-[10px] tracking-wider text-[#4b607e] uppercase">
                     <tr>
@@ -418,8 +418,8 @@ export async function StorePageView({ store, preview, lang = "en" }: { store: St
                 )}
               </div>
 
-              {/* Desktop Full-Column No-Slide Licence Table (sm+) */}
-              <div className="mt-4 hidden overflow-hidden rounded-2xl border border-[#dce8f7] bg-white sm:block">
+              {/* Desktop Full-Column No-Slide Licence Table (xl+) */}
+              <div className="mt-4 hidden overflow-hidden rounded-2xl border border-[#dce8f7] bg-white xl:block">
                 <table className="w-full border-collapse text-xs lg:text-sm">
                   <thead className="border-b border-[#e2ecf8] bg-[#f3f7ff] text-left text-[10.5px] tracking-wider text-[#4b607e] uppercase">
                     <tr>
@@ -593,8 +593,8 @@ export async function StorePageView({ store, preview, lang = "en" }: { store: St
         </div>
       </main>
 
-      <footer className="border-t border-[#dce8f7] bg-white/95">
-        <div className="container-pp flex flex-col items-center justify-between gap-2.5 py-5 text-center text-xs text-[#556987] sm:flex-row sm:gap-3 sm:text-left sm:text-sm">
+      <footer className="border-t border-[#dce8f7] bg-white/95 pb-14 sm:pb-6">
+        <div className="container-pp flex flex-col items-center justify-between gap-2.5 py-5 pr-14 text-center text-xs text-[#556987] sm:flex-row sm:gap-3 sm:pr-24 sm:text-left sm:text-sm">
           <a href={SITE_URL} className="flex items-center gap-2 font-bold text-[#091c47]">
             <LogoMark className="size-6 sm:size-7" /> {pickLang(lang, { en: `Powered by ${BRAND.name}`, hi: `${BRAND.name} द्वारा संचालित`, mr: `${BRAND.name} द्वारे संचालित` })}
           </a>

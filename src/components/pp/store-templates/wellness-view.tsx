@@ -435,8 +435,8 @@ export function StoreWellnessView({
                 </div>
               </dl>
 
-              {/* Mobile Full-Fit Licence Table */}
-              <div className="mt-3.5 overflow-hidden rounded-xl border border-[#cde7dc] bg-white sm:hidden">
+              {/* Mobile + Tablet Full-Fit Licence Table */}
+              <div className="mt-3.5 overflow-hidden rounded-xl border border-[#cde7dc] bg-white xl:hidden">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead className="border-b border-[#cde7dc] bg-[#f1faf6] text-[10px] tracking-wider text-[#4e726b] uppercase">
                     <tr>
@@ -475,7 +475,7 @@ export function StoreWellnessView({
               </div>
 
               {/* Desktop Full-Fit Licence Table */}
-              <div className="mt-4 hidden overflow-hidden rounded-2xl border border-[#cde7dc] bg-white sm:block">
+              <div className="mt-4 hidden overflow-hidden rounded-2xl border border-[#cde7dc] bg-white xl:block">
                 <table className="w-full border-collapse text-xs lg:text-sm">
                   <thead className="border-b border-[#cde7dc] bg-[#f1faf6] text-left text-[10.5px] tracking-wider text-[#4e726b] uppercase">
                     <tr>
@@ -531,8 +531,8 @@ export function StoreWellnessView({
         </div>
       </main>
 
-      <footer className="border-t border-[#cde7dc] bg-white">
-        <div className="container-pp flex flex-col items-center justify-between gap-2.5 py-5 text-center text-xs text-[#4e726b] sm:flex-row sm:text-left sm:text-sm">
+      <footer className="border-t border-[#cde7dc] bg-white pb-14 sm:pb-6">
+        <div className="container-pp flex flex-col items-center justify-between gap-2.5 py-5 pr-14 text-center text-xs text-[#4e726b] sm:flex-row sm:pr-24 sm:text-left sm:text-sm">
           <a href={SITE_URL} className="flex items-center gap-2 font-bold text-[#042f2e]">
             <LogoMark className="size-6 sm:size-7" /> Powered by {BRAND.name}
           </a>

@@ -3,7 +3,7 @@ import { t, type Lang } from "@/lib/i18n";
 
 export function MedicineSearchBar({ defaultValue = "", compact = false, lang = "en" }: { defaultValue?: string; compact?: boolean; lang?: Lang }) {
   return (
-    <form action="/search" className="flex w-full flex-col gap-2.5 sm:flex-row md:min-w-[440px]" role="search">
+    <form action="/search" className="flex w-full min-w-0 flex-1 flex-col gap-2.5 sm:flex-row lg:min-w-[360px] xl:min-w-[440px]" role="search">
       <label className="relative flex-1">
         <span className="sr-only">{t("Medicine name", lang)}</span>
         <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />

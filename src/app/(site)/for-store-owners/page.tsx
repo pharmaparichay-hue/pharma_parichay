@@ -1,15 +1,17 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
-  ArrowRight, Bell, CalendarCheck, FileSpreadsheet, Globe, Inbox, QrCode, ShieldCheck, Store, X, Check,
+  ArrowRight, Store, Check,
 } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import { getLang } from "@/app/get-lang";
 import { pickLang } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { JsonLd } from "@/components/pp/json-ld";
+import { ComplianceFeatures3D } from "@/components/pp/compliance-features-3d";
 import { CtaBand, SectionHeading, StepsStrip, TrustRow } from "@/components/pp/marketing";
 import { HeroReelPhone } from "@/components/pp/hero-reel-phone";
+import { WorthItComparison3D } from "@/components/pp/worth-it-comparison-3d";
 
 export const dynamic = "force-dynamic";
 
@@ -24,32 +26,32 @@ export default async function ForStoreOwnersPage() {
 
   const features = mr
     ? [
-        { Icon: Globe, title: "तुमची स्वतःची स्टोअर वेबसाइट", text: "तुमचे नाव, पत्ता, वेळा, फोन आणि WhatsApp असलेले स्वच्छ पेज — प्रत्येक फोनवर उघडते." },
-        { Icon: ShieldCheck, title: "परवाना आणि फार्मासिस्ट माहिती", text: "नियमानुसार Form 20/21 परवाना क्रमांक, वैधता आणि नोंदणीकृत फार्मासिस्ट तपशील." },
-        { Icon: FileSpreadsheet, title: "एका अपलोडमध्ये स्टॉक अपडेट", text: "Marg, GoFrugal किंवा कोणत्याही बिलिंग सॉफ्टवेअरमधून Excel/CSV अपलोड करा. कॉलम आपोआप जुळतात." },
-        { Icon: CalendarCheck, title: "साप्ताहिक तारखेसह नोंद", text: "प्रत्येक आठवड्याचा डेटा तारखेसह सेव्ह होतो, जेणेकरून कधी काय प्रकाशित केले ते दाखवता येते." },
-        { Icon: QrCode, title: "काउंटर QR पोस्टर", text: "तुमच्या वेबसाइटच्या QR कोडसह प्रिंट-रेडी A4/A5 पोस्टर." },
-        { Icon: Inbox, title: "तक्रार व सूचना इनबॉक्स", text: "रुग्णांच्या प्रतिक्रिया आणि तक्रारी सोशल मीडियाऐवजी थेट तुमच्या डॅशबोर्डवर येतात." },
-        { Icon: Bell, title: "वेळेवर स्मरणपत्रे", text: "साप्ताहिक अपडेट कधी बाकी आहे आणि परवान्याची मुदत कधी जवळ आली आहे हे डॅशबोर्ड दाखवतो." },
+        { title: "तुमची स्वतःची स्टोअर वेबसाइट", text: "तुमचे नाव, पत्ता, वेळा, फोन आणि WhatsApp असलेले स्वच्छ पेज — प्रत्येक फोनवर उघडते." },
+        { title: "परवाना आणि फार्मासिस्ट माहिती", text: "नियमानुसार Form 20/21 परवाना क्रमांक, वैधता आणि नोंदणीकृत फार्मासिस्ट तपशील." },
+        { title: "एका अपलोडमध्ये स्टॉक अपडेट", text: "Marg, GoFrugal किंवा कोणत्याही बिलिंग सॉफ्टवेअरमधून Excel/CSV अपलोड करा. कॉलम आपोआप जुळतात." },
+        { title: "साप्ताहिक तारखेसह नोंद", text: "प्रत्येक आठवड्याचा डेटा तारखेसह सेव्ह होतो, जेणेकरून कधी काय प्रकाशित केले ते दाखवता येते." },
+        { title: "काउंटर QR पोस्टर", text: "तुमच्या वेबसाइटच्या QR कोडसह प्रिंट-रेडी A4/A5 पोस्टर." },
+        { title: "तक्रार व सूचना इनबॉक्स", text: "रुग्णांच्या प्रतिक्रिया आणि तक्रारी सोशल मीडियाऐवजी थेट तुमच्या डॅशबोर्डवर येतात." },
+        { title: "वेळेवर स्मरणपत्रे", text: "साप्ताहिक अपडेट कधी बाकी आहे आणि परवान्याची मुदत कधी जवळ आली आहे हे डॅशबोर्ड दाखवतो." },
       ]
     : hi
     ? [
-        { Icon: Globe, title: "आपकी अपनी स्टोर वेबसाइट", text: "आपका नाम, पता, समय, फ़ोन और WhatsApp वाला साफ़ पेज — हर फ़ोन पर खुलता है।" },
-        { Icon: ShieldCheck, title: "लाइसेंस व फार्मासिस्ट की जानकारी", text: "नियमानुसार Form 20/21 लाइसेंस नंबर, वैधता और पंजीकृत फार्मासिस्ट का विवरण।" },
-        { Icon: FileSpreadsheet, title: "एक अपलोड में स्टॉक अपडेट", text: "Marg, GoFrugal या किसी भी बिलिंग सॉफ्टवेयर से Excel/CSV अपलोड करें। कॉलम अपने आप मैच होते हैं।" },
-        { Icon: CalendarCheck, title: "साप्ताहिक तारीख़ वाला रिकॉर्ड", text: "हर सप्ताह का डेटा तारीख़ के साथ सेव होता है, ताकि आप दिखा सकें कि कब क्या पब्लिश हुआ।" },
-        { Icon: QrCode, title: "काउंटर QR पोस्टर", text: "आपकी वेबसाइट के QR कोड वाला प्रिंट-रेडी हिंदी/अंग्रेज़ी A4 पोस्टर।" },
-        { Icon: Inbox, title: "शिकायत व सुझाव इनबॉक्स", text: "मरीज़ों की प्रतिक्रिया और शिकायतें सोशल मीडिया के बजाय सीधे आपके डैशबोर्ड पर आती हैं।" },
-        { Icon: Bell, title: "समय पर रिमाइंडर", text: "डैशबोर्ड बताता है कि साप्ताहिक अपडेट कब बाकी है और लाइसेंस की समाप्ति कब नज़दीक है।" },
+        { title: "आपकी अपनी स्टोर वेबसाइट", text: "आपका नाम, पता, समय, फ़ोन और WhatsApp वाला साफ़ पेज — हर फ़ोन पर खुलता है।" },
+        { title: "लाइसेंस व फार्मासिस्ट की जानकारी", text: "नियमानुसार Form 20/21 लाइसेंस नंबर, वैधता और पंजीकृत फार्मासिस्ट का विवरण।" },
+        { title: "एक अपलोड में स्टॉक अपडेट", text: "Marg, GoFrugal या किसी भी बिलिंग सॉफ्टवेयर से Excel/CSV अपलोड करें। कॉलम अपने आप मैच होते हैं।" },
+        { title: "साप्ताहिक तारीख़ वाला रिकॉर्ड", text: "हर सप्ताह का डेटा तारीख़ के साथ सेव होता है, ताकि आप दिखा सकें कि कब क्या पब्लिश हुआ।" },
+        { title: "काउंटर QR पोस्टर", text: "आपकी वेबसाइट के QR कोड वाला प्रिंट-रेडी हिंदी/अंग्रेज़ी A4 पोस्टर।" },
+        { title: "शिकायत व सुझाव इनबॉक्स", text: "मरीज़ों की प्रतिक्रिया और शिकायतें सोशल मीडिया के बजाय सीधे आपके डैशबोर्ड पर आती हैं।" },
+        { title: "समय पर रिमाइंडर", text: "डैशबोर्ड बताता है कि साप्ताहिक अपडेट कब बाकी है और लाइसेंस की समाप्ति कब नज़दीक है।" },
       ]
     : [
-        { Icon: Globe, title: "Your own store website", text: "A clean page with your name, address, timings, phone and WhatsApp, on every phone." },
-        { Icon: ShieldCheck, title: "Licence & pharmacist shown", text: "Form 20/21 licence numbers, validity and your registered pharmacist, as required." },
-        { Icon: FileSpreadsheet, title: "One-upload stock update", text: "Upload the Excel/CSV from Marg, GoFrugal or any billing software. We match the columns." },
-        { Icon: CalendarCheck, title: "Weekly dated record", text: "Each week is saved with its date, so you can prove what you published and when." },
-        { Icon: QrCode, title: "Counter QR poster", text: "A print-ready Hindi/English A4 poster with your website's QR code." },
-        { Icon: Inbox, title: "Complaints inbox", text: "Patients' feedback and complaints come to your dashboard, not to social media." },
-        { Icon: Bell, title: "Reminders", text: "Your dashboard shows when the weekly update is due and when your licence is close to expiry." },
+        { title: "Your own store website", text: "A clean page with your name, address, timings, phone and WhatsApp, on every phone." },
+        { title: "Licence & pharmacist shown", text: "Form 20/21 licence numbers, validity and your registered pharmacist, as required." },
+        { title: "One-upload stock update", text: "Upload the Excel/CSV from Marg, GoFrugal or any billing software. We match the columns." },
+        { title: "Weekly dated record", text: "Each week is saved with its date, so you can prove what you published and when." },
+        { title: "Counter QR poster", text: "A print-ready Hindi/English A4 poster with your website's QR code." },
+        { title: "Complaints inbox", text: "Patients' feedback and complaints come to your dashboard, not to social media." },
+        { title: "Reminders", text: "Your dashboard shows when the weekly update is due and when your licence is close to expiry." },
       ];
 
   const faq: Array<[string, string]> = mr
@@ -260,57 +262,36 @@ export default async function ForStoreOwnersPage() {
         <div className="mt-12"><StepsStrip lang={lang} /></div>
       </section>
 
-      <section className="bg-mint py-20">
-        <div className="container-pp">
-          <SectionHeading
-            eyebrow={pickLang(lang, { en: "What you get", hi: "आपको क्या मिलता है", mr: "तुम्हाला काय मिळते" })}
-            title={pickLang(lang, { en: "Everything a medical store needs to stay compliant", hi: "नियमों के पालन के लिए मेडिकल स्टोर की हर ज़रूरत", mr: "नियमांचे पालन करण्यासाठी मेडिकल स्टोअरची प्रत्येक गरज" })}
-          />
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map((f) => (
-              <div key={f.title} className="card-pp p-6">
-                <span className="flex size-11 items-center justify-center rounded-2xl bg-brand-soft text-brand"><f.Icon className="size-5" /></span>
-                <h3 className="mt-4 text-lg font-bold">{f.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{f.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <ComplianceFeatures3D
+        eyebrow={pickLang(lang, { en: "What you get", hi: "आपको क्या मिलता है", mr: "तुम्हाला काय मिळते" })}
+        title={pickLang(lang, {
+          en: "Everything a medical store needs to stay compliant",
+          hi: "नियमों के पालन के लिए मेडिकल स्टोर की हर ज़रूरत",
+          mr: "नियमांचे पालन करण्यासाठी मेडिकल स्टोअरची प्रत्येक गरज",
+        })}
+        features={features}
+        lang={lang}
+      />
 
-      <section className="container-pp py-20">
-        <SectionHeading
-          center
-          eyebrow={pickLang(lang, { en: "Why it is worth it", hi: "यह क्यों फ़ायदेमंद है", mr: "हे का फायदेशीर आहे" })}
-          title={pickLang(lang, {
-            en: `A full website starting at ₹${Math.round(BRAND.priceHalfYearly / 12)} a month`,
-            hi: `सिर्फ ₹${Math.round(BRAND.priceHalfYearly / 12)} प्रति माह से शुरू पूरी वेबसाइट`,
-            mr: `फक्त ₹${Math.round(BRAND.priceHalfYearly / 12)} प्रति महिना पासून सुरू होणारी पूर्ण वेबसाइट`,
-          })}
-        />
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
-          <div className="card-pp p-7">
-            <p className="text-sm font-bold text-muted-foreground">{pickLang(lang, { en: "Building and running it yourself", hi: "खुद बनवाने और चलाने का खर्च", mr: "स्वतः बनवण्याचा आणि चालवण्याचा खर्च" })}</p>
-            <p className="mt-2 text-3xl font-extrabold">₹20,000 – ₹30,000<span className="text-base font-semibold text-muted-foreground"> {pickLang(lang, { en: "/ year", hi: "/ साल", mr: "/ वर्ष" })}</span></p>
-            <ul className="mt-5 space-y-2.5 text-sm">
-              {selfItems.map((x) => (
-                <li key={x} className="flex gap-2"><X className="size-4 shrink-0 text-red-500" /> {x}: {pickLang(lang, { en: "you pay and manage it", hi: "आप खुद खर्च और मैनेज करें", mr: "तुम्ही स्वतः खर्च आणि व्यवस्थापन करा" })}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="card-pp border-brand bg-brand-soft/50 p-7 ring-2 ring-brand/20">
-            <p className="text-sm font-bold text-brand-deep">{pickLang(lang, { en: `With ${BRAND.name}`, hi: `${BRAND.nameHi} के साथ`, mr: `${BRAND.nameMr} सोबत` })}</p>
-            <p className="mt-2 text-3xl font-extrabold text-brand-deep">₹{BRAND.priceHalfYearly} / ₹{BRAND.priceYearly} + GST<span className="text-base font-semibold text-muted-foreground"> {pickLang(lang, { en: "/ year", hi: "/ साल", mr: "/ वर्ष" })}</span></p>
-            <ul className="mt-5 space-y-2.5 text-sm">
-              {withItems.map((x) => (
-                <li key={x} className="flex gap-2"><Check className="size-4 shrink-0 text-brand" /> {x}: {pickLang(lang, { en: "included", hi: "शामिल है", mr: "समाविष्ट आहे" })}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
+      <WorthItComparison3D
+        eyebrow={pickLang(lang, { en: "Why it is worth it", hi: "यह क्यों फ़ायदेमंद है", mr: "हे का फायदेशीर आहे" })}
+        title={pickLang(lang, {
+          en: `A full website starting at ₹${Math.round(BRAND.priceHalfYearly / 12)} a month`,
+          hi: `सिर्फ ₹${Math.round(BRAND.priceHalfYearly / 12)} प्रति माह से शुरू पूरी वेबसाइट`,
+          mr: `फक्त ₹${Math.round(BRAND.priceHalfYearly / 12)} प्रति महिना पासून सुरू होणारी पूर्ण वेबसाइट`,
+        })}
+        selfHeading={pickLang(lang, { en: "Building and running it yourself", hi: "खुद बनवाने और चलाने का खर्च", mr: "स्वतः बनवण्याचा आणि चालवण्याचा खर्च" })}
+        withHeading={pickLang(lang, { en: `With ${BRAND.name}`, hi: `${BRAND.nameHi} के साथ`, mr: `${BRAND.nameMr} सोबत` })}
+        perYearLabel={pickLang(lang, { en: "/ year", hi: "/ साल", mr: "/ वर्ष" })}
+        selfItems={selfItems}
+        selfSuffix={pickLang(lang, { en: "you pay and manage it", hi: "आप खुद खर्च और मैनेज करें", mr: "तुम्ही स्वतः खर्च आणि व्यवस्थापन करा" })}
+        withItems={withItems}
+        withSuffix={pickLang(lang, { en: "included", hi: "शामिल है", mr: "समाविष्ट आहे" })}
+        bestValueLabel={pickLang(lang, { en: "Best Value", hi: "बेस्ट वैल्यू", mr: "सर्वोत्तम मूल्य" })}
+        lang={lang}
+      />
 
-      <section className="bg-mint py-20">
+      <section id="faq" className="bg-mint py-20">
         <div className="container-pp max-w-3xl">
           <SectionHeading
             center

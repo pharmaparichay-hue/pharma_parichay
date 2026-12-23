@@ -124,7 +124,7 @@ export function StoreHero({
                     {type}
                   </span>
                 )}
-                <span className="block truncate text-sm font-extrabold tracking-tight text-white drop-shadow-xs sm:text-lg">
+                <span className="block truncate text-sm font-extrabold tracking-tight text-white drop-shadow-xs sm:whitespace-normal sm:leading-tight sm:text-lg">
                   {name}
                 </span>
               </div>

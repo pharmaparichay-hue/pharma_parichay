@@ -542,8 +542,8 @@ export function StoreHospitalView({
         </div>
       </main>
 
-      <footer className="border-t border-[#dce8f7] bg-white/95">
-        <div className="container-pp flex flex-col items-center justify-between gap-2.5 py-5 text-center text-xs text-[#556987] sm:flex-row sm:text-left sm:text-sm">
+      <footer className="border-t border-[#dce8f7] bg-white/95 pb-14 sm:pb-6">
+        <div className="container-pp flex flex-col items-center justify-between gap-2.5 py-5 pr-14 text-center text-xs text-[#556987] sm:flex-row sm:pr-24 sm:text-left sm:text-sm">
           <a href={SITE_URL} className="flex items-center gap-2 font-bold text-[#091c47]">
             <LogoMark className="size-6 sm:size-7" /> {pickLang(lang, { en: `Powered by ${BRAND.name}`, hi: `${BRAND.name} द्वारा संचालित`, mr: `${BRAND.name} द्वारे संचालित` })}
           </a>

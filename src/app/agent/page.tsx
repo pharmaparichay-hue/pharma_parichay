@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
-  ArrowRight, BadgeCheck, CheckCircle2, Clock, ExternalLink, IndianRupee, ShieldCheck, Store, UserPlus, Wallet,
+  ArrowRight, BadgeCheck, CheckCircle2, Clock, ExternalLink, Globe, IndianRupee, Mail, ShieldCheck, Store, Users, Wallet,
 } from "lucide-react";
 import { BRAND, SITE_URL, formatDate } from "@/lib/brand";
 import { getUser } from "@/lib/auth";
@@ -10,6 +10,7 @@ import { buildPageMetadata } from "@/lib/seo-metadata";
 import { Logo } from "@/components/pp/logo";
 import { LogoutButton } from "@/components/pp/logout-button";
 import { AgentDashboardControls, AgentProfileForm, AgentWithdrawCard } from "@/components/pp/agent-dashboard-client";
+import { AgentGlobe3D, AgentStore3D } from "@/components/pp/agent-3d-graphics";
 
 export const dynamic = "force-dynamic";
 
@@ -62,30 +63,99 @@ export default async function AgentPage() {
       <main className="container-pp flex-1 space-y-6 py-8">
         {!user ? (
           <div className="mx-auto max-w-4xl space-y-6">
-            <section className="card-pp p-6 sm:p-8">
-              <span className="chip chip-green"><UserPlus /> Field Partner Program</span>
-              <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-                Refer Medical Stores &amp; Earn Commission
-              </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Anyone can join — Medical Representatives, students, freelancers, or local partners. Help medical stores go online on Pharma Parichay and earn direct UPI payouts on every paid plan.
-              </p>
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <div className="rounded-2xl border border-border bg-mint/60 p-5">
-                  <p className="text-xs font-bold text-brand uppercase">1 Year · Subdomain Plan (₹{BRAND.priceHalfYearly.toLocaleString("en-IN")})</p>
-                  <p className="mt-1 text-3xl font-extrabold text-ink">₹{BRAND.agentCommissionHalfYearly}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">Agent commission per verified store</p>
+            <section className="relative overflow-hidden rounded-3xl border border-white/95 bg-white/95 p-6 shadow-[0_24px_60px_-24px_rgba(13,59,122,0.22)] ring-1 ring-[#d6e4f7]/80 sm:p-8">
+              {/* Subtle '+' accents matching reference card */}
+              <svg aria-hidden="true" viewBox="0 0 40 40" className="pointer-events-none absolute top-10 right-[34%] hidden size-5 text-[#bfdbfe] md:block">
+                <path d="M15 4h10v11h11v10H25v11H15V25H4V15h11z" fill="currentColor" />
+              </svg>
+              <svg aria-hidden="true" viewBox="0 0 40 40" className="pointer-events-none absolute bottom-10 left-5 hidden size-5 text-[#99f6e4] sm:block">
+                <path d="M15 4h10v11h11v10H25v11H15V25H4V15h11z" fill="currentColor" />
+              </svg>
+
+              {/* Top header */}
+              <div className="relative z-10">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#cde0f8] bg-[#e8f1ff] px-3.5 py-1 text-xs font-extrabold text-[#0d3c91]">
+                  <Users className="size-3.5" /> Field Partner Program
+                </span>
+                <h1 className="mt-3 text-2xl leading-[1.12] font-extrabold tracking-tight text-[#091c47] sm:text-3xl lg:text-[2.1rem]">
+                  Refer Medical Stores &amp;{" "}
+                  <span className="relative inline-block text-[#1e9e49]">
+                    Earn Commission
+                    <svg aria-hidden="true" viewBox="0 0 220 12" className="pointer-events-none absolute -bottom-1.5 left-0 h-2.5 w-full">
+                      <path d="M4,8 Q110,1 216,7" fill="none" stroke="#1e9e49" strokeWidth="3.2" strokeLinecap="round" />
+                    </svg>
+                  </span>
+                </h1>
+                <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#465a78]">
+                  Anyone can join — Medical Representatives, students, freelancers, or local partners. Help medical stores go online on Pharma Parichay and earn direct UPI payouts on every paid plan.
+                </p>
+              </div>
+
+              {/* 2 Commission Cards — matching first image's compact max-w-4xl width */}
+              <div className="relative z-10 mt-6 grid gap-4 sm:grid-cols-2">
+                {/* Card 1: 1 Year Subdomain */}
+                <div className="group relative flex flex-col justify-between overflow-hidden rounded-[22px] border border-[#86efac] bg-white p-5 shadow-[0_14px_34px_-16px_rgba(22,163,74,0.2)]">
+                  <svg aria-hidden="true" viewBox="0 0 400 180" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full">
+                    <path d="M180,180 C260,165 335,125 400,65 L400,180 Z" fill="#dcfce7" opacity="0.75" />
+                  </svg>
+                  <div className="relative z-10">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#16a34a] bg-linear-to-r from-[#22c55e] to-[#15803d] px-3.5 py-1 text-[11px] font-extrabold tracking-wide text-white uppercase shadow-2xs">
+                      <Store className="size-3.5" /> 1 Year · Subdomain Plan (₹{BRAND.priceHalfYearly.toLocaleString("en-IN")})
+                    </span>
+                  </div>
+                  <div className="relative z-10 mt-3.5 flex items-end justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-4xl font-extrabold tracking-tight text-[#091c47]">
+                        ₹{BRAND.agentCommissionHalfYearly}
+                      </p>
+                      <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#3f5370]">
+                        <BadgeCheck className="size-4 shrink-0 text-[#16a34a]" />
+                        <span>Agent commission per verified store</span>
+                      </p>
+                    </div>
+                    <div className="-mr-1.5 -mb-2 shrink-0">
+                      <AgentStore3D />
+                    </div>
+                  </div>
                 </div>
-                <div className="rounded-2xl border border-brand/30 bg-brand-soft/45 p-5">
-                  <p className="text-xs font-bold text-brand-deep uppercase">1 Year · Custom Domain Plan (₹{BRAND.priceYearly.toLocaleString("en-IN")})</p>
-                  <p className="mt-1 text-3xl font-extrabold text-brand-deep">₹{BRAND.agentCommissionYearly}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">Agent commission per verified store</p>
+
+                {/* Card 2: 1 Year Custom Domain */}
+                <div className="group relative flex flex-col justify-between overflow-hidden rounded-[22px] border border-[#93c5fd] bg-white p-5 shadow-[0_14px_34px_-16px_rgba(23,114,212,0.22)]">
+                  <svg aria-hidden="true" viewBox="0 0 400 180" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full">
+                    <path d="M180,180 C260,165 335,125 400,65 L400,180 Z" fill="#dbeafe" opacity="0.8" />
+                  </svg>
+                  <div className="relative z-10">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1772d4] bg-linear-to-r from-[#0d3c91] to-[#2563eb] px-3.5 py-1 text-[11px] font-extrabold tracking-wide text-white uppercase shadow-2xs">
+                      <Globe className="size-3.5" /> 1 Year · Custom Domain Plan (₹{BRAND.priceYearly.toLocaleString("en-IN")})
+                    </span>
+                  </div>
+                  <div className="relative z-10 mt-3.5 flex items-end justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-4xl font-extrabold tracking-tight text-[#091c47]">
+                        ₹{BRAND.agentCommissionYearly}
+                      </p>
+                      <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#3f5370]">
+                        <BadgeCheck className="size-4 shrink-0 text-[#0d9488]" />
+                        <span>Agent commission per verified store</span>
+                      </p>
+                    </div>
+                    <div className="-mr-1.5 -mb-2 shrink-0">
+                      <AgentGlobe3D />
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div className="mt-6">
-                <Link href="/login?next=/agent" className="btn btn-lg btn-primary">
-                  Join with Email OTP <ArrowRight />
+
+              {/* Centered Bottom CTA */}
+              <div className="relative z-10 mt-7 flex items-center justify-center gap-4">
+                <span className="hidden h-px w-24 bg-linear-to-r from-transparent to-[#bfd6f6] sm:block" />
+                <Link
+                  href="/login?next=/agent"
+                  className="btn btn-lg rounded-full bg-[#0d3c91] bg-linear-to-r from-[#0d3c91] to-[#1772d4] px-8 text-white shadow-[0_14px_30px_-10px_rgba(13,60,145,0.65)] hover:brightness-105"
+                >
+                  <Mail className="size-4" /> Join with Email OTP <ArrowRight className="size-4" />
                 </Link>
+                <span className="hidden h-px w-24 bg-linear-to-l from-transparent to-[#bfd6f6] sm:block" />
               </div>
             </section>
           </div>
