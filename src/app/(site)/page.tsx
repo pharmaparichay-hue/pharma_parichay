@@ -110,7 +110,7 @@ export default async function HomePage() {
           <ellipse cx="44" cy="30" rx="14" ry="4" fill="#ffffff" opacity="0.45" />
         </svg>
 
-        <div className="container-pp relative grid items-center gap-10 pt-10 pb-12 lg:grid-cols-[1.1fr_1fr] lg:pt-14 lg:pb-14">
+        <div className="container-pp relative grid items-center gap-10 pt-10 pb-12 lg:grid-cols-[1.1fr_1fr] lg:gap-6 lg:pt-8 lg:pb-10 xl:gap-10 xl:pt-14 xl:pb-14">
           <div className="min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#d6e4f7] bg-white/95 px-3.5 py-1.5 text-xs font-bold text-[#0b2351] shadow-xs backdrop-blur">
               <span className="flex size-4 items-center justify-center rounded-full bg-[#1e9e49] text-white">
@@ -123,7 +123,7 @@ export default async function HomePage() {
               })}
             </span>
 
-            <h1 className="mt-6 text-4xl leading-[1.06] font-extrabold tracking-[-0.025em] text-[#091c47] sm:text-5xl lg:text-[3.4rem]">
+            <h1 className="mt-6 text-4xl leading-[1.06] font-extrabold tracking-[-0.025em] text-[#091c47] sm:text-5xl lg:mt-4 lg:text-[2.75rem] xl:mt-6 xl:text-[3.4rem]">
               {mr ? (
                 <>
                   तुमच्या मेडिकल स्टोअरची
@@ -187,8 +187,8 @@ export default async function HomePage() {
               )}
             </h1>
 
-            <p className="mt-5 text-lg font-bold text-[#0f295c]">{mr ? BRAND.taglineMr : BRAND.taglineHi}</p>
-            <p className="mt-2.5 max-w-xl text-base leading-relaxed text-[#465a78] sm:text-[17px]">
+            <p className="mt-5 text-lg font-bold text-[#0f295c] lg:mt-3 xl:mt-5">{mr ? BRAND.taglineMr : BRAND.taglineHi}</p>
+            <p className="mt-2.5 max-w-xl text-base leading-relaxed text-[#465a78] sm:text-[17px] lg:mt-2 lg:text-base xl:mt-2.5 xl:text-[17px]">
               {pickLang(lang, {
                 en: "Drug licence, registered pharmacist, weekly medicine stock & prices, and a counter QR poster — all on your store's own trusted webpage.",
                 hi: "ड्रग लाइसेंस, पंजीकृत फार्मासिस्ट, साप्ताहिक दवाई स्टॉक व कीमतें, और काउंटर QR पोस्टर — सब कुछ आपकी दुकान के अपने भरोसेमंद वेबपेज पर।",
@@ -196,26 +196,29 @@ export default async function HomePage() {
               })}
             </p>
 
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="mt-7 flex flex-wrap gap-3 lg:mt-5 lg:gap-2.5 xl:mt-7 xl:gap-3">
               <Link
                 href="/login"
-                className="btn btn-lg bg-[#0d3c91] bg-linear-to-r from-[#0d3c91] to-[#1772d4] text-white shadow-[0_12px_28px_-10px_rgba(13,60,145,0.65)] hover:brightness-105"
+                className="btn btn-lg bg-[#0d3c91] bg-linear-to-r from-[#0d3c91] to-[#1772d4] text-white shadow-[0_12px_28px_-10px_rgba(13,60,145,0.65)] hover:brightness-105 lg:px-4 lg:py-2.5 lg:text-sm xl:px-6 xl:py-3.5 xl:text-base"
               >
                 <Store /> {pickLang(lang, { en: "Make my store website", hi: "मेरी दुकान की वेबसाइट बनाएं", mr: "माझ्या दुकानाची वेबसाइट बनवा" })} <ArrowRight />
               </Link>
-              <Link href="/search" className="btn btn-lg border border-slate-200/90 bg-white/95 text-[#0b2351] shadow-xs hover:border-brand hover:bg-white">
+              <Link
+                href="/search"
+                className="btn btn-lg border border-slate-200/90 bg-white/95 text-[#0b2351] shadow-xs hover:border-brand hover:bg-white lg:px-4 lg:py-2.5 lg:text-sm xl:px-6 xl:py-3.5 xl:text-base"
+              >
                 {pickLang(lang, { en: "Search medicine prices", hi: "दवाइयों की कीमतें खोजें", mr: "औषधांच्या किमती शोधा" })} <ArrowRight />
               </Link>
             </div>
 
-            <div className="mt-8"><TrustRow lang={lang} /></div>
+            <div className="mt-8 lg:mt-5 xl:mt-8"><TrustRow lang={lang} /></div>
           </div>
 
           <div className="relative">
             <HeroReelPhone />
             <p
               aria-hidden="true"
-              className="pointer-events-none mt-2 hidden text-right font-serif text-base font-bold italic tracking-tight text-[#0d3b7a]/85 lg:block"
+              className="pointer-events-none mt-2 hidden pr-20 text-right font-serif text-base font-bold italic tracking-tight text-[#0d3b7a]/85 lg:block xl:pr-14"
             >
               Smart Pharmacy.
               <br />

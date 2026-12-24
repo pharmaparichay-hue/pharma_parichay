@@ -65,8 +65,8 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
           </div>
         ))}
       </div>
-      <div className="border-t border-white/10 bg-black/15 pb-14 sm:pb-12 xl:pb-0">
-        <div className="container-pp flex flex-col gap-2 py-5 pr-14 text-xs text-white/60 sm:flex-row sm:justify-between sm:pr-20 xl:pr-0">
+      <div className="border-t border-white/10 bg-black/15 pb-14 sm:pb-12 2xl:pb-0">
+        <div className="container-pp flex flex-col gap-2 py-5 pr-14 text-xs text-white/60 sm:flex-row sm:justify-between sm:pr-24 2xl:pr-0">
           <span>© {new Date().getFullYear()} {BRAND.name}. {t("All rights reserved.", lang)}</span>
           <span>{t("No", lang)} {BRAND.name} {t("employee will ever ask for your OTP or for cash.", lang)}</span>
         </div>

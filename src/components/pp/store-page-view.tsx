@@ -232,8 +232,8 @@ export async function StorePageView({ store, preview, lang = "en" }: { store: St
       />
 
       <main id="main" className="container-pp relative z-20 -mt-3 flex-1 pb-12 sm:-mt-6">
-        {/* Summary cards — sleek 2+1 Bento layout on mobile, 3-col on md+ */}
-        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-4">
+        {/* Summary cards — sleek 2+1 Bento layout on mobile/tablet portrait, 3-col on lg+ */}
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-3 lg:gap-4">
           <Summary
             Icon={FileBadge}
             label={pickLang(lang, { en: "Drug licence", hi: "ड्रग लाइसेंस", mr: "औषध परवाना" })}
@@ -264,7 +264,7 @@ export async function StorePageView({ store, preview, lang = "en" }: { store: St
             tone={fresh ? "ok" : "warn"}
             href="#stock"
             wideMobile
-            className="col-span-2 md:col-span-1"
+            className="col-span-2 lg:col-span-1"
           />
         </div>
 
@@ -618,47 +618,47 @@ function Summary({
   Icon: typeof Pill; label: string; value: string; sub: string; tone?: "ok" | "warn"; href?: string; wideMobile?: boolean; className?: string;
 }) {
   const layoutCls = wideMobile
-    ? "flex-row items-center gap-3"
-    : "flex-col items-stretch gap-2.5 md:flex-row md:items-center md:gap-4";
+    ? "flex-row items-center gap-3 lg:gap-4"
+    : "flex-col items-stretch gap-2.5 lg:flex-row lg:items-center lg:gap-4";
 
   const inner = wideMobile ? (
     <>
       <span
-        className={`flex size-10 shrink-0 items-center justify-center rounded-xl md:size-12 md:rounded-2xl ${
+        className={`flex size-10 shrink-0 items-center justify-center rounded-xl lg:size-12 lg:rounded-2xl ${
           tone === "ok" ? "bg-[#eef4ff] text-[#1772d4]" : "bg-amber-50 text-amber-600"
         }`}
       >
-        <Icon className="size-4.5 md:size-5" />
+        <Icon className="size-4.5 lg:size-5" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-bold tracking-wider text-[#5b708f] uppercase md:text-[11px]">{label}</p>
-        <p className="mt-0.5 truncate text-[15px] font-extrabold text-[#091c47] md:text-lg">{value}</p>
+        <p className="text-[10px] font-bold tracking-wider text-[#5b708f] uppercase lg:text-[11px]">{label}</p>
+        <p className="mt-0.5 truncate text-[15px] font-extrabold text-[#091c47] sm:text-base lg:text-lg">{value}</p>
         <p className="truncate text-xs font-medium text-[#556987]">{sub}</p>
       </div>
       {href && <ChevronRight className="size-4 shrink-0 text-[#1772d4]/65 transition group-hover:translate-x-0.5 group-hover:text-[#0d3c91]" />}
     </>
   ) : (
     <>
-      <div className="flex items-center justify-between md:contents">
+      <div className="flex items-center justify-between lg:contents">
         <span
-          className={`flex size-9 shrink-0 items-center justify-center rounded-xl md:size-12 md:rounded-2xl ${
+          className={`flex size-9 shrink-0 items-center justify-center rounded-xl lg:size-12 lg:rounded-2xl ${
             tone === "ok" ? "bg-[#eef4ff] text-[#1772d4]" : "bg-red-50 text-red-600"
           }`}
         >
-          <Icon className="size-4 md:size-5" />
+          <Icon className="size-4 lg:size-5" />
         </span>
-        {href && <ChevronRight className="size-4 shrink-0 text-[#1772d4]/65 transition group-hover:translate-x-0.5 group-hover:text-[#0d3c91] md:order-last" />}
+        {href && <ChevronRight className="size-4 shrink-0 text-[#1772d4]/65 transition group-hover:translate-x-0.5 group-hover:text-[#0d3c91] lg:order-last" />}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-bold tracking-wider text-[#5b708f] uppercase md:text-[11px]">{label}</p>
-        <p className="mt-0.5 truncate text-sm font-extrabold text-[#091c47] md:text-lg">{value}</p>
-        <p className="truncate text-[11px] font-medium text-[#556987] md:text-xs">{sub}</p>
+        <p className="text-[10px] font-bold tracking-wider text-[#5b708f] uppercase lg:text-[11px]">{label}</p>
+        <p className="mt-0.5 truncate text-sm font-extrabold text-[#091c47] sm:text-base lg:text-lg">{value}</p>
+        <p className="truncate text-[11px] font-medium text-[#556987] sm:text-xs">{sub}</p>
       </div>
     </>
   );
 
   const cls =
-    `group flex ${layoutCls} rounded-2xl border border-[#dce8f7] bg-white p-3.5 shadow-[0_12px_32px_-20px_rgba(13,59,122,0.18)] transition hover:border-[#b9d4f5] hover:shadow-[0_18px_40px_-22px_rgba(13,59,122,0.22)] md:p-5 ${className}`;
+    `group flex ${layoutCls} rounded-2xl border border-[#dce8f7] bg-white p-3.5 shadow-[0_12px_32px_-20px_rgba(13,59,122,0.18)] transition hover:border-[#b9d4f5] hover:shadow-[0_18px_40px_-22px_rgba(13,59,122,0.22)] sm:p-4 lg:p-5 ${className}`;
 
   return href ? (
     <a href={href} className={cls}>{inner}</a>

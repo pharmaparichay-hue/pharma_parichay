@@ -31,11 +31,7 @@ export function StoreCard({
 
   return (
     <article
-      className={`group relative flex h-full w-full min-w-0 flex-col rounded-2xl bg-white transition duration-200 hover:-translate-y-0.5 ${
-        featured
-          ? "border-2 border-[#1772d4] shadow-[0_22px_54px_-18px_rgba(13,60,145,0.28)] ring-4 ring-[#1772d4]/10"
-          : "border border-[#dce8f7] shadow-[0_14px_36px_-22px_rgba(13,59,122,0.16)] hover:border-[#b9d4f5] hover:shadow-[0_22px_48px_-22px_rgba(13,59,122,0.22)]"
-      }`}
+      className="group relative flex h-full w-full min-w-0 flex-col rounded-2xl border-2 border-[#dce8f7] bg-white shadow-[0_14px_36px_-22px_rgba(13,59,122,0.16)] transition duration-200 hover:-translate-y-0.5 hover:border-[#1772d4] hover:shadow-[0_22px_54px_-18px_rgba(13,60,145,0.28)] hover:ring-4 hover:ring-[#1772d4]/10"
     >
       {featured && (
         <span className="absolute -top-3.5 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-[#0d3c91] bg-linear-to-r from-[#0d3c91] to-[#1772d4] px-3.5 py-1 text-[11px] font-bold text-white shadow-md">
