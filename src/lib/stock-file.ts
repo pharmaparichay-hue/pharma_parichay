@@ -18,6 +18,7 @@ export type ParsedStockRow = {
 
 import type { ColumnMap, Field } from "./stock-fields";
 export { STOCK_FIELDS, type ColumnMap, type Field } from "./stock-fields";
+import { searchMedicineCatalog } from "./default-medicines";
 
 // Header names used by common billing software exports, matched loosely.
 const ALIASES: Record<Field, string[]> = {
@@ -27,14 +28,62 @@ const ALIASES: Record<Field, string[]> = {
     "brand", "brandname", "description",
   ],
   generic_name: ["generic", "genericname", "salt", "composition", "molecule"],
-  manufacturer: ["manufacturer", "company", "coname", "comp", "compname", "mfr", "mfg", "make", "companyname"],
-  batch: ["batch", "batchno", "bno", "batchnumber", "lot"],
+  manufacturer: ["manufacturer", "company", "coname", "comp", "compname", "co", "coy", "mfr", "mfg", "mfgby", "make", "companyname"],
+  form: ["form", "dosageform", "type", "category"],
+  strength: ["strength", "power", "dose", "potency"],
+  pack: ["pack", "packing", "pkg", "packsize", "strip", "unit", "units"],
+  batch: ["batch", "batchno", "bno", "batchnumber", "lot", "lotno"],
   expiry: ["expiry", "exp", "expirydate", "expdate", "expiry date"],
   mrp: ["mrp", "maxretailprice"],
-  ptr: ["ptr", "prate", "purrate", "purchaserate", "costprice", "netrate", "wholesalerate", "pricetoretailer"],
+  ptr: ["ptr", "prate", "purrate", "purrt", "purt", "purprice", "purchaserate", "costprice", "netrate", "wholesalerate", "pricetoretailer"],
   price: ["price", "srate", "salerate", "rate", "sellingprice", "saleprice", "sp", "ptc", "pricetoconsumer"],
-  quantity: ["qty", "quantity", "clqty", "clstock", "closingqty", "closingstock", "balqty", "stock", "balance", "closing", "currentstock"],
+  quantity: ["qty", "quantity", "clqty", "cloqty", "clstock", "closingqty", "closingstock", "balqty", "stock", "stockqty", "balance", "closing", "currentstock"],
 };
+
+const EXCEL_FORM_PATTERNS: Array<[RegExp, string]> = [
+  [/\b(?:TABLETS?|TABS?|TABL)\b/i, "Tablet"],
+  [/\b(?:CAPSULES?|CAPS?)\b/i, "Capsule"],
+  [/\b(?:SYRUPS?|SYP)\b/i, "Syrup"],
+  [/\b(?:SUSPENSIONS?|SUSP)\b/i, "Suspension"],
+  [/\b(?:INJECTIONS?|INJ)\b/i, "Injection"],
+  [/\b(?:DROPS?|DRP)\b/i, "Drops"],
+  [/\b(?:CREAMS?|CRM)\b/i, "Cream"],
+  [/\b(?:OINTMENTS?|OINT)\b/i, "Ointment"],
+  [/\bGEL\b/i, "Gel"],
+  [/\b(?:POWDER|PWD|SACHET|ORS)\b/i, "Powder"],
+  [/\b(?:INHALER|ROTACAP)\b/i, "Inhaler"],
+  [/\bRESPULES?\b/i, "Respules"],
+  [/\b(?:SOLUTION|SOLN)\b/i, "Solution"],
+  [/\bLOTION\b/i, "Lotion"],
+  [/\bSPRAY\b/i, "Spray"],
+];
+
+function inferFromMedicineName(medicine: string): { form: string | null; strength: string | null; generic_name: string | null } {
+  let form: string | null = null;
+  for (const [re, label] of EXCEL_FORM_PATTERNS) {
+    if (re.test(medicine)) {
+      form = label;
+      break;
+    }
+  }
+
+  const unitMatch = medicine.match(/\b(\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?)\s*(mg\/ml|mcg|mg|IU|ml|g|%)\b/i);
+  const strength = unitMatch
+    ? `${unitMatch[1]}${unitMatch[2] === "%" ? "%" : ` ${unitMatch[2].toLowerCase() === "iu" ? "IU" : unitMatch[2].toLowerCase()}`}`
+    : null;
+
+  let generic_name: string | null = null;
+  const firstToken = medicine
+    .replace(/^[\[\]()./\\*]+/, "")
+    .split(/[\s\-=*+/]+/)
+    .find((w) => w.length >= 3 && /^[A-Za-z]/.test(w));
+  if (firstToken) {
+    const hits = searchMedicineCatalog(firstToken, 1);
+    if (hits[0]?.generic_name) generic_name = hits[0].generic_name;
+  }
+
+  return { form, strength, generic_name };
+}
 
 function normalise(header: string): string {
   return header.toLowerCase().replace(/[^a-z]/g, "");
@@ -189,9 +238,10 @@ export async function parseStockFile(file: File, chosen?: ColumnMap): Promise<Pa
   const rows: ParsedStockRow[] = [];
   const report: ParseReport = { empty: 0, totals: 0, expired: 0, negative: 0, noPrice: 0, priceAboveMrp: 0, badExpiry: 0 };
   for (const r of grid.slice(headerIdx + 1)) {
-    const medicine = text(get(r, "medicine"));
-    if (!medicine) { report.empty++; continue; }
-    if (TOTAL_RE.test(medicine)) { report.totals++; continue; }
+    const rawMedicine = text(get(r, "medicine"));
+    if (!rawMedicine) { report.empty++; continue; }
+    if (TOTAL_RE.test(rawMedicine)) { report.totals++; continue; }
+    const medicine = rawMedicine.replace(/^[\[\]()./\\]+\s*/, "").replace(/\)$/, "").trim() || rawMedicine;
     const expiry = toExpiry(get(r, "expiry"));
     if (expiry && /^\d{4}-\d{2}$/.test(expiry)) {
       if (expiry < thisMonth) { report.expired++; continue; }
@@ -203,10 +253,14 @@ export async function parseStockFile(file: File, chosen?: ColumnMap): Promise<Pa
     let price = toNumber(get(r, "price")) ?? mrp;
     if (price !== null && mrp !== null && price > mrp) { price = mrp; report.priceAboveMrp++; }
     if (mrp === null && price === null) report.noPrice++;
+    const inferred = inferFromMedicineName(medicine);
     rows.push({
       medicine,
-      generic_name: text(get(r, "generic_name")),
+      generic_name: text(get(r, "generic_name")) ?? inferred.generic_name,
       manufacturer: text(get(r, "manufacturer")),
+      form: text(get(r, "form")) ?? inferred.form,
+      strength: text(get(r, "strength")) ?? inferred.strength,
+      pack: text(get(r, "pack")),
       batch: text(get(r, "batch")),
       expiry,
       mrp,

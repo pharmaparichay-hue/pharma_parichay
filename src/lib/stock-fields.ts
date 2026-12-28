@@ -1,14 +1,29 @@
-export type Field = "medicine" | "generic_name" | "manufacturer" | "batch" | "expiry" | "mrp" | "ptr" | "price" | "quantity";
+export type Field =
+  | "medicine"
+  | "generic_name"
+  | "manufacturer"
+  | "form"
+  | "strength"
+  | "pack"
+  | "batch"
+  | "expiry"
+  | "mrp"
+  | "ptr"
+  | "price"
+  | "quantity";
 
 export const STOCK_FIELDS: Array<{ key: Field; label: string; required?: boolean }> = [
   { key: "medicine", label: "Medicine / item name", required: true },
   { key: "generic_name", label: "Generic / salt" },
-  { key: "manufacturer", label: "Company" },
+  { key: "manufacturer", label: "Manufacturer / Co." },
+  { key: "form", label: "Form (Tablet / Syrup)" },
+  { key: "strength", label: "Strength (mg / ml)" },
+  { key: "pack", label: "Pack / Packing" },
   { key: "batch", label: "Batch" },
   { key: "expiry", label: "Expiry" },
   { key: "mrp", label: "MRP" },
   { key: "ptr", label: "PTR (Purchase rate)" },
-  { key: "price", label: "Selling price" },
+  { key: "price", label: "Selling price (PTC)" },
   { key: "quantity", label: "Quantity in stock" },
 ];
 
