@@ -217,8 +217,9 @@ export function QuickStockGrid({
   }
 
   function removeRow(key: string) {
-    setRows((prev) => prev.filter((r) => r.key !== key));
-    setDirty(true);
+    const nextRows = rows.filter((r) => r.key !== key);
+    setRows(nextRows);
+    persistRows(nextRows);
   }
 
   function resetChanges() {
@@ -305,12 +306,12 @@ export function QuickStockGrid({
     setDirty(true);
   }
 
-  function handleSave() {
+  function persistRows(targetRows: EditableRow[]) {
     const fd = new FormData();
     fd.set(
       "items",
       JSON.stringify(
-        rows.map((r) => ({
+        targetRows.map((r) => ({
           medicine: r.medicine,
           form: r.form,
           strength: r.strength,
@@ -330,6 +331,10 @@ export function QuickStockGrid({
       action(fd);
       setDirty(false);
     });
+  }
+
+  function handleSave() {
+    persistRows(rows);
   }
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -395,12 +400,12 @@ export function QuickStockGrid({
               type="button"
               onClick={() => {
                 setRows([]);
-                setDirty(true);
                 setEditingKey(null);
                 setEditDraft(null);
                 setConfirmDeleteKey(null);
                 setConfirmDeleteAll(false);
                 setPage(1);
+                persistRows([]);
               }}
               className="btn bg-red-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-red-700"
             >
@@ -1243,7 +1248,7 @@ export function QuickStockGrid({
             )}
             <button
               type="button"
-              disabled={pending || rows.length === 0}
+              disabled={pending || (!dirty && rows.length === 0)}
               onClick={handleSave}
               className="btn btn-primary w-full justify-center sm:w-auto"
             >

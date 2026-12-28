@@ -90,36 +90,37 @@ export async function logoutAction() {
 // ---------- Store registration ----------
 
 async function publishStock(db: Db, storeId: number, rows: ParsedStockRow[]) {
+  // Delete previous stock items and old publications first so no stale data remains in DB.
+  await Promise.all([
+    col(db, "stock_items").deleteMany({ store_id: storeId }),
+    col(db, "stock_publications").deleteMany({ store_id: storeId }),
+  ]);
+
+  if (rows.length === 0) return;
+
   const pubResult = await col(db, "stock_publications").insertOne({
     store_id: storeId,
     published_at: new Date().toISOString(),
     item_count: rows.length,
   });
   const pubId = pubResult.insertedId;
-  if (rows.length > 0) {
-    const items = rows.map((r) => ({
-      publication_id: pubId,
-      store_id: storeId,
-      medicine: r.medicine,
-      form: r.form ?? null,
-      strength: r.strength ?? null,
-      pack: r.pack ?? null,
-      generic_name: r.generic_name ?? null,
-      manufacturer: r.manufacturer ?? null,
-      batch: r.batch ?? null,
-      expiry: r.expiry ?? null,
-      mrp: r.mrp ?? null,
-      ptr: r.ptr ?? null,
-      price: r.price ?? null,
-      quantity: r.quantity ?? null,
-    }));
-    await col(db, "stock_items").insertMany(items);
-  }
-  // Remove stale items from older publications while keeping publication history logs intact.
-  await col(db, "stock_items").deleteMany({
+  const items = rows.map((r) => ({
+    publication_id: pubId,
     store_id: storeId,
-    publication_id: { $ne: pubId },
-  });
+    medicine: r.medicine,
+    form: r.form ?? null,
+    strength: r.strength ?? null,
+    pack: r.pack ?? null,
+    generic_name: r.generic_name ?? null,
+    manufacturer: r.manufacturer ?? null,
+    batch: r.batch ?? null,
+    expiry: r.expiry ?? null,
+    mrp: r.mrp ?? null,
+    ptr: r.ptr ?? null,
+    price: r.price ?? null,
+    quantity: r.quantity ?? null,
+  }));
+  await col(db, "stock_items").insertMany(items);
 }
 
 export async function uploadStockAction(_: FormState, form: FormData): Promise<FormState> {
