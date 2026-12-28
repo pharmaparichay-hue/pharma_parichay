@@ -104,10 +104,12 @@ export async function sendEmail(opts: {
   prefer?: "smtp" | "resend";
 }): Promise<EmailSendResult> {
   const first = opts.prefer === "resend" ? await sendViaResend(opts) : await sendViaSmtp(opts);
-  if (first) return first;
+  if (first?.ok) return first;
 
   const second = opts.prefer === "resend" ? await sendViaSmtp(opts) : await sendViaResend(opts);
-  if (second) return second;
+  if (second?.ok) return second;
+
+  if (first || second) return (first ?? second)!;
 
   return {
     ok: false,
