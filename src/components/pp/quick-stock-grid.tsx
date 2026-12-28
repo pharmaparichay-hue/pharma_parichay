@@ -21,7 +21,7 @@ import {
 import { saveQuickStockAction, type FormState } from "@/app/actions";
 import type { StockItem } from "@/lib/stores";
 import { DEFAULT_STOCK_COL_ORDER, DEFAULT_VISIBLE_STOCK_COLS, type StockTableCol, type VisibleStockCols } from "@/lib/stock-fields";
-import { t, type Lang } from "@/lib/i18n";
+import { pickLang, t, type Lang } from "@/lib/i18n";
 import { FormMessage } from "./form-message";
 import { cn } from "@/lib/utils";
 
@@ -103,6 +103,8 @@ export function QuickStockGrid({
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<EditableRow | null>(null);
   const [editMfrType, setEditMfrType] = useState<"manufacturer" | "brand">("manufacturer");
+  const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
+  const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
 
   // Add 1 medicine quick state
   const [newMed, setNewMed] = useState("");
@@ -359,14 +361,61 @@ export function QuickStockGrid({
             {t("Manage your medicines directly from mobile or desktop — filter A–Z, update stock & price, add or delete any item.", lang)}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowAdd((v) => !v)}
-          className="btn btn-primary text-xs sm:text-sm"
-        >
-          {showAdd ? <X /> : <PlusCircle />} {showAdd ? t("Cancel", lang) : t("Add medicine", lang)}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {rows.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setConfirmDeleteAll((v) => !v)}
+              className="btn border border-red-200 bg-red-50 text-xs font-semibold text-red-700 hover:bg-red-100 sm:text-sm"
+            >
+              <Trash2 className="size-4" /> {pickLang(lang, { en: "Delete all", hi: "सभी हटाएं", mr: "सर्व हटवा" })}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowAdd((v) => !v)}
+            className="btn btn-primary text-xs sm:text-sm"
+          >
+            {showAdd ? <X /> : <PlusCircle />} {showAdd ? t("Cancel", lang) : t("Add medicine", lang)}
+          </button>
+        </div>
       </div>
+
+      {confirmDeleteAll && rows.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-300 bg-red-50 p-3.5 text-xs text-red-900 sm:text-sm">
+          <p className="font-semibold">
+            {pickLang(lang, {
+              en: `Delete all ${rows.length} medicines? (Click "Save & publish" afterwards to update your website.)`,
+              hi: `क्या सभी ${rows.length} दवाइयां हटानी हैं? (वेबसाइट अपडेट करने के लिए इसके बाद "Save & publish" दबाएं।)`,
+              mr: `सर्व ${rows.length} औषधे काढून टाकायची का? (वेबसाइट अपडेट करण्यासाठी नंतर "Save & publish" दाबा.)`,
+            })}
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setRows([]);
+                setDirty(true);
+                setEditingKey(null);
+                setEditDraft(null);
+                setConfirmDeleteKey(null);
+                setConfirmDeleteAll(false);
+                setPage(1);
+              }}
+              className="btn bg-red-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-red-700"
+            >
+              {pickLang(lang, { en: "Yes, delete all", hi: "हाँ, सभी हटाएं", mr: "होय, सर्व हटवा" })}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmDeleteAll(false)}
+              className="btn border border-red-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-red-900 hover:bg-red-100"
+            >
+              {t("Cancel", lang)}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 3-Card Filter Bar (Placed ABOVE search bar) */}
       <div className="mt-4 grid grid-cols-1 gap-2.5 sm:mt-5 sm:grid-cols-3 sm:gap-3">
@@ -867,14 +916,39 @@ export function QuickStockGrid({
                       <Pencil className="size-4" />
                     </button>
 
-                    <button
-                      type="button"
-                      aria-label="Remove medicine"
-                      onClick={() => removeRow(r.key)}
-                      className="rounded-xl p-2 text-muted-foreground hover:bg-red-50 hover:text-red-600"
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
+                    {confirmDeleteKey === r.key ? (
+                      <div className="flex items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-2 py-1">
+                        <span className="text-[11px] font-bold text-red-800">
+                          {pickLang(lang, { en: "Delete?", hi: "हटाएं?", mr: "हटवायचे?" })}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            removeRow(r.key);
+                            setConfirmDeleteKey(null);
+                          }}
+                          className="rounded-lg bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-red-700"
+                        >
+                          {pickLang(lang, { en: "Yes", hi: "हाँ", mr: "होय" })}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteKey(null)}
+                          className="rounded-lg bg-white px-2 py-0.5 text-[11px] font-semibold text-ink ring-1 ring-border hover:bg-muted"
+                        >
+                          {pickLang(lang, { en: "No", hi: "नहीं", mr: "नाही" })}
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        aria-label="Remove medicine"
+                        onClick={() => setConfirmDeleteKey(r.key)}
+                        className="rounded-xl p-2 text-muted-foreground hover:bg-red-50 hover:text-red-600"
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    )}
                   </div>
                 </div>
 
