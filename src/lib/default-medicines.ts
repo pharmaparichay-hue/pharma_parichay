@@ -1353,6 +1353,46 @@ export type CatalogSuggestion = {
   price: number;
 };
 
+export type CatalogBrandMeta = {
+  generic_name: string | null;
+  manufacturer: string | null;
+  form: string | null;
+};
+
+let brandMetaIndex: Map<string, CatalogBrandMeta> | null = null;
+
+/** O(1) brand-token lookup returning only Salt, Manufacturer, and Form (safe for 20k-row Excel imports). */
+export function lookupCatalogBrandMeta(token: string): CatalogBrandMeta | null {
+  const key = token.trim().toLowerCase();
+  if (key.length < 2) return null;
+  if (!brandMetaIndex) {
+    brandMetaIndex = new Map();
+    for (const [rawMedicine, generic_name, manufacturer] of FULL_CATALOG) {
+      let form: string | null = null;
+      for (const [re, label] of FORM_PATTERNS) {
+        if (re.test(rawMedicine)) {
+          form = label;
+          break;
+        }
+      }
+      const meta: CatalogBrandMeta = {
+        generic_name: generic_name || null,
+        manufacturer: manufacturer && manufacturer !== "Generic" ? manufacturer : null,
+        form,
+      };
+      const firstWord = rawMedicine
+        .replace(/^[\[\]()./\\*]+/, "")
+        .split(/[\s\-=*+/]+/)
+        .find((w) => w.length >= 2 && /^[A-Za-z0-9]/.test(w))
+        ?.toLowerCase();
+      if (firstWord && !brandMetaIndex.has(firstWord)) {
+        brandMetaIndex.set(firstWord, meta);
+      }
+    }
+  }
+  return brandMetaIndex.get(key) ?? null;
+}
+
 /** Searches the 3,500+ Indian & UP medicine catalog by brand/medicine name or salt/generic name. */
 export function searchMedicineCatalog(query: string, limit = 12): CatalogSuggestion[] {
   const q = query.trim().toLowerCase();

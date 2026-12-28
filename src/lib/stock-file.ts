@@ -18,7 +18,7 @@ export type ParsedStockRow = {
 
 import type { ColumnMap, Field } from "./stock-fields";
 export { STOCK_FIELDS, type ColumnMap, type Field } from "./stock-fields";
-import { searchMedicineCatalog } from "./default-medicines";
+import { lookupCatalogBrandMeta } from "./default-medicines";
 
 // Header names used by common billing software exports, matched loosely.
 const ALIASES: Record<Field, string[]> = {
@@ -51,15 +51,7 @@ function inferFromCatalog(medicine: string): {
     .find((w) => w.length >= 3 && /^[A-Za-z]/.test(w));
   if (!firstToken) return { generic_name: null, manufacturer: null, form: null };
 
-  const hits = searchMedicineCatalog(firstToken, 1);
-  const hit = hits[0];
-  if (!hit) return { generic_name: null, manufacturer: null, form: null };
-
-  return {
-    generic_name: hit.generic_name || null,
-    manufacturer: hit.manufacturer && hit.manufacturer !== "Generic" ? hit.manufacturer : null,
-    form: hit.form || null,
-  };
+  return lookupCatalogBrandMeta(firstToken) ?? { generic_name: null, manufacturer: null, form: null };
 }
 
 function normalise(header: string): string {
