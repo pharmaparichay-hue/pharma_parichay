@@ -2,6 +2,7 @@ import "server-only";
 import { getDbAndEnsureSeed } from "./db";
 import type { Db, Collection } from "mongodb";
 import { nextId } from "./mongodb";
+import { getStaticSampleLicences, getStaticSampleStock, getStaticSampleStoreBySlug } from "./sample-stores";
 
 export type Store = {
   id: number;
@@ -385,7 +386,7 @@ export function isTrialExpired(store: {
 export async function getStoreBySlug(slug: string): Promise<StoreListItem | undefined> {
   const db = await getDbAndEnsureSeed();
   const doc = await db.collection("stores").findOne({ slug, status: "live" } as any);
-  if (!doc) return undefined;
+  if (!doc) return getStaticSampleStoreBySlug(slug);
   const item = await enrich(doc);
   if (item.is_sample === 1 || hasActiveAccess(item)) return item;
   return undefined;
@@ -443,6 +444,7 @@ export async function getStoreById(id: number): Promise<Store | undefined> {
 // ---------- Licences ----------
 
 export async function getLicences(storeId: number): Promise<Licence[]> {
+  if (storeId < 0) return getStaticSampleLicences(storeId);
   const db = await getDbAndEnsureSeed();
   const docs = await db.collection("licences")
     .find({ store_id: storeId })
@@ -466,6 +468,7 @@ export async function deleteLicence(id: number) {
 // ---------- Stock ----------
 
 export async function getLatestStock(storeId: number): Promise<StockItem[]> {
+  if (storeId < 0) return getStaticSampleStock(storeId);
   const db = await getDbAndEnsureSeed();
   const pub = await latestPub(db, storeId);
   if (!pub) return [];

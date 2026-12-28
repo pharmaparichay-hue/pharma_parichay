@@ -173,6 +173,23 @@
   }
 }
 
+@keyframes refer-flash-sweep {
+  0%, 45% { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+  55% { opacity: 0.9; }
+  75% { transform: translateX(260%) skewX(-18deg); opacity: 0; }
+  100% { transform: translateX(260%) skewX(-18deg); opacity: 0; }
+}
+
+.refer-flash-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  animation: refer-flash-sweep 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
 @media print {
   * {
     -webkit-print-color-adjust: exact !important;

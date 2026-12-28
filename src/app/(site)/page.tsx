@@ -8,13 +8,15 @@ import {
 import { BRAND, SITE_URL } from "@/lib/brand";
 import { getLang } from "@/app/get-lang";
 import { pickLang } from "@/lib/i18n";
-import { listStores, platformStats } from "@/lib/stores";
+import { platformStats } from "@/lib/stores";
+import { getStaticSampleStores } from "@/lib/sample-stores";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { JsonLd } from "@/components/pp/json-ld";
 import { CtaBand, DISCLOSURES, StepsStrip, TrustRow } from "@/components/pp/marketing";
 import { HeroReelPhone } from "@/components/pp/hero-reel-phone";
 import { LaunchOfferBanner } from "@/components/pp/launch-offer";
 import { StoreCard } from "@/components/pp/store-card";
+import { PartnerPopupModal } from "@/components/pp/partner-popup-modal";
 
 export const dynamic = "force-dynamic";
 
@@ -23,14 +25,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [lang, stats, featured] = await Promise.all([
+  const [lang, stats] = await Promise.all([
     getLang(),
     platformStats(),
-    listStores({ page: 1 }),
   ]);
   const hi = lang === "hi";
   const mr = lang === "mr";
-  const livePreview = featured.stores.slice(0, 3);
+  const livePreview = getStaticSampleStores();
   const disclosures = mr
     ? [
         "दुकानाचे नाव, औषध परवाना क्रमांक आणि परवानाधारक",
@@ -77,6 +78,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <PartnerPopupModal />
       <JsonLd data={homeSchemas} />
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-border/70 bg-[#f6faff] bg-linear-to-br from-[#f8fbff] via-[#eef6ff] to-[#dceeff]">
@@ -946,6 +948,8 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <CtaBand lang={lang} />
+
       <section className="container-pp py-8">
         <div className="rounded-3xl border border-[#d5e5fa] bg-linear-to-r from-[#f5f9ff] via-white to-[#f3fbf6] p-6 shadow-[0_14px_34px_-24px_rgba(13,59,122,0.18)] sm:p-7">
           <div className="flex flex-col items-start gap-4 sm:flex-row">
@@ -985,8 +989,6 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-
-      <CtaBand lang={lang} />
     </>
   );
 }
