@@ -115,6 +115,11 @@ async function publishStock(db: Db, storeId: number, rows: ParsedStockRow[]) {
     }));
     await col(db, "stock_items").insertMany(items);
   }
+  // Remove stale items from older publications while keeping publication history logs intact.
+  await col(db, "stock_items").deleteMany({
+    store_id: storeId,
+    publication_id: { $ne: pubId },
+  });
 }
 
 export async function uploadStockAction(_: FormState, form: FormData): Promise<FormState> {
