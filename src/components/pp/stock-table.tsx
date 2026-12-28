@@ -26,6 +26,23 @@ const PAGE_SIZE = 6;
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const rs = (n: number | null | undefined) => (n === null || n === undefined ? "—" : "₹" + n.toFixed(2));
 
+function hasRowValue(r: StockRow, k: StockTableCol): boolean {
+  switch (k) {
+    case "medicine": return Boolean(r.medicine?.trim());
+    case "generic_name": return Boolean(r.generic_name?.trim());
+    case "manufacturer": return Boolean(r.manufacturer?.trim());
+    case "form": return Boolean(r.form?.trim());
+    case "strength": return Boolean(r.strength?.trim());
+    case "pack": return Boolean(r.pack?.trim());
+    case "batch": return Boolean(r.batch?.trim());
+    case "expiry": return Boolean(r.expiry?.trim());
+    case "quantity": return r.quantity !== null && r.quantity !== undefined;
+    case "mrp": return r.mrp !== null && r.mrp !== undefined;
+    case "ptr": return r.ptr !== null && r.ptr !== undefined;
+    case "price": return r.price !== null && r.price !== undefined;
+  }
+}
+
 export function StockTable({
   rows,
   showPrice = true,
@@ -51,7 +68,8 @@ export function StockTable({
     ptr: showPtr || rows.some((r) => r.ptr !== null && r.ptr !== undefined),
   };
   const orderedCols = (colOrder ?? DEFAULT_STOCK_COL_ORDER).filter((k) => k === "medicine" || cols[k]);
-  const useCompactTableOnDesktop = orderedCols.length <= 7;
+  const populatedCols = orderedCols.filter((k) => k === "medicine" || rows.some((r) => hasRowValue(r, k)));
+  const useCompactTableOnDesktop = populatedCols.length <= 7;
 
   const colHeader = (k: StockTableCol): { label: string; align: "left" | "right" } => {
     switch (k) {
@@ -373,13 +391,14 @@ export function StockTable({
       <div className={cn("mt-3.5 space-y-2.5", useCompactTableOnDesktop ? "md:hidden" : "")}>
         {pageItems.map((r) => {
           const off = cols.mrp && cols.price && r.mrp && r.price && r.price < r.mrp ? Math.round((1 - r.price / r.mrp) * 100) : 0;
+          const rowCols = orderedCols.filter((k) => hasRowValue(r, k));
           return (
             <article
               key={r.id}
               className="rounded-2xl border border-[#dce8f7] bg-white p-3.5 shadow-[0_6px_18px_-14px_rgba(13,59,122,0.18)] odd:bg-white even:bg-[#fafcff]/75 sm:p-4"
             >
               <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
-                {orderedCols.map((k) => {
+                {rowCols.map((k) => {
                   const { label } = colHeader(k);
                   const isWide = k === "medicine" || k === "generic_name";
                   return (
@@ -404,15 +423,15 @@ export function StockTable({
         )}
       </div>
 
-      {/* Desktop Full-Fit No-Slide Table (md+ when <= 7 columns) */}
+      {/* Desktop Full-Fit No-Slide Table (md+ when <= 7 populated columns) */}
       {useCompactTableOnDesktop && (
         <div className="mt-4 hidden overflow-hidden rounded-2xl border border-[#dce8f7] bg-white md:block">
           <table className="w-full border-collapse text-xs lg:text-[13px]">
             <thead className="border-b border-[#e2ecf8] bg-[#f3f7ff] text-left text-[10.5px] tracking-wider text-[#4b607e] uppercase">
               <tr>
-                {orderedCols.map((k, idx) => {
+                {populatedCols.map((k, idx) => {
                   const { label, align } = colHeader(k);
-                  const pad = idx === 0 ? "pl-4 pr-2" : idx === orderedCols.length - 1 ? "pl-2 pr-4" : "px-2";
+                  const pad = idx === 0 ? "pl-4 pr-2" : idx === populatedCols.length - 1 ? "pl-2 pr-4" : "px-2";
                   return (
                     <th key={k} className={`py-3 ${pad} font-bold ${align === "right" ? "text-right" : ""}`}>
                       {label}
@@ -426,7 +445,7 @@ export function StockTable({
                 const off = cols.mrp && cols.price && r.mrp && r.price && r.price < r.mrp ? Math.round((1 - r.price / r.mrp) * 100) : 0;
                 return (
                   <tr key={r.id} className="transition-colors odd:bg-white even:bg-[#fafcff]/70 hover:bg-[#f1f6ff]">
-                    {orderedCols.map((k, idx) => renderCell(r, k, off, idx === 0, idx === orderedCols.length - 1))}
+                    {populatedCols.map((k, idx) => renderCell(r, k, off, idx === 0, idx === populatedCols.length - 1))}
                   </tr>
                 );
               })}

@@ -11,6 +11,23 @@ const PAGE_SIZE = 6;
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const rs = (n: number | null | undefined) => (n === null || n === undefined ? "—" : "₹" + n.toFixed(2));
 
+function hasItemValue(r: StockItem, k: StockTableCol): boolean {
+  switch (k) {
+    case "medicine": return Boolean(r.medicine?.trim());
+    case "generic_name": return Boolean(r.generic_name?.trim());
+    case "manufacturer": return Boolean(r.manufacturer?.trim());
+    case "form": return Boolean(r.form?.trim());
+    case "strength": return Boolean(r.strength?.trim());
+    case "pack": return Boolean(r.pack?.trim());
+    case "batch": return Boolean(r.batch?.trim());
+    case "expiry": return Boolean(r.expiry?.trim());
+    case "quantity": return r.quantity !== null && r.quantity !== undefined;
+    case "mrp": return r.mrp !== null && r.mrp !== undefined;
+    case "ptr": return r.ptr !== null && r.ptr !== undefined;
+    case "price": return r.price !== null && r.price !== undefined;
+  }
+}
+
 /**
  * Template 02 healthcare product catalogue: e-commerce-grade card grid + clean table view switcher
  * styled strictly with Primary (#087E83) and Secondary (#123B46) tokens.
@@ -43,7 +60,8 @@ export function Template02Catalog({
     ptr: showPtr || rows.some((r) => r.ptr !== null && r.ptr !== undefined),
   };
   const orderedCols = (colOrder ?? DEFAULT_STOCK_COL_ORDER).filter((k) => k === "medicine" || cols[k]);
-  const useCompactTableOnDesktop = orderedCols.length <= 7;
+  const populatedCols = orderedCols.filter((k) => k === "medicine" || rows.some((r) => hasItemValue(r, k)));
+  const useCompactTableOnDesktop = populatedCols.length <= 7;
 
   const colHeader = (k: StockTableCol): { label: string; align: "left" | "right" } => {
     switch (k) {
@@ -373,18 +391,19 @@ export function Template02Catalog({
         </div>
       </div>
 
-      {/* Mode 1: Modern Healthcare E-Commerce Product Grid (respects colOrder & visibleCols) */}
+      {/* Mode 1: Modern Healthcare E-Commerce Product Grid (respects colOrder & visibleCols, hides empty fields) */}
       {view === "grid" && (
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {pageItems.map((r) => {
             const off = cols.mrp && cols.price && r.mrp && r.price && r.price < r.mrp ? Math.round((1 - r.price / r.mrp) * 100) : 0;
+            const rowCols = orderedCols.filter((k) => hasItemValue(r, k));
             return (
               <article
                 key={r.id}
                 className="group flex flex-col justify-between rounded-2xl border border-[#DCECED] bg-white p-4 shadow-[0_10px_28px_-20px_rgba(18,59,70,0.18)] transition duration-200 hover:-translate-y-0.5 hover:border-[#087E83]/45 hover:shadow-[0_18px_38px_-20px_rgba(8,126,131,0.22)]"
               >
                 <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
-                  {orderedCols.map((k) => {
+                  {rowCols.map((k) => {
                     const { label } = colHeader(k);
                     const isWide = k === "medicine" || k === "generic_name";
                     return (
@@ -411,13 +430,14 @@ export function Template02Catalog({
           <div className={cn("mt-5 space-y-2.5", useCompactTableOnDesktop ? "md:hidden" : "")}>
             {pageItems.map((r) => {
               const off = cols.mrp && cols.price && r.mrp && r.price && r.price < r.mrp ? Math.round((1 - r.price / r.mrp) * 100) : 0;
+              const rowCols = orderedCols.filter((k) => hasItemValue(r, k));
               return (
                 <article
                   key={r.id}
                   className="rounded-2xl border border-[#DCECED] bg-white p-3.5 shadow-[0_6px_18px_-14px_rgba(18,59,70,0.14)] odd:bg-white even:bg-[#F7FBFB]/80 sm:p-4"
                 >
                   <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
-                    {orderedCols.map((k) => {
+                    {rowCols.map((k) => {
                       const { label } = colHeader(k);
                       const isWide = k === "medicine" || k === "generic_name";
                       return (
@@ -442,9 +462,9 @@ export function Template02Catalog({
               <table className="w-full border-collapse text-left text-xs sm:text-sm">
                 <thead className="border-b border-[#DCECED] bg-[#F4FAFA] text-[10px] tracking-wider text-[#4E6E76] uppercase sm:text-[11px]">
                   <tr>
-                    {orderedCols.map((k, idx) => {
+                    {populatedCols.map((k, idx) => {
                       const { label, align } = colHeader(k);
-                      const pad = idx === 0 ? "pl-3.5 pr-2 sm:pl-5" : idx === orderedCols.length - 1 ? "pl-2 pr-3.5 sm:pr-5" : "px-2";
+                      const pad = idx === 0 ? "pl-3.5 pr-2 sm:pl-5" : idx === populatedCols.length - 1 ? "pl-2 pr-3.5 sm:pr-5" : "px-2";
                       return (
                         <th key={k} className={`py-3 ${pad} font-bold ${align === "right" ? "text-right" : ""}`}>
                           {label}
@@ -458,7 +478,7 @@ export function Template02Catalog({
                     const off = cols.mrp && cols.price && r.mrp && r.price && r.price < r.mrp ? Math.round((1 - r.price / r.mrp) * 100) : 0;
                     return (
                       <tr key={r.id} className="transition-colors hover:bg-[#F7FBFB]">
-                        {orderedCols.map((k, idx) => renderTableCell(r, k, off, idx === 0, idx === orderedCols.length - 1))}
+                        {populatedCols.map((k, idx) => renderTableCell(r, k, off, idx === 0, idx === populatedCols.length - 1))}
                       </tr>
                     );
                   })}

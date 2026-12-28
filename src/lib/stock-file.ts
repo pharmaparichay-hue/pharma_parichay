@@ -40,49 +40,26 @@ const ALIASES: Record<Field, string[]> = {
   quantity: ["qty", "quantity", "clqty", "cloqty", "clstock", "closingqty", "closingstock", "balqty", "stock", "stockqty", "balance", "closing", "currentstock"],
 };
 
-const EXCEL_FORM_PATTERNS: Array<[RegExp, string]> = [
-  [/\b(?:TABLETS?|TABS?|TABL)\b/i, "Tablet"],
-  [/\b(?:CAPSULES?|CAPS?)\b/i, "Capsule"],
-  [/\b(?:SYRUPS?|SYP)\b/i, "Syrup"],
-  [/\b(?:SUSPENSIONS?|SUSP)\b/i, "Suspension"],
-  [/\b(?:INJECTIONS?|INJ)\b/i, "Injection"],
-  [/\b(?:DROPS?|DRP)\b/i, "Drops"],
-  [/\b(?:CREAMS?|CRM)\b/i, "Cream"],
-  [/\b(?:OINTMENTS?|OINT)\b/i, "Ointment"],
-  [/\bGEL\b/i, "Gel"],
-  [/\b(?:POWDER|PWD|SACHET|ORS)\b/i, "Powder"],
-  [/\b(?:INHALER|ROTACAP)\b/i, "Inhaler"],
-  [/\bRESPULES?\b/i, "Respules"],
-  [/\b(?:SOLUTION|SOLN)\b/i, "Solution"],
-  [/\bLOTION\b/i, "Lotion"],
-  [/\bSPRAY\b/i, "Spray"],
-];
-
-function inferFromMedicineName(medicine: string): { form: string | null; strength: string | null; generic_name: string | null } {
-  let form: string | null = null;
-  for (const [re, label] of EXCEL_FORM_PATTERNS) {
-    if (re.test(medicine)) {
-      form = label;
-      break;
-    }
-  }
-
-  const unitMatch = medicine.match(/\b(\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?)\s*(mg\/ml|mcg|mg|IU|ml|g|%)\b/i);
-  const strength = unitMatch
-    ? `${unitMatch[1]}${unitMatch[2] === "%" ? "%" : ` ${unitMatch[2].toLowerCase() === "iu" ? "IU" : unitMatch[2].toLowerCase()}`}`
-    : null;
-
-  let generic_name: string | null = null;
+function inferFromCatalog(medicine: string): {
+  generic_name: string | null;
+  manufacturer: string | null;
+  form: string | null;
+} {
   const firstToken = medicine
     .replace(/^[\[\]()./\\*]+/, "")
     .split(/[\s\-=*+/]+/)
     .find((w) => w.length >= 3 && /^[A-Za-z]/.test(w));
-  if (firstToken) {
-    const hits = searchMedicineCatalog(firstToken, 1);
-    if (hits[0]?.generic_name) generic_name = hits[0].generic_name;
-  }
+  if (!firstToken) return { generic_name: null, manufacturer: null, form: null };
 
-  return { form, strength, generic_name };
+  const hits = searchMedicineCatalog(firstToken, 1);
+  const hit = hits[0];
+  if (!hit) return { generic_name: null, manufacturer: null, form: null };
+
+  return {
+    generic_name: hit.generic_name || null,
+    manufacturer: hit.manufacturer && hit.manufacturer !== "Generic" ? hit.manufacturer : null,
+    form: hit.form || null,
+  };
 }
 
 function normalise(header: string): string {
@@ -253,13 +230,13 @@ export async function parseStockFile(file: File, chosen?: ColumnMap): Promise<Pa
     let price = toNumber(get(r, "price")) ?? mrp;
     if (price !== null && mrp !== null && price > mrp) { price = mrp; report.priceAboveMrp++; }
     if (mrp === null && price === null) report.noPrice++;
-    const inferred = inferFromMedicineName(medicine);
+    const inferred = inferFromCatalog(medicine);
     rows.push({
       medicine,
       generic_name: text(get(r, "generic_name")) ?? inferred.generic_name,
-      manufacturer: text(get(r, "manufacturer")),
+      manufacturer: text(get(r, "manufacturer")) ?? inferred.manufacturer,
       form: text(get(r, "form")) ?? inferred.form,
-      strength: text(get(r, "strength")) ?? inferred.strength,
+      strength: text(get(r, "strength")),
       pack: text(get(r, "pack")),
       batch: text(get(r, "batch")),
       expiry,
