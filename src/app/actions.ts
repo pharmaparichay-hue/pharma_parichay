@@ -198,8 +198,8 @@ export async function saveQuickStockAction(_: FormState, form: FormData): Promis
   } catch {
     return { error: "Invalid stock data submitted." };
   }
-  if (!Array.isArray(parsed) || parsed.length === 0) {
-    return { error: "Add at least one medicine before publishing." };
+  if (!Array.isArray(parsed)) {
+    return { error: "Invalid medicine list." };
   }
 
   const cleanNum = (v: unknown): number | null => {
@@ -237,15 +237,15 @@ export async function saveQuickStockAction(_: FormState, form: FormData): Promis
     });
   }
 
-  if (rows.length === 0) {
-    return { error: "Add at least one medicine with a valid name." };
-  }
-
   const db = await getDbAndEnsureSeed();
   await publishStock(db, store.id, rows);
   revalidatePath("/dashboard");
   revalidatePath(`/s/${store.slug}`);
-  return { ok: `${rows.length} medicines saved & published live.` };
+  return {
+    ok: rows.length === 0
+      ? "All medicines removed from your store website."
+      : `${rows.length} medicines saved & published live.`,
+  };
 }
 
 // ---------- Public forms ----------
